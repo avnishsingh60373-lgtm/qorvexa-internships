@@ -83,7 +83,7 @@ router.post('/enroll', validateBody(enrollSchema), async (req, res, next) => {
       studentId: req.user._id,
       internshipId: internship._id,
       phases: [
-        { phaseNumber: 1, status: 'Locked' },
+        { phaseNumber: 1, status: 'Unlocked' },
         { phaseNumber: 2, status: 'Locked' },
         { phaseNumber: 3, status: 'Locked' },
       ],
@@ -92,12 +92,12 @@ router.post('/enroll', validateBody(enrollSchema), async (req, res, next) => {
     await Notification.create({
       userId: req.user._id,
       title: 'Enrolled in Internship',
-      message: `You enrolled in ${internship.title}. Waiting for admin to unlock Phase 1.`,
+      message: `You enrolled in ${internship.title}. Phase 1 is unlocked.`,
       type: 'info',
     });
 
     return res.status(201).json({
-      message: 'Enrolled successfully! Phases will unlock once approved by admin.',
+      message: 'Enrolled successfully! Phase 1 is unlocked.',
       enrollment,
     });
   } catch (err) {
