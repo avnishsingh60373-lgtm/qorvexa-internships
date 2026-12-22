@@ -109,9 +109,6 @@ export default function EnrollmentWorkspacePage() {
             ← Back to Dashboard
           </Link>
           <h1 className="text-2xl font-bold mt-1">{internship.title}</h1>
-          <p className="text-xs text-slate-500">
-            Review Mode: {manualReview ? 'Manual Admin Review' : 'Automatic Validation'}
-          </p>
         </div>
 
         {enrollment.allPhasesPassed ? (
@@ -182,7 +179,7 @@ export default function EnrollmentWorkspacePage() {
           <div className="space-y-3 bg-slate-50 border border-slate-200 rounded-lg p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-bold text-slate-900">
-                Step 1: Watch Tutorial Video (Hindi / English) &amp; Build Project
+                Tutorial Video
               </p>
               {(hindiId || englishId) && (
                 <div className="flex gap-2 text-xs">
@@ -252,7 +249,7 @@ export default function EnrollmentWorkspacePage() {
           <form onSubmit={handleSubmitPhase} className="space-y-4">
             <div>
               <label className="block text-sm font-medium mb-1">
-                Step 2: Submit Your GitHub Repository URL
+                GitHub Repository URL
               </label>
               <input
                 type="url"

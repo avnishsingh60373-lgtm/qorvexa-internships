@@ -34,11 +34,7 @@ export default async function InternshipsPage() {
         <Breadcrumbs items={[{ label: 'Internships' }]} />
         <h1 className="text-2xl font-bold mb-1">All Internships</h1>
         <p className="text-sm text-slate-600">
-          Choose an internship track. Every internship includes 3 sequential project phases.{' '}
-          <Link href="/faq" className="text-blue-700 hover:underline">
-            Questions? Read the FAQ
-          </Link>
-          .
+          50+ project-based tracks with 3 sequential phases.
         </p>
       </div>
 

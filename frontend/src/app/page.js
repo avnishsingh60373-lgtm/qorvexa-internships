@@ -57,13 +57,12 @@ export default async function HomePage() {
         <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-blue-800/70 text-blue-100 border border-blue-700 px-3 py-1 rounded-full mb-4">
           Project-Based Virtual Internships
         </span>
-        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4">
+        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-3">
           Qorvexa Internships
         </h1>
-        <p className="text-slate-200 max-w-2xl text-base md:text-lg leading-relaxed mb-8">
-          Build real-world projects across {internshipsData.total || '50+'} technical and digital
-          domains. Complete 3 sequential project phases with GitHub repositories and YouTube video
-          demos, and earn a barcode &amp; QR-verified Certificate of Completion.
+        <p className="text-slate-200 max-w-xl text-base md:text-lg mb-7">
+          Complete 3 real project phases across {internshipsData.total || '50+'} tech domains and earn
+          a QR &amp; barcode-verified certificate.
         </p>
 
         <div className="flex flex-wrap gap-3 mb-8">
@@ -182,25 +181,23 @@ export default async function HomePage() {
       )}
 
       {/* Resources Banner */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <section className="bg-gradient-to-r from-blue-50 to-slate-50 border border-blue-200 rounded-xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Guides &amp; Career Resources</h2>
-          <p className="text-sm text-slate-600">
-            Read beginner guides, project tips, and answers to common questions.
-          </p>
+          <h2 className="text-lg font-bold text-slate-900">Need Guidance?</h2>
+          <p className="text-sm text-slate-600">Explore our tutorials, guides, and FAQs.</p>
         </div>
         <div className="flex gap-3 text-sm">
           <Link
             href="/blog"
-            className="border border-slate-300 px-4 py-2 rounded-lg font-medium text-slate-800 hover:bg-slate-50"
+            className="bg-white border border-slate-300 px-4 py-2 rounded-lg font-medium text-slate-800 hover:bg-slate-50"
           >
-            Explore Blog
+            Blog
           </Link>
           <Link
             href="/faq"
             className="bg-blue-700 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-800"
           >
-            Read FAQ
+            FAQ
           </Link>
         </div>
       </section>
