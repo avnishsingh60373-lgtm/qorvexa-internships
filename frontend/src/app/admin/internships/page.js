@@ -286,8 +286,9 @@ export default function AdminInternshipsPage() {
         {/* List */}
         <div className="bg-white border border-slate-200 rounded overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600">
               <tr>
+                <th className="p-3">S.No.</th>
                 <th className="p-3">Title</th>
                 <th className="p-3">Category</th>
                 <th className="p-3">Price</th>
@@ -296,8 +297,9 @@ export default function AdminInternshipsPage() {
               </tr>
             </thead>
             <tbody>
-              {internships.map((item) => (
-                <tr key={item._id} className="border-b border-slate-100">
+              {internships.map((item, idx) => (
+                <tr key={item._id} className="border-b border-slate-100 hover:bg-slate-50/70">
+                  <td className="p-3 text-slate-500 font-medium">{idx + 1}</td>
                   <td className="p-3 font-medium">{item.title}</td>
                   <td className="p-3">{item.category}</td>
                   <td className="p-3 text-xs">

@@ -59,55 +59,60 @@ export default function AdminSubmissionsPage() {
   return (
     <AdminShell>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">All Student Enrollments &amp; Phases ({filtered.length})</h1>
-          <p className="text-sm text-slate-600">
-            Inspect every student&apos;s Phase 1, Phase 2, and Phase 3 progress, GitHub links, and
-            approve or reject phases.
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <h1 className="text-2xl font-bold">Student Enrollments &amp; Phases ({filtered.length})</h1>
+          <p className="text-sm text-slate-600 mt-0.5">
+            All phases start locked. Unlock Phase 1 for verified students, inspect GitHub links,
+            and approve or reject phases.
           </p>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded p-4 flex flex-wrap gap-3">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-wrap gap-3">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by student name, email, or internship..."
-            className="flex-1 min-w-[200px] border border-slate-300 rounded px-3 py-1.5 text-sm"
+            className="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-3 py-2 text-sm"
           />
           <select
             value={phaseFilter}
             onChange={(e) => setPhaseFilter(e.target.value)}
-            className="border border-slate-300 rounded px-3 py-1.5 text-sm"
+            className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
           >
             <option value="All">All Phases</option>
+            <option value="Locked">Locked</option>
+            <option value="Unlocked">Unlocked</option>
             <option value="Pending Review">Pending Review</option>
             <option value="Passed">Passed</option>
             <option value="Rejected">Rejected</option>
-            <option value="Unlocked">Unlocked (Not Submitted)</option>
-            <option value="Locked">Locked</option>
           </select>
         </div>
 
-        {err && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded">{err}</p>}
-        {msg && <p className="text-sm text-green-700 bg-green-50 border border-green-200 p-3 rounded">{msg}</p>}
+        {err && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded-lg">{err}</p>}
+        {msg && <p className="text-sm text-green-700 bg-green-50 border border-green-200 p-3 rounded-lg">{msg}</p>}
 
         {filtered.length === 0 ? (
-          <p className="bg-white border border-slate-200 rounded p-5 text-sm text-slate-600">
+          <p className="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-600">
             No matching student enrollments found.
           </p>
         ) : (
           <div className="space-y-4">
-            {filtered.map((enr) => (
-              <div key={enr._id} className="bg-white border border-slate-200 rounded-lg p-5 space-y-3 shadow-sm">
-                <div className="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-2">
-                  <div>
-                    <p className="font-bold text-base">{enr.internshipId?.title}</p>
-                    <p className="text-xs text-slate-600">
-                      {enr.studentId?.name} ({enr.studentId?.email}) • {enr.studentId?.college}
-                    </p>
+            {filtered.map((enr, idx) => (
+              <div key={enr._id} className="bg-white border border-slate-200 rounded-xl p-5 space-y-3 shadow-sm">
+                <div className="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div className="flex items-start gap-3">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0">
+                      {idx + 1}
+                    </span>
+                    <div>
+                      <p className="font-bold text-base text-slate-900">{enr.internshipId?.title}</p>
+                      <p className="text-xs text-slate-600">
+                        {enr.studentId?.name} ({enr.studentId?.email}) • {enr.studentId?.college}
+                      </p>
+                    </div>
                   </div>
-                  <span className="text-xs bg-slate-100 px-2.5 py-1 rounded h-fit font-medium">
+                  <span className="text-xs bg-slate-100 px-2.5 py-1 rounded-full h-fit font-semibold">
                     {enr.status}
                   </span>
                 </div>
@@ -116,18 +121,20 @@ export default function AdminSubmissionsPage() {
                   {enr.phases.map((p) => {
                     const key = `${enr._id}_${p.phaseNumber}`;
                     return (
-                      <div key={p.phaseNumber} className="border border-slate-200 rounded p-3 text-sm space-y-2">
+                      <div key={p.phaseNumber} className="border border-slate-200 rounded-lg p-3.5 text-sm space-y-2 bg-slate-50/50">
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold">Phase {p.phaseNumber}</span>
+                          <span className="font-semibold text-slate-900">Phase {p.phaseNumber}</span>
                           <span
-                            className={`text-xs px-2 py-0.5 rounded font-medium ${
+                            className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
                               p.status === 'Passed'
                                 ? 'bg-green-100 text-green-800'
                                 : p.status === 'Rejected'
                                 ? 'bg-red-100 text-red-800'
                                 : p.status === 'Pending Review'
                                 ? 'bg-amber-100 text-amber-800'
-                                : 'bg-slate-100 text-slate-600'
+                                : p.status === 'Unlocked'
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-slate-200 text-slate-700'
                             }`}
                           >
                             {p.status}
@@ -136,7 +143,7 @@ export default function AdminSubmissionsPage() {
 
                         {p.githubUrl ? (
                           <div className="flex flex-wrap gap-4 text-xs">
-                            <a href={p.githubUrl} target="_blank" rel="noreferrer" className="text-blue-700 underline">
+                            <a href={p.githubUrl} target="_blank" rel="noreferrer" className="text-blue-700 underline font-medium">
                               GitHub: {p.githubUrl}
                             </a>
                             {p.submittedAt && (
@@ -158,22 +165,31 @@ export default function AdminSubmissionsPage() {
                         <div className="flex flex-wrap gap-2 items-center pt-1">
                           <input
                             type="text"
-                            placeholder="Review comment (required if rejecting)"
+                            placeholder="Comment (required if rejecting)"
                             value={comments[key] || ''}
                             onChange={(e) => setComments({ ...comments, [key]: e.target.value })}
-                            className="flex-1 min-w-[200px] border border-slate-300 rounded px-2.5 py-1 text-xs"
+                            className="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs"
                           />
+                          {p.status === 'Locked' && (
+                            <button
+                              type="button"
+                              onClick={() => handleReview(enr._id, p.phaseNumber, 'unlock')}
+                              className="bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer hover:bg-blue-800"
+                            >
+                              Unlock Phase
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => handleReview(enr._id, p.phaseNumber, 'approve')}
-                            className="bg-green-700 text-white px-3 py-1 rounded text-xs cursor-pointer"
+                            className="bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer hover:bg-green-800"
                           >
                             Approve Phase
                           </button>
                           <button
                             type="button"
                             onClick={() => handleReview(enr._id, p.phaseNumber, 'reject')}
-                            className="bg-red-600 text-white px-3 py-1 rounded text-xs cursor-pointer"
+                            className="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer hover:bg-red-700"
                           >
                             Reject Phase
                           </button>

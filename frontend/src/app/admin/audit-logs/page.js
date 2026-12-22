@@ -19,10 +19,11 @@ export default function AdminAuditLogsPage() {
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">Admin Audit Logs</h1>
         {err && <p className="text-sm text-red-600">{err}</p>}
-        <div className="bg-white border border-slate-200 rounded overflow-x-auto">
+        <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-slate-50 border-b border-slate-200 uppercase text-slate-600">
               <tr>
+                <th className="p-3">S.No.</th>
                 <th className="p-3">Time</th>
                 <th className="p-3">Actor</th>
                 <th className="p-3">Action</th>
@@ -31,8 +32,9 @@ export default function AdminAuditLogsPage() {
               </tr>
             </thead>
             <tbody>
-              {logs.map((l) => (
-                <tr key={l._id} className="border-b border-slate-100">
+              {logs.map((l, idx) => (
+                <tr key={l._id} className="border-b border-slate-100 hover:bg-slate-50/70">
+                  <td className="p-3 text-slate-500 font-medium">{idx + 1}</td>
                   <td className="p-3 whitespace-nowrap">{new Date(l.createdAt).toLocaleString()}</td>
                   <td className="p-3">{l.actorId}</td>
                   <td className="p-3 font-mono font-medium">{l.action}</td>

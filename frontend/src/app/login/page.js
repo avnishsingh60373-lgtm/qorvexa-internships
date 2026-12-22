@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { apiFetch } from '../../lib/api';
+import PasswordInput from '../../components/PasswordInput';
 
 function LoginForm() {
   const router = useRouter();
@@ -51,12 +52,10 @@ function LoginForm() {
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Password</label>
-          <input
-            type="password"
+          <PasswordInput
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-slate-300 rounded px-3 py-2 text-sm"
           />
         </div>
         <button

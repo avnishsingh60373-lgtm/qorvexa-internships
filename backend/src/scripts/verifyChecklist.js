@@ -216,7 +216,7 @@ async function runChecklist() {
     assert.strictEqual(loginRes.status, 200, 'Student login failed');
     results.push('3. Student registers, verifies OTP, and logs in: PASS');
 
-    // 4. Student enrolls and cannot open phase 2 before phase 1 passes
+    // 4. Student enrolls, all phases start locked until admin unlocks Phase 1, and cannot open phase 2 before phase 1 passes
     const internship = await Internship.findOne({ isActive: true });
     assert.ok(internship, 'Seeded internship required');
     const enrollRes = await studentClient.request('POST', '/api/student/enroll', {
@@ -225,12 +225,25 @@ async function runChecklist() {
     assert.strictEqual(enrollRes.status, 201, 'Enroll failed');
     const enrollmentId = enrollRes.data.enrollment._id;
 
+    const phase1Locked = await studentClient.request(
+      'GET',
+      `/api/student/enrollments/${enrollmentId}/phases/1`
+    );
+    assert.strictEqual(phase1Locked.status, 403, 'Phase 1 should start locked until admin unlocks');
+
+    const adminUnlockP1 = await adminClient.request(
+      'POST',
+      `/api/admin/submissions/${enrollmentId}/phases/1/review`,
+      { action: 'unlock' }
+    );
+    assert.strictEqual(adminUnlockP1.status, 200, 'Admin unlock Phase 1 failed');
+
     const phase2Blocked = await studentClient.request(
       'GET',
       `/api/student/enrollments/${enrollmentId}/phases/2`
     );
     assert.strictEqual(phase2Blocked.status, 403, 'Phase 2 should be 403 Locked before Phase 1 passes');
-    results.push('4. Student enrolls and Phase 2 is server-blocked (403) before Phase 1 passes: PASS');
+    results.push('4. Student enrolls, admin unlocks Phase 1, Phase 2 is server-blocked (403) before Phase 1 passes: PASS');
 
     // 5. Invalid GitHub link rejected, valid GitHub accepted
     const badLinks = await studentClient.request(

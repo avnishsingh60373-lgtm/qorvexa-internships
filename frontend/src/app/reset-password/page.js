@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiFetch } from '../../lib/api';
+import PasswordInput from '../../components/PasswordInput';
 
 function ResetForm() {
   const searchParams = useSearchParams();
@@ -63,13 +64,11 @@ function ResetForm() {
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">New Password</label>
-          <input
-            type="password"
+          <PasswordInput
             required
             minLength={6}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-slate-300 rounded px-3 py-2 text-sm"
           />
         </div>
         <button

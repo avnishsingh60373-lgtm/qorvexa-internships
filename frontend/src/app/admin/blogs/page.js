@@ -174,8 +174,9 @@ export default function AdminBlogsPage() {
 
         <div className="bg-white border border-slate-200 rounded overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600">
               <tr>
+                <th className="p-3">S.No.</th>
                 <th className="p-3">Title</th>
                 <th className="p-3">URL Slug</th>
                 <th className="p-3">Status</th>
@@ -183,8 +184,9 @@ export default function AdminBlogsPage() {
               </tr>
             </thead>
             <tbody>
-              {posts.map((p) => (
-                <tr key={p._id} className="border-b border-slate-100">
+              {posts.map((p, idx) => (
+                <tr key={p._id} className="border-b border-slate-100 hover:bg-slate-50/70">
+                  <td className="p-3 text-slate-500 font-medium">{idx + 1}</td>
                   <td className="p-3 font-medium">{p.title}</td>
                   <td className="p-3 font-mono text-xs">/blog/{p.slug}</td>
                   <td className="p-3 text-xs">{p.isPublished ? 'Published' : 'Draft'}</td>

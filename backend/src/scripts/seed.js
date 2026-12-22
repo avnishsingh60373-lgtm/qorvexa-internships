@@ -114,7 +114,7 @@ function buildPhases(title, category) {
     {
       phaseNumber: 3,
       title: `Testing, Optimization & Final Deployment`,
-      taskDescription: `Add automated tests or verification scripts, optimize performance and security for "${title}", and prepare a complete end-to-end project.',
+      taskDescription: `Add automated tests or verification scripts, optimize performance and security for "${title}", and prepare a complete end-to-end project.`,
       deliverables: 'Final GitHub release/branch with tests and documentation.',
       youtubeUrlHindi: '',
       youtubeUrlEnglish: '',
@@ -125,18 +125,22 @@ function buildPhases(title, category) {
 async function seed() {
   await connectDB();
 
-  // 1. Seed single Admin account from .env (create if missing)
-  const existingAdmin = await Admin.findOne({ userId: env.adminUserId });
+  // 1. Seed single Admin account from .env (sync if .env changed)
+  const passwordHash = await bcrypt.hash(env.adminPassword, 12);
+  const existingAdmin = await Admin.findOne();
   if (!existingAdmin) {
-    const passwordHash = await bcrypt.hash(env.adminPassword, 12);
     await Admin.create({
       userId: env.adminUserId,
       name: env.adminName,
       passwordHash,
     });
-    console.log(`Seeded single admin account: ${env.adminUserId}`);
+    console.log('Seeded single admin account:', env.adminUserId);
   } else {
-    console.log(`Admin account already exists: ${env.adminUserId}`);
+    existingAdmin.userId = env.adminUserId;
+    existingAdmin.name = env.adminName;
+    existingAdmin.passwordHash = passwordHash;
+    await existingAdmin.save();
+    console.log('Synced single admin account:', env.adminUserId);
   }
 
   // 2. Seed global settings
@@ -166,7 +170,12 @@ async function seed() {
         category,
         level,
         duration: level === 'Advanced' ? '6 Weeks' : '4 Weeks',
-        description: `Hands-on 3-phase project internship in ${category}: ${title}. Complete all 3 real-world project milestones with GitHub repositories and YouTube video demonstrations.`,
+        description:
+          'Hands-on 3-phase project internship in ' +
+          category +
+          ': ' +
+          title +
+          '. Complete all 3 real-world project milestones with GitHub repositories.',
         phases: buildPhases(title, category),
         isActive: true,
       });
@@ -175,7 +184,7 @@ async function seed() {
   }
 
   const totalInternships = await Internship.countDocuments();
-  console.log(`Seed complete: ${inserted} new internships added (${totalInternships} total).`);
+  console.log('Seed complete:', inserted, 'new internships added (' + totalInternships + ' total).');
   process.exit(0);
 }
 

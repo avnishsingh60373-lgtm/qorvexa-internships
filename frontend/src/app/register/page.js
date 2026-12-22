@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiFetch } from '../../lib/api';
+import PasswordInput from '../../components/PasswordInput';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -135,13 +136,11 @@ export default function RegisterPage() {
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Password (min 6 chars)</label>
-            <input
-              type="password"
+            <PasswordInput
               required
               minLength={6}
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              className="w-full border border-slate-300 rounded px-3 py-2 text-sm"
             />
           </div>
           <button

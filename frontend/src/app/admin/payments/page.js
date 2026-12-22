@@ -108,9 +108,10 @@ export default function AdminPaymentsPage() {
 
         <div className="bg-white border border-slate-200 rounded overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 border-b border-slate-200">
+            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600">
               <tr>
-                <th className="p-3">UTR</th>
+                <th className="p-3">S.No.</th>
+                <th className="p-3">UTR / Order</th>
                 <th className="p-3">Student</th>
                 <th className="p-3">Internship</th>
                 <th className="p-3">Amount</th>
@@ -119,9 +120,10 @@ export default function AdminPaymentsPage() {
               </tr>
             </thead>
             <tbody>
-              {payments.map((p) => (
-                <tr key={p._id} className="border-b border-slate-100">
-                  <td className="p-3 font-mono font-medium">{p.utr}</td>
+              {payments.map((p, idx) => (
+                <tr key={p._id} className="border-b border-slate-100 hover:bg-slate-50/70">
+                  <td className="p-3 text-slate-500 font-medium">{idx + 1}</td>
+                  <td className="p-3 font-mono font-medium">{p.utr || p.razorpayOrderId}</td>
                   <td className="p-3">
                     <p className="font-medium">{p.studentId?.name}</p>
                     <p className="text-xs text-slate-500">{p.studentId?.email}</p>

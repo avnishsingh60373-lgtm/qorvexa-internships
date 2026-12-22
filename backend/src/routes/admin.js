@@ -420,7 +420,7 @@ router.get('/submissions', async (_req, res, next) => {
 });
 
 const reviewSchema = z.object({
-  action: z.enum(['approve', 'reject']),
+  action: z.enum(['unlock', 'approve', 'reject']),
   comment: z.string().max(500).optional().default(''),
 });
 
@@ -446,7 +446,10 @@ router.post(
       const phase = enrollment.phases.find((p) => p.phaseNumber === phaseNumber);
       if (!phase) return res.status(404).json({ error: 'Phase not found.' });
 
-      if (action === 'approve') {
+      if (action === 'unlock') {
+        phase.status = 'Unlocked';
+        phase.adminComment = comment || '';
+      } else if (action === 'approve') {
         phase.status = 'Passed';
         phase.adminComment = comment || 'Approved';
         phase.reviewedAt = new Date();
@@ -474,20 +477,20 @@ router.post(
         userId: enrollment.studentId._id,
         title: `Phase ${phaseNumber} ${phase.status}`,
         message: `${enrollment.internshipId.title}: Phase ${phaseNumber} was ${
-          action === 'approve' ? 'approved' : `rejected (${comment})`
+          action === 'unlock' ? 'unlocked by admin' : action === 'approve' ? 'approved' : `rejected (${comment})`
         }.`,
-        type: action === 'approve' ? 'success' : 'error',
+        type: action === 'reject' ? 'error' : 'success',
       });
 
       await sendEmail({
         to: enrollment.studentId.email,
         subject: `Phase ${phaseNumber} ${phase.status} - ${enrollment.internshipId.title}`,
-        html: `<p>Hello ${enrollment.studentId.name},</p><p>Your Phase ${phaseNumber} submission for <strong>${enrollment.internshipId.title}</strong> has been marked as <strong>${phase.status}</strong>.</p>${comment ? `<p><strong>Admin Comment:</strong> ${comment}</p>` : ''}`,
+        html: `<p>Hello ${enrollment.studentId.name},</p><p>Your Phase ${phaseNumber} status for <strong>${enrollment.internshipId.title}</strong> is now <strong>${phase.status}</strong>.</p>${comment ? `<p><strong>Admin Comment:</strong> ${comment}</p>` : ''}`,
       });
 
       await logAudit({
         actorId: req.admin.userId,
-        action: action === 'approve' ? 'APPROVE_PHASE' : 'REJECT_PHASE',
+        action: action === 'unlock' ? 'UNLOCK_PHASE' : action === 'approve' ? 'APPROVE_PHASE' : 'REJECT_PHASE',
         targetType: 'Enrollment',
         targetId: enrollment._id,
         details: { phaseNumber, comment },

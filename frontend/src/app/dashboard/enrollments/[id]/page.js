@@ -158,8 +158,10 @@ export default function EnrollmentWorkspacePage() {
 
       {/* Active Phase Content */}
       {currentProgress?.status === 'Locked' ? (
-        <div className="bg-slate-100 border border-slate-200 rounded-lg p-6 text-sm text-slate-600">
-          Phase {activePhase} is locked. Complete Phase {activePhase - 1} first.
+        <div className="bg-slate-100 border border-slate-200 rounded-xl p-6 text-sm text-slate-700">
+          {activePhase === 1
+            ? 'Phase 1 is locked. Please wait for the administrator to unlock Phase 1 for your enrollment.'
+            : `Phase ${activePhase} is locked. Complete Phase ${activePhase - 1} first.`}
         </div>
       ) : (
         <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-sm">
