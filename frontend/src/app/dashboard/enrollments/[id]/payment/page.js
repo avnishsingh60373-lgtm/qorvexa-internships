@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { apiFetch, API_BASE, UPLOADS_BASE } from '../../../../../lib/api';
+import { apiFetch, API_BASE } from '../../../../../lib/api';
 
 function loadRazorpayScript() {
   return new Promise((resolve) => {
@@ -23,9 +23,7 @@ export default function EnrollmentPaymentPage() {
   const { id } = useParams();
   const router = useRouter();
   const [data, setData] = useState(null);
-  const [utr, setUtr] = useState('');
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
   const [rzpLoading, setRzpLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -102,34 +100,14 @@ export default function EnrollmentPaymentPage() {
     }
   }
 
-  async function handleSubmitUtr(e) {
-    e.preventDefault();
-    setSubmitting(true);
-    setError('');
-    setMessage('');
-    try {
-      const res = await apiFetch(`/student/enrollments/${id}/payment`, {
-        method: 'POST',
-        body: JSON.stringify({ utr }),
-      });
-      setMessage(res.message);
-      setUtr('');
-      await loadData();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   if (loading) return <p className="text-sm text-slate-600">Loading payment details...</p>;
   if (!data) return <p className="text-sm text-red-600">{error || 'Enrollment not found.'}</p>;
 
-  const { enrollment, payment, certificate, feeInr, upiId, upiQrUrl, razorpayEnabled } = data;
+  const { enrollment, payment, certificate, feeInr, razorpayKeysConfigured } = data;
 
   if (!enrollment.allPhasesPassed) {
     return (
-      <div className="max-w-xl bg-white border border-slate-200 rounded p-6 space-y-3">
+      <div className="max-w-xl bg-white border border-slate-200 rounded-xl p-6 space-y-3">
         <h1 className="text-xl font-bold">Payment Locked</h1>
         <p className="text-sm text-slate-600">
           You must complete and pass all 3 project phases before accessing the payment page.
@@ -144,7 +122,11 @@ export default function EnrollmentPaymentPage() {
     );
   }
 
-  const canPay = !certificate && (!payment || payment.status === 'Rejected' || (payment.gateway === 'razorpay' && payment.status === 'Pending'));
+  const canPay =
+    !certificate &&
+    (!payment ||
+      payment.status === 'Rejected' ||
+      (payment.gateway === 'razorpay' && payment.status === 'Pending'));
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -154,7 +136,7 @@ export default function EnrollmentPaymentPage() {
 
       <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold">Certificate Payment</h1>
+          <h1 className="text-2xl font-bold">Certificate Payment (Razorpay)</h1>
           <p className="text-sm text-slate-600">{enrollment.internshipId.title}</p>
         </div>
 
@@ -181,7 +163,7 @@ export default function EnrollmentPaymentPage() {
         {payment && (
           <div className="border border-slate-200 rounded-lg p-4 space-y-1.5 text-sm">
             <div className="flex items-center justify-between">
-              <span className="font-semibold">Latest Payment Attempt</span>
+              <span className="font-semibold">Payment Status</span>
               <span
                 className={`text-xs px-2.5 py-0.5 rounded font-medium ${
                   payment.status === 'Certificate Issued' || payment.status === 'Verified'
@@ -195,102 +177,49 @@ export default function EnrollmentPaymentPage() {
               </span>
             </div>
             <p className="text-xs text-slate-600">
-              Method: {payment.gateway === 'razorpay' ? 'Razorpay (Instant)' : 'Manual UPI'} •{' '}
-              {payment.utr ? `UTR: ${payment.utr}` : `Order: ${payment.razorpayOrderId}`} • Amount: Rs {payment.amount}
+              Gateway: {payment.gateway === 'razorpay' ? 'Razorpay' : 'Manual UPI'} •{' '}
+              {payment.razorpayPaymentId
+                ? `Payment ID: ${payment.razorpayPaymentId}`
+                : payment.razorpayOrderId
+                ? `Order: ${payment.razorpayOrderId}`
+                : `UTR: ${payment.utr}`}{' '}
+              • Amount: Rs {payment.amount}
             </p>
-            {payment.status === 'Rejected' && payment.rejectionReason && (
-              <p className="text-xs text-red-600">
-                <strong>Rejection Reason:</strong> {payment.rejectionReason}
-              </p>
-            )}
           </div>
         )}
 
-        {/* Option 1: Razorpay Instant Checkout */}
-        {razorpayEnabled && canPay && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-5 space-y-3">
+        {canPay && (
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-bold text-base text-slate-900">
-                  Option 1: Instant Payment (Razorpay)
-                </h2>
-                <p className="text-xs text-slate-600">
-                  Pay via UPI, Card, or Netbanking. Auto-verifies and issues your certificate immediately.
+                <h2 className="font-bold text-lg text-slate-900">Instant Checkout via Razorpay</h2>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Pay securely via UPI, Debit/Credit Card, Netbanking, or Wallets. Your certificate
+                  is verified and issued automatically right after payment.
                 </p>
               </div>
-              <span className="text-lg font-bold text-blue-900">Rs {feeInr}</span>
+              <div className="text-right shrink-0">
+                <p className="text-xs text-slate-500">Total Fee</p>
+                <p className="text-2xl font-extrabold text-slate-900">Rs {feeInr}</p>
+              </div>
             </div>
+
+            {!razorpayKeysConfigured && (
+              <div className="bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded text-xs">
+                <strong>Setup Required:</strong> Add your <code>RAZORPAY_KEY_ID</code> and{' '}
+                <code>RAZORPAY_KEY_SECRET</code> in <code>.env</code> and restart the server to
+                launch Razorpay Checkout.
+              </div>
+            )}
+
             <button
               type="button"
               onClick={handleRazorpayPay}
               disabled={rzpLoading}
-              className="bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-blue-800 disabled:opacity-50 cursor-pointer"
+              className="w-full sm:w-auto bg-blue-700 text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-blue-800 disabled:opacity-50 cursor-pointer shadow-sm"
             >
-              {rzpLoading ? 'Opening Razorpay...' : `Pay Rs ${feeInr} Instantly with Razorpay`}
+              {rzpLoading ? 'Opening Razorpay...' : `Pay Rs ${feeInr} with Razorpay`}
             </button>
-          </div>
-        )}
-
-        {/* Option 2: Manual UPI QR */}
-        {canPay && (
-          <div className="space-y-4">
-            <h2 className="font-bold text-base text-slate-900">
-              {razorpayEnabled ? 'Option 2: Manual UPI QR & UTR' : 'Pay via UPI QR & Submit UTR'}
-            </h2>
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row gap-6 items-center">
-              {upiQrUrl ? (
-                <img
-                  src={`${UPLOADS_BASE}${upiQrUrl}`}
-                  alt="Admin UPI QR Code for Certificate Fee Payment"
-                  loading="lazy"
-                  className="w-44 h-44 object-contain bg-white border border-slate-200 rounded p-2"
-                />
-              ) : (
-                <div className="w-44 h-44 flex items-center justify-center bg-white border border-slate-200 rounded text-xs text-slate-400 text-center p-3">
-                  UPI QR not uploaded yet. Pay using UPI ID.
-                </div>
-              )}
-
-              <div className="space-y-2 text-sm">
-                <p>
-                  <span className="text-slate-500">Exact Amount:</span>{' '}
-                  <strong className="text-lg text-slate-900">Rs {feeInr}</strong>
-                </p>
-                <p>
-                  <span className="text-slate-500">UPI ID:</span>{' '}
-                  <strong className="font-mono">{upiId}</strong>
-                </p>
-                <p className="text-xs text-slate-500">
-                  Pay the exact amount using any UPI app (GPay, PhonePe, Paytm, BHIM) and enter your
-                  12-digit UTR / Transaction ID below.
-                </p>
-              </div>
-            </div>
-
-            <form onSubmit={handleSubmitUtr} className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium mb-1">
-                  12-Digit UPI Transaction ID (UTR)
-                </label>
-                <input
-                  type="text"
-                  required
-                  pattern="\d{12}"
-                  maxLength={12}
-                  value={utr}
-                  onChange={(e) => setUtr(e.target.value)}
-                  placeholder="e.g. 412345678901"
-                  className="w-full border border-slate-300 rounded px-3 py-2 text-sm font-mono"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="bg-slate-900 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
-              >
-                {submitting ? 'Submitting UTR...' : 'Submit UTR for Manual Verification'}
-              </button>
-            </form>
           </div>
         )}
       </div>

@@ -70,11 +70,6 @@ async function createManualUpiPayment({ enrollment, student, utr }) {
 
 async function createRazorpayOrder({ enrollment, student }) {
   const settings = await Settings.getGlobal();
-  if (!settings.razorpayEnabled) {
-    const err = new Error('Razorpay checkout is currently disabled in Admin Settings.');
-    err.status = 400;
-    throw err;
-  }
 
   const completed = await Payment.findOne({
     enrollmentId: enrollment._id,

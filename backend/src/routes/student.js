@@ -132,9 +132,8 @@ router.get('/enrollments/:id', async (req, res, next) => {
       feeInr: enrollment.internshipId?.feeInr ?? settings.feeInr,
       upiId: settings.upiId,
       upiQrUrl: settings.upiQrPath ? `/uploads/${settings.upiQrPath}` : '',
-      razorpayEnabled: Boolean(
-        settings.razorpayEnabled && env.razorpay.keyId && env.razorpay.keySecret
-      ),
+      razorpayEnabled: true,
+      razorpayKeysConfigured: Boolean(env.razorpay.keyId && env.razorpay.keySecret),
       razorpayKeyId: env.razorpay.keyId || '',
     });
   } catch (err) {
