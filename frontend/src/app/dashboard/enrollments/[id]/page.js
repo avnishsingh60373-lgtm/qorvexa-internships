@@ -179,19 +179,19 @@ export default function EnrollmentWorkspacePage() {
           </div>
 
           {/* Admin-Provided Tutorial Video (Hindi / English) */}
-          {(hindiId || englishId) && (
-            <div className="space-y-3 bg-slate-50 border border-slate-200 rounded-lg p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-bold text-slate-900">
-                  Step 1: Watch Tutorial Video &amp; Build Project
-                </p>
+          <div className="space-y-3 bg-slate-50 border border-slate-200 rounded-lg p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-bold text-slate-900">
+                Step 1: Watch Tutorial Video (Hindi / English) &amp; Build Project
+              </p>
+              {(hindiId || englishId) && (
                 <div className="flex gap-2 text-xs">
                   {hindiId && (
                     <button
                       type="button"
                       onClick={() => setVideoLang('hindi')}
                       className={`px-3 py-1 rounded font-medium cursor-pointer ${
-                        (videoLang === 'hindi' || !englishId)
+                        videoLang === 'hindi' || !englishId
                           ? 'bg-blue-700 text-white'
                           : 'bg-white border border-slate-300 text-slate-700'
                       }`}
@@ -204,7 +204,7 @@ export default function EnrollmentWorkspacePage() {
                       type="button"
                       onClick={() => setVideoLang('english')}
                       className={`px-3 py-1 rounded font-medium cursor-pointer ${
-                        (videoLang === 'english' || !hindiId)
+                        videoLang === 'english' || !hindiId
                           ? 'bg-blue-700 text-white'
                           : 'bg-white border border-slate-300 text-slate-700'
                       }`}
@@ -213,7 +213,9 @@ export default function EnrollmentWorkspacePage() {
                     </button>
                   )}
                 </div>
-              </div>
+              )}
+            </div>
+            {activeVideoId ? (
               <div className="aspect-video w-full max-w-2xl bg-black rounded overflow-hidden border border-slate-200">
                 <iframe
                   src={`https://www.youtube.com/embed/${activeVideoId}`}
@@ -223,8 +225,13 @@ export default function EnrollmentWorkspacePage() {
                   allowFullScreen
                 />
               </div>
-            </div>
-          )}
+            ) : (
+              <p className="text-xs text-slate-600">
+                No Hindi or English YouTube tutorial has been added for this phase yet. Admin can
+                paste the YouTube links in <strong>Admin → Internships → Edit</strong>.
+              </p>
+            )}
+          </div>
 
           <div className="space-y-2 text-sm text-slate-700">
             <p>{currentDef?.taskDescription}</p>

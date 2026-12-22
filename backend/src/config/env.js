@@ -26,6 +26,11 @@ const env = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.SMTP_FROM || '"Qorvexa Internships" <no-reply@qorvexa.in>',
   },
+  razorpay: {
+    keyId: process.env.RAZORPAY_KEY_ID || '',
+    keySecret: process.env.RAZORPAY_KEY_SECRET || '',
+    webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || '',
+  },
 };
 
 module.exports = env;

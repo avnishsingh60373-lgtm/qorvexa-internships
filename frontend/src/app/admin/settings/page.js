@@ -10,12 +10,14 @@ export default function AdminSettingsPage() {
     feeInr: 59,
     manualReview: false,
     showComplimentaryPublicly: false,
+    razorpayEnabled: false,
     contactEmail: '',
     accreditationText: '',
     siteTitle: 'Qorvexa Internships',
     defaultMetaDescription: '',
     googleSiteVerification: '',
   });
+  const [razorpayKeysConfigured, setRazorpayKeysConfigured] = useState(false);
   const [upiQrPath, setUpiQrPath] = useState('');
   const [signaturePath, setSignaturePath] = useState('');
   const [qrFile, setQrFile] = useState(null);
@@ -32,12 +34,14 @@ export default function AdminSettingsPage() {
         feeInr: s.feeInr ?? 59,
         manualReview: Boolean(s.manualReview),
         showComplimentaryPublicly: Boolean(s.showComplimentaryPublicly),
+        razorpayEnabled: Boolean(s.razorpayEnabled),
         contactEmail: s.contactEmail || '',
         accreditationText: s.accreditationText || '',
         siteTitle: s.siteTitle || 'Qorvexa Internships',
         defaultMetaDescription: s.defaultMetaDescription || '',
         googleSiteVerification: s.googleSiteVerification || '',
       });
+      setRazorpayKeysConfigured(Boolean(d.razorpayKeysConfigured));
       setUpiQrPath(s.upiQrPath || '');
       setSignaturePath(s.signaturePath || '');
     } catch (e) {
@@ -208,6 +212,21 @@ export default function AdminSettingsPage() {
               onChange={(e) => setForm({ ...form, showComplimentaryPublicly: e.target.checked })}
             />
             <span>Show &ldquo;Complimentary&rdquo; Label Publicly on Verify Page (Default: OFF)</span>
+          </label>
+
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.razorpayEnabled}
+              onChange={(e) => setForm({ ...form, razorpayEnabled: e.target.checked })}
+            />
+            <span>
+              Enable Razorpay Instant Checkout (
+              {razorpayKeysConfigured
+                ? 'Keys configured in .env'
+                : 'Add RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in .env'}
+              )
+            </span>
           </label>
 
           <button

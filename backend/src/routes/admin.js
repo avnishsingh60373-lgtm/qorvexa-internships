@@ -403,16 +403,14 @@ router.post('/internships/import-csv', uploadCsv.single('file'), async (req, res
   }
 });
 
-// --- SUBMISSIONS REVIEW ---
+// --- SUBMISSIONS REVIEW (ALL ENROLLMENTS & ALL 3 PHASES) ---
 router.get('/submissions', async (_req, res, next) => {
   try {
-    const enrollments = await Enrollment.find({
-      'phases.status': { $in: ['Pending Review', 'Passed', 'Rejected'] },
-    })
+    const enrollments = await Enrollment.find()
       .populate('studentId', 'name email phone college')
       .populate('internshipId', 'title category')
       .sort({ updatedAt: -1 })
-      .limit(200)
+      .limit(300)
       .lean();
 
     return res.json({ enrollments });
@@ -879,7 +877,10 @@ router.post('/certificates/:id/reissue', async (req, res, next) => {
 router.get('/settings', async (_req, res, next) => {
   try {
     const s = await Settings.getGlobal();
-    return res.json({ settings: s });
+    return res.json({
+      settings: s,
+      razorpayKeysConfigured: Boolean(env.razorpay.keyId && env.razorpay.keySecret),
+    });
   } catch (err) {
     return next(err);
   }
@@ -890,6 +891,7 @@ const settingsSchema = z.object({
   feeInr: z.coerce.number().min(0, 'Fee must be 0 or greater').max(100000),
   manualReview: z.boolean(),
   showComplimentaryPublicly: z.boolean(),
+  razorpayEnabled: z.boolean().optional().default(false),
   contactEmail: z.string().email('Valid contact email is required'),
   accreditationText: z.string().max(300).optional().default(''),
   siteTitle: z.string().min(3, 'Site title is required').max(60, 'Site title must be under 60 chars').optional().default('Qorvexa Internships'),

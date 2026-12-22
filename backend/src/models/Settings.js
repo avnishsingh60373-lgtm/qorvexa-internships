@@ -9,6 +9,7 @@ const settingsSchema = new mongoose.Schema(
     feeInr: { type: Number, default: 59, min: 0 },
     manualReview: { type: Boolean, default: false },
     showComplimentaryPublicly: { type: Boolean, default: false },
+    razorpayEnabled: { type: Boolean, default: false },
     contactEmail: { type: String, default: 'support@qorvexa.in', trim: true },
     accreditationText: { type: String, default: '', trim: true },
     siteTitle: { type: String, default: 'Qorvexa Internships', trim: true, maxlength: 60 },

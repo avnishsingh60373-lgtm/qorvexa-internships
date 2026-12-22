@@ -12,7 +12,12 @@ const {
   validateBody,
   validateGitHubRepoUrl,
 } = require('../middleware/validate');
-const { createManualUpiPayment } = require('../services/paymentGateway');
+const env = require('../config/env');
+const {
+  createManualUpiPayment,
+  createRazorpayOrder,
+  verifyRazorpayPayment,
+} = require('../services/paymentGateway');
 const { generateCertificatePdfBuffer } = require('../services/pdf');
 const { sendEmail } = require('../services/email');
 
@@ -127,6 +132,10 @@ router.get('/enrollments/:id', async (req, res, next) => {
       feeInr: enrollment.internshipId?.feeInr ?? settings.feeInr,
       upiId: settings.upiId,
       upiQrUrl: settings.upiQrPath ? `/uploads/${settings.upiQrPath}` : '',
+      razorpayEnabled: Boolean(
+        settings.razorpayEnabled && env.razorpay.keyId && env.razorpay.keySecret
+      ),
+      razorpayKeyId: env.razorpay.keyId || '',
     });
   } catch (err) {
     return next(err);
@@ -307,6 +316,70 @@ router.post(
       return res.status(201).json({
         message: 'Payment UTR submitted and is pending manual verification.',
         payment,
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+router.post('/enrollments/:id/razorpay/order', async (req, res, next) => {
+  try {
+    const enrollment = await Enrollment.findOne({
+      _id: req.params.id,
+      studentId: req.user._id,
+    }).populate('internshipId', 'title feeInr');
+
+    if (!enrollment) {
+      return res.status(404).json({ error: 'Enrollment not found.' });
+    }
+    if (!enrollment.allPhasesPassed) {
+      return res.status(403).json({
+        error: 'Payment is locked. You must pass all 3 project phases first.',
+      });
+    }
+
+    const result = await createRazorpayOrder({ enrollment, student: req.user });
+    return res.status(201).json(result);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const razorpayVerifySchema = z.object({
+  razorpay_order_id: z.string().min(5),
+  razorpay_payment_id: z.string().min(5),
+  razorpay_signature: z.string().min(10),
+});
+
+router.post(
+  '/enrollments/:id/razorpay/verify',
+  validateBody(razorpayVerifySchema),
+  async (req, res, next) => {
+    try {
+      const enrollment = await Enrollment.findOne({
+        _id: req.params.id,
+        studentId: req.user._id,
+      }).populate('internshipId');
+
+      if (!enrollment) {
+        return res.status(404).json({ error: 'Enrollment not found.' });
+      }
+      if (!enrollment.allPhasesPassed) {
+        return res.status(403).json({ error: 'All 3 phases must pass first.' });
+      }
+
+      const result = await verifyRazorpayPayment({
+        enrollment,
+        student: req.user,
+        razorpayOrderId: req.validatedBody.razorpay_order_id,
+        razorpayPaymentId: req.validatedBody.razorpay_payment_id,
+        razorpaySignature: req.validatedBody.razorpay_signature,
+      });
+
+      return res.json({
+        message: 'Razorpay payment verified and certificate issued!',
+        ...result,
       });
     } catch (err) {
       return next(err);
