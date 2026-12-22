@@ -121,10 +121,10 @@ export default async function HomePage() {
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm mb-3">
               02
             </span>
-            <h3 className="font-bold text-lg text-slate-900 mb-2">Manual UPI Verification</h3>
+            <h3 className="font-bold text-lg text-slate-900 mb-2">Instant Online Payment</h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              After passing all 3 phases, pay the certification fee (Rs {settingsData.feeInr ?? 59}) via
-              UPI and submit your 12-digit UTR.
+              After passing all 3 phases, pay the certification fee (Rs {settingsData.feeInr ?? 59})
+              securely via Razorpay (UPI, Cards, Netbanking).
             </p>
           </div>
           <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">

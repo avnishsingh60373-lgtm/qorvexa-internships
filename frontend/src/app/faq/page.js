@@ -18,15 +18,15 @@ const FAQS = [
   },
   {
     q: 'What do I need to submit for each phase?',
-    a: 'A valid public GitHub repository URL (github.com/username/repo) and a YouTube video link demonstrating your work.',
+    a: 'Watch the provided Hindi or English tutorial video for that phase, build the project, and submit your public GitHub repository URL (github.com/username/repo).',
   },
   {
     q: 'When do I pay the certification fee?',
     a: 'Only after all 3 project phases have passed. Enrollment and project submissions are free; the fee applies only when you request the verified PDF certificate.',
   },
   {
-    q: 'How are UPI payments verified?',
-    a: 'All UPI payments are manually verified by the administrator against the bank/UPI statement using your 12-digit UTR number.',
+    q: 'How are payments verified?',
+    a: 'Payments via Razorpay are verified automatically in seconds and issue your certificate right away. Manual UPI QR payments are verified by the administrator.',
   },
   {
     q: 'How can employers verify my certificate?',

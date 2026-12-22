@@ -23,15 +23,15 @@ export default function HowItWorksPage() {
     },
     {
       title: '3. Complete 3 Sequential Project Phases',
-      desc: 'Phase 1 starts unlocked. Build the project, push your code to a public GitHub repository, record a YouTube walkthrough, and submit both links. Phase 2 unlocks only after Phase 1 passes, and Phase 3 unlocks after Phase 2 passes.',
+      desc: 'Phase 1 starts unlocked. Watch the Hindi or English tutorial video for each phase, build your project, push your code to a public GitHub repository, and submit your GitHub link. Phase 2 unlocks after Phase 1 passes, and Phase 3 unlocks after Phase 2 passes.',
     },
     {
-      title: '4. Pay the Certification Fee via UPI',
-      desc: 'Once all 3 phases pass, the payment page unlocks. Scan the admin UPI QR or pay to the UPI ID and submit your 12-digit UTR transaction reference.',
+      title: '4. Pay the Certification Fee Online',
+      desc: 'Once all 3 phases pass, the payment page unlocks. Pay securely via Razorpay (UPI, Cards, Netbanking) or UPI QR.',
     },
     {
-      title: '5. Manual Verification & Certificate Issuance',
-      desc: 'The admin verifies your UTR against the bank/UPI statement. Once approved, your PDF certificate (with unique number, Code128 barcode, QR code, and signature) is issued and available on your dashboard.',
+      title: '5. Verification & Certificate Issuance',
+      desc: 'Your payment is verified and your PDF certificate (with unique serial number, Code128 barcode, QR code, and signature) is issued and available on your dashboard.',
     },
   ];
 
