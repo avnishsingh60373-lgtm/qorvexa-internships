@@ -1,0 +1,179 @@
+const bcrypt = require('bcryptjs');
+const connectDB = require('../config/db');
+const env = require('../config/env');
+const Admin = require('../models/Admin');
+const Settings = require('../models/Settings');
+const Internship = require('../models/Internship');
+
+function slugify(str) {
+  return str
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+const CATALOG = [
+  // Web Dev (5)
+  ['Full-Stack Next.js & Express SaaS', 'Web Dev', 'Intermediate'],
+  ['React TypeScript Component System', 'Web Dev', 'Beginner'],
+  ['Node.js REST API & MongoDB Architecture', 'Web Dev', 'Intermediate'],
+  ['E-Commerce Storefront with Cart & Checkout', 'Web Dev', 'Intermediate'],
+  ['Real-Time Collaborative Board with WebSockets', 'Web Dev', 'Advanced'],
+
+  // Python (5)
+  ['Python Automation & CLI Tooling', 'Python', 'Beginner'],
+  ['FastAPI Microservices & PostgreSQL', 'Python', 'Intermediate'],
+  ['Django Multi-Tenant Web Application', 'Python', 'Intermediate'],
+  ['Web Scraping & ETL Data Pipeline', 'Python', 'Beginner'],
+  ['Async Python Task Queue & Scheduler', 'Python', 'Advanced'],
+
+  // Java (4)
+  ['Spring Boot RESTful Microservices', 'Java', 'Intermediate'],
+  ['Java Core & Multithreading Engine', 'Java', 'Beginner'],
+  ['Enterprise Inventory System with Spring Data JPA', 'Java', 'Intermediate'],
+  ['Java Banking Ledger & Transaction Service', 'Java', 'Advanced'],
+
+  // C/DSA (4)
+  ['Data Structures & Algorithms Library in C++', 'C/DSA', 'Beginner'],
+  ['Graph & Shortest-Path Routing Engine in C', 'C/DSA', 'Intermediate'],
+  ['Memory Allocator & Custom Shell in C', 'C/DSA', 'Advanced'],
+  ['Competitive Programming Problem Solver Suite', 'C/DSA', 'Intermediate'],
+
+  // Data Science (5)
+  ['Exploratory Data Analysis & Visualization', 'Data Science', 'Beginner'],
+  ['Customer Churn Analytics & Dashboard', 'Data Science', 'Intermediate'],
+  ['SQL & Pandas Business Intelligence Pipeline', 'Data Science', 'Beginner'],
+  ['Time-Series Sales Forecasting', 'Data Science', 'Intermediate'],
+  ['A/B Testing & Statistical Experimentation', 'Data Science', 'Advanced'],
+
+  // ML (5)
+  ['Scikit-Learn Predictive Modeling Suite', 'ML', 'Beginner'],
+  ['NLP Sentiment & Text Classification Engine', 'ML', 'Intermediate'],
+  ['Computer Vision Object Detection with PyTorch', 'ML', 'Advanced'],
+  ['Recommendation System with Collaborative Filtering', 'ML', 'Intermediate'],
+  ['End-to-End MLOps Model Serving API', 'ML', 'Advanced'],
+
+  // Flutter (4)
+  ['Cross-Platform Expense Tracker in Flutter', 'Flutter', 'Beginner'],
+  ['Flutter Offline-First Notes & Sync App', 'Flutter', 'Intermediate'],
+  ['E-Learning Mobile App with Flutter & REST API', 'Flutter', 'Intermediate'],
+  ['Real-Time Chat App with Flutter & State Management', 'Flutter', 'Advanced'],
+
+  // Android (4)
+  ['Kotlin Jetpack Compose Habit Tracker', 'Android', 'Beginner'],
+  ['Android Room Database & Offline Sync App', 'Android', 'Intermediate'],
+  ['News & Media Reader with Retrofit & Coroutines', 'Android', 'Intermediate'],
+  ['Location-Aware Delivery Tracker in Kotlin', 'Android', 'Advanced'],
+
+  // AWS/Cloud (5)
+  ['Serverless REST API with AWS Lambda & DynamoDB', 'AWS/Cloud', 'Intermediate'],
+  ['Docker & Kubernetes Container Orchestration', 'AWS/Cloud', 'Intermediate'],
+  ['CI/CD Pipeline with GitHub Actions & Cloud Deploy', 'AWS/Cloud', 'Beginner'],
+  ['Infrastructure as Code with Terraform on AWS', 'AWS/Cloud', 'Advanced'],
+  ['Static & Media Hosting with S3 & CloudFront', 'AWS/Cloud', 'Beginner'],
+
+  // Cyber Security (5)
+  ['OWASP Top 10 Vulnerability Scanner', 'Cyber Security', 'Intermediate'],
+  ['JWT & OAuth2 Security Audit Lab', 'Cyber Security', 'Intermediate'],
+  ['Network Packet Analyzer & Port Monitor', 'Cyber Security', 'Beginner'],
+  ['Password Strength & Hashing Benchmark Tool', 'Cyber Security', 'Beginner'],
+  ['Log Forensics & Intrusion Detection Script', 'Cyber Security', 'Advanced'],
+
+  // UI/UX (4)
+  ['SaaS Dashboard Design System & Prototype', 'UI/UX', 'Beginner'],
+  ['Mobile Fintech Onboarding Flow Redesign', 'UI/UX', 'Intermediate'],
+  ['Accessible E-Commerce Checkout UX Study', 'UI/UX', 'Intermediate'],
+  ['Design Tokens & Component Documentation', 'UI/UX', 'Beginner'],
+
+  // Digital Marketing (4)
+  ['Technical SEO Audit & Content Strategy', 'Digital Marketing', 'Beginner'],
+  ['Performance Ad Funnel & Landing Page Optimization', 'Digital Marketing', 'Intermediate'],
+  ['Email Lifecycle & Retention Campaign Plan', 'Digital Marketing', 'Beginner'],
+  ['Analytics Attribution & Conversion Tracking', 'Digital Marketing', 'Intermediate'],
+];
+
+function buildPhases(title, category) {
+  return [
+    {
+      phaseNumber: 1,
+      title: `Foundation & Architecture Setup (${title})`,
+      taskDescription: `Set up the project repository, define the core architecture for "${title}" in ${category}, implement the foundational modules, and document setup instructions in README.md.`,
+      deliverables: 'Public GitHub repository with clean commit history and a 2-minute YouTube walkthrough.',
+    },
+    {
+      phaseNumber: 2,
+      title: `Core Feature Implementation & Validation`,
+      taskDescription: `Build the primary functional workflows, data persistence/processing, and server-side or unit validation for "${title}". Include error handling and edge-case checks.`,
+      deliverables: 'Updated GitHub repository with working core features and a YouTube demo video.',
+    },
+    {
+      phaseNumber: 3,
+      title: `Testing, Optimization & Final Deployment`,
+      taskDescription: `Add automated tests or verification scripts, optimize performance and security for "${title}", and prepare a complete end-to-end demonstration.`,
+      deliverables: 'Final GitHub release/branch with tests and a complete YouTube project demo.',
+    },
+  ];
+}
+
+async function seed() {
+  await connectDB();
+
+  // 1. Seed single Admin account from .env (create if missing)
+  const existingAdmin = await Admin.findOne({ userId: env.adminUserId });
+  if (!existingAdmin) {
+    const passwordHash = await bcrypt.hash(env.adminPassword, 12);
+    await Admin.create({
+      userId: env.adminUserId,
+      name: env.adminName,
+      passwordHash,
+    });
+    console.log(`Seeded single admin account: ${env.adminUserId}`);
+  } else {
+    console.log(`Admin account already exists: ${env.adminUserId}`);
+  }
+
+  // 2. Seed global settings
+  const existingSettings = await Settings.findById('global');
+  if (!existingSettings) {
+    await Settings.create({
+      _id: 'global',
+      upiId: env.defaultUpiId,
+      feeInr: env.defaultFeeInr,
+      contactEmail: env.defaultContactEmail,
+      manualReview: false,
+      showComplimentaryPublicly: false,
+      accreditationText: '',
+    });
+    console.log('Seeded default global settings.');
+  }
+
+  // 3. Seed 54 internships across 12 categories
+  let inserted = 0;
+  for (const [title, category, level] of CATALOG) {
+    const slug = slugify(title);
+    const exists = await Internship.findOne({ slug });
+    if (!exists) {
+      await Internship.create({
+        title,
+        slug,
+        category,
+        level,
+        duration: level === 'Advanced' ? '6 Weeks' : '4 Weeks',
+        description: `Hands-on 3-phase project internship in ${category}: ${title}. Complete all 3 real-world project milestones with GitHub repositories and YouTube video demonstrations.`,
+        phases: buildPhases(title, category),
+        isActive: true,
+      });
+      inserted += 1;
+    }
+  }
+
+  const totalInternships = await Internship.countDocuments();
+  console.log(`Seed complete: ${inserted} new internships added (${totalInternships} total).`);
+  process.exit(0);
+}
+
+seed().catch((err) => {
+  console.error('Seed failed:', err);
+  process.exit(1);
+});

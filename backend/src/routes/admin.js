@@ -1,0 +1,1063 @@
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const { z } = require('zod');
+const { parse } = require('csv-parse/sync');
+const env = require('../config/env');
+const Admin = require('../models/Admin');
+const User = require('../models/User');
+const Internship = require('../models/Internship');
+const Enrollment = require('../models/Enrollment');
+const Payment = require('../models/Payment');
+const Certificate = require('../models/Certificate');
+const Settings = require('../models/Settings');
+const Notification = require('../models/Notification');
+const AuditLog = require('../models/AuditLog');
+const BlogPost = require('../models/BlogPost');
+const { verifyAdmin } = require('../middleware/auth');
+const { adminLoginLimiter } = require('../middleware/rateLimit');
+const { validateBody } = require('../middleware/validate');
+const { uploadImage, uploadCsv } = require('../middleware/upload');
+const { issueCertificate } = require('../services/certificate');
+const { generateCertificatePdfBuffer } = require('../services/pdf');
+const { sendEmail } = require('../services/email');
+const { logAudit } = require('../services/audit');
+
+const router = express.Router();
+
+function setAdminCookie(res, adminId) {
+  const token = jwt.sign({ id: adminId, role: 'admin' }, env.jwtAdminSecret, {
+    expiresIn: env.adminJwtExpiresIn,
+  });
+  res.cookie('qorvexa_admin_token', token, {
+    httpOnly: true,
+    sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
+    secure: env.nodeEnv === 'production',
+    path: '/',
+    maxAge: 8 * 60 * 60 * 1000,
+  });
+}
+
+function slugify(str) {
+  return String(str)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+const adminLoginSchema = z.object({
+  userId: z.string().min(1, 'User ID is required'),
+  password: z.string().min(1, 'Password is required'),
+});
+
+router.post('/login', adminLoginLimiter, validateBody(adminLoginSchema), async (req, res, next) => {
+  try {
+    const { userId, password } = req.validatedBody;
+    const admin = await Admin.findOne({ userId: userId.trim() });
+
+    if (!admin) {
+      return res.status(401).json({ error: 'Invalid admin credentials.' });
+    }
+
+    if (admin.isLocked()) {
+      const remainingMin = Math.ceil((admin.lockUntil.getTime() - Date.now()) / 60000);
+      return res.status(423).json({
+        error: `Admin account locked due to 5 failed attempts. Try again in ${remainingMin} minute(s).`,
+      });
+    }
+
+    const match = await bcrypt.compare(password, admin.passwordHash);
+    if (!match) {
+      admin.failedLoginAttempts += 1;
+      if (admin.failedLoginAttempts >= 5) {
+        admin.lockUntil = new Date(Date.now() + 15 * 60 * 1000);
+        await admin.save();
+        await logAudit({
+          actorType: 'system',
+          actorId: admin.userId,
+          action: 'ADMIN_LOCKED_OUT',
+          targetType: 'Admin',
+          targetId: admin._id,
+          details: { failedAttempts: admin.failedLoginAttempts },
+          req,
+        });
+        return res.status(423).json({
+          error: 'Account locked for 15 minutes after 5 consecutive failed login attempts.',
+        });
+      }
+      await admin.save();
+      return res.status(401).json({
+        error: `Invalid admin credentials. (${5 - admin.failedLoginAttempts} attempt(s) remaining before lockout)`,
+      });
+    }
+
+    admin.failedLoginAttempts = 0;
+    admin.lockUntil = null;
+    admin.lastLoginAt = new Date();
+    await admin.save();
+
+    setAdminCookie(res, admin._id.toString());
+    await logAudit({
+      actorType: 'admin',
+      actorId: admin.userId,
+      action: 'ADMIN_LOGIN',
+      targetType: 'Admin',
+      targetId: admin._id,
+      req,
+    });
+
+    return res.json({
+      message: 'Admin logged in successfully.',
+      admin: { userId: admin.userId, name: admin.name },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Every route below requires the admin JWT
+router.use(verifyAdmin);
+
+router.post('/logout', (req, res) => {
+  res.clearCookie('qorvexa_admin_token', { path: '/' });
+  return res.json({ message: 'Admin logged out.' });
+});
+
+router.get('/me', (req, res) => {
+  return res.json({ admin: req.admin });
+});
+
+router.get('/dashboard', async (_req, res, next) => {
+  try {
+    const [
+      students,
+      enrollments,
+      completions,
+      pendingPayments,
+      freeCertificates,
+      revenueAgg,
+    ] = await Promise.all([
+      User.countDocuments({ isEmailVerified: true }),
+      Enrollment.countDocuments(),
+      Enrollment.countDocuments({ allPhasesPassed: true }),
+      Payment.countDocuments({ status: 'Pending' }),
+      Certificate.countDocuments({ type: 'Complimentary' }),
+      Payment.aggregate([
+        { $match: { status: { $in: ['Verified', 'Certificate Issued'] } } },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]),
+    ]);
+
+    return res.json({
+      stats: {
+        students,
+        enrollments,
+        completions,
+        pendingPayments,
+        freeCertificates,
+        totalRevenue: revenueAgg[0]?.total || 0,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- INTERNSHIPS CRUD & CSV IMPORT ---
+router.get('/internships', async (_req, res, next) => {
+  try {
+    const internships = await Internship.find().sort({ category: 1, title: 1 }).lean();
+    return res.json({ internships, categories: Internship.CATEGORIES });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const internshipSchema = z.object({
+  title: z.string().min(3).max(150),
+  slug: z.string().optional().default(''),
+  category: z.enum(Internship.CATEGORIES),
+  description: z.string().min(10),
+  duration: z.string().min(2).max(50).default('4 Weeks'),
+  level: z.enum(['Beginner', 'Intermediate', 'Advanced']).default('Beginner'),
+  feeInr: z.union([z.coerce.number().min(0).max(100000), z.null()]).optional().default(null),
+  isActive: z.boolean().default(true),
+  phases: z
+    .array(
+      z.object({
+        phaseNumber: z.number().int().min(1).max(3),
+        title: z.string().min(3),
+        taskDescription: z.string().min(10),
+        deliverables: z.string().min(3),
+      })
+    )
+    .length(3, 'Exactly 3 phases are required'),
+});
+
+router.post('/internships', validateBody(internshipSchema), async (req, res, next) => {
+  try {
+    const data = req.validatedBody;
+    const baseSlug = slugify(data.slug || data.title);
+    let slug = baseSlug;
+    let suffix = 1;
+    while (await Internship.findOne({ slug })) {
+      slug = `${baseSlug}-${suffix++}`;
+    }
+
+    const internship = await Internship.create({ ...data, slug });
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'CREATE_INTERNSHIP',
+      targetType: 'Internship',
+      targetId: internship._id,
+      details: { title: internship.title, category: internship.category, slug: internship.slug },
+      req,
+    });
+    return res.status(201).json({ message: 'Internship created.', internship });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.put('/internships/:id', validateBody(internshipSchema), async (req, res, next) => {
+  try {
+    const existing = await Internship.findById(req.params.id);
+    if (!existing) return res.status(404).json({ error: 'Internship not found.' });
+
+    const data = req.validatedBody;
+    const requestedSlug = data.slug ? slugify(data.slug) : existing.slug;
+    if (requestedSlug && requestedSlug !== existing.slug) {
+      const conflict = await Internship.findOne({ slug: requestedSlug, _id: { $ne: existing._id } });
+      if (conflict) {
+        return res.status(409).json({ error: `Slug "${requestedSlug}" is already in use.` });
+      }
+      if (!existing.previousSlugs.includes(existing.slug)) {
+        existing.previousSlugs.push(existing.slug);
+      }
+      existing.previousSlugs = existing.previousSlugs.filter((s) => s !== requestedSlug);
+      existing.slug = requestedSlug;
+    }
+
+    existing.title = data.title;
+    existing.category = data.category;
+    existing.description = data.description;
+    existing.duration = data.duration;
+    existing.level = data.level;
+    existing.feeInr = data.feeInr ?? null;
+    existing.isActive = data.isActive;
+    existing.phases = data.phases;
+    await existing.save();
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'UPDATE_INTERNSHIP',
+      targetType: 'Internship',
+      targetId: existing._id,
+      details: { title: existing.title, slug: existing.slug },
+      req,
+    });
+    return res.json({ message: 'Internship updated.', internship: existing });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.patch('/internships/:id/toggle', async (req, res, next) => {
+  try {
+    const internship = await Internship.findById(req.params.id);
+    if (!internship) return res.status(404).json({ error: 'Internship not found.' });
+    internship.isActive = !internship.isActive;
+    await internship.save();
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'TOGGLE_INTERNSHIP',
+      targetType: 'Internship',
+      targetId: internship._id,
+      details: { isActive: internship.isActive },
+      req,
+    });
+    return res.json({ message: `Internship ${internship.isActive ? 'enabled' : 'disabled'}.`, internship });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/internships/:id', async (req, res, next) => {
+  try {
+    const internship = await Internship.findByIdAndDelete(req.params.id);
+    if (!internship) return res.status(404).json({ error: 'Internship not found.' });
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'DELETE_INTERNSHIP',
+      targetType: 'Internship',
+      targetId: internship._id,
+      details: { title: internship.title },
+      req,
+    });
+    return res.json({ message: 'Internship deleted.' });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/internships/import-csv', uploadCsv.single('file'), async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'CSV file is required.' });
+    }
+    const records = parse(req.file.buffer.toString('utf8'), {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+    });
+
+    if (!records.length) {
+      return res.status(400).json({ error: 'CSV file has no rows.' });
+    }
+
+    let createdCount = 0;
+    const errors = [];
+
+    for (let i = 0; i < records.length; i += 1) {
+      const row = records[i];
+      try {
+        if (!Internship.CATEGORIES.includes(row.category)) {
+          throw new Error(`Invalid category "${row.category}"`);
+        }
+        const baseSlug = slugify(row.title);
+        let slug = baseSlug;
+        let idx = 1;
+        while (await Internship.findOne({ slug })) {
+          slug = `${baseSlug}-${idx++}`;
+        }
+        await Internship.create({
+          title: row.title,
+          slug,
+          category: row.category,
+          description: row.description || `${row.title} project-based virtual internship.`,
+          duration: row.duration || '4 Weeks',
+          level: ['Beginner', 'Intermediate', 'Advanced'].includes(row.level) ? row.level : 'Beginner',
+          isActive: row.isActive !== 'false',
+          phases: [
+            {
+              phaseNumber: 1,
+              title: row.phase1Title,
+              taskDescription: row.phase1Task,
+              deliverables: row.phase1Deliverables || 'GitHub Repository & YouTube Demo',
+            },
+            {
+              phaseNumber: 2,
+              title: row.phase2Title,
+              taskDescription: row.phase2Task,
+              deliverables: row.phase2Deliverables || 'GitHub Repository & YouTube Demo',
+            },
+            {
+              phaseNumber: 3,
+              title: row.phase3Title,
+              taskDescription: row.phase3Task,
+              deliverables: row.phase3Deliverables || 'GitHub Repository & YouTube Demo',
+            },
+          ],
+        });
+        createdCount += 1;
+      } catch (err) {
+        errors.push(`Row ${i + 2}: ${err.message}`);
+      }
+    }
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'CSV_IMPORT_INTERNSHIPS',
+      targetType: 'Internship',
+      details: { createdCount, errorCount: errors.length },
+      req,
+    });
+
+    return res.json({
+      message: `Imported ${createdCount} internship(s).`,
+      createdCount,
+      errors,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- SUBMISSIONS REVIEW ---
+router.get('/submissions', async (_req, res, next) => {
+  try {
+    const enrollments = await Enrollment.find({
+      'phases.status': { $in: ['Pending Review', 'Passed', 'Rejected'] },
+    })
+      .populate('studentId', 'name email phone college')
+      .populate('internshipId', 'title category')
+      .sort({ updatedAt: -1 })
+      .limit(200)
+      .lean();
+
+    return res.json({ enrollments });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const reviewSchema = z.object({
+  action: z.enum(['approve', 'reject']),
+  comment: z.string().max(500).optional().default(''),
+});
+
+router.post(
+  '/submissions/:enrollmentId/phases/:phaseNumber/review',
+  validateBody(reviewSchema),
+  async (req, res, next) => {
+    try {
+      const phaseNumber = Number(req.params.phaseNumber);
+      if (![1, 2, 3].includes(phaseNumber)) {
+        return res.status(400).json({ error: 'Invalid phase number.' });
+      }
+      const { action, comment } = req.validatedBody;
+      if (action === 'reject' && !comment.trim()) {
+        return res.status(400).json({ error: 'A rejection comment is required.' });
+      }
+
+      const enrollment = await Enrollment.findById(req.params.enrollmentId)
+        .populate('studentId', 'name email')
+        .populate('internshipId', 'title');
+      if (!enrollment) return res.status(404).json({ error: 'Enrollment not found.' });
+
+      const phase = enrollment.phases.find((p) => p.phaseNumber === phaseNumber);
+      if (!phase) return res.status(404).json({ error: 'Phase not found.' });
+
+      if (action === 'approve') {
+        phase.status = 'Passed';
+        phase.adminComment = comment || 'Approved';
+        phase.reviewedAt = new Date();
+
+        if (phaseNumber < 3) {
+          const nextPhase = enrollment.phases.find((p) => p.phaseNumber === phaseNumber + 1);
+          if (nextPhase && nextPhase.status === 'Locked') {
+            nextPhase.status = 'Unlocked';
+          }
+        } else {
+          enrollment.allPhasesPassed = true;
+          enrollment.status = 'Completed';
+          enrollment.completedAt = new Date();
+        }
+      } else {
+        phase.status = 'Rejected';
+        phase.adminComment = comment;
+        phase.reviewedAt = new Date();
+        enrollment.allPhasesPassed = false;
+      }
+
+      await enrollment.save();
+
+      await Notification.create({
+        userId: enrollment.studentId._id,
+        title: `Phase ${phaseNumber} ${phase.status}`,
+        message: `${enrollment.internshipId.title}: Phase ${phaseNumber} was ${
+          action === 'approve' ? 'approved' : `rejected (${comment})`
+        }.`,
+        type: action === 'approve' ? 'success' : 'error',
+      });
+
+      await sendEmail({
+        to: enrollment.studentId.email,
+        subject: `Phase ${phaseNumber} ${phase.status} - ${enrollment.internshipId.title}`,
+        html: `<p>Hello ${enrollment.studentId.name},</p><p>Your Phase ${phaseNumber} submission for <strong>${enrollment.internshipId.title}</strong> has been marked as <strong>${phase.status}</strong>.</p>${comment ? `<p><strong>Admin Comment:</strong> ${comment}</p>` : ''}`,
+      });
+
+      await logAudit({
+        actorId: req.admin.userId,
+        action: action === 'approve' ? 'APPROVE_PHASE' : 'REJECT_PHASE',
+        targetType: 'Enrollment',
+        targetId: enrollment._id,
+        details: { phaseNumber, comment },
+        req,
+      });
+
+      return res.json({ message: `Phase ${phaseNumber} ${phase.status}.`, enrollment });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+// --- PAYMENTS ---
+router.get('/payments', async (req, res, next) => {
+  try {
+    const { status = '', utr = '' } = req.query;
+    const filter = {};
+    if (status && status !== 'All') filter.status = String(status);
+    if (utr && String(utr).trim()) filter.utr = { $regex: String(utr).trim(), $options: 'i' };
+
+    const payments = await Payment.find(filter)
+      .populate('studentId', 'name email phone college')
+      .populate('internshipId', 'title category')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.json({ payments });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/payments/export-csv', async (_req, res, next) => {
+  try {
+    const payments = await Payment.find()
+      .populate('studentId', 'name email phone')
+      .populate('internshipId', 'title')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const header = 'UTR,Student Name,Student Email,Internship,Amount INR,Status,Submitted At,Verified At\n';
+    const rows = payments
+      .map((p) => {
+        const cols = [
+          p.utr,
+          p.studentId?.name || '',
+          p.studentId?.email || '',
+          p.internshipId?.title || '',
+          p.amount,
+          p.status,
+          p.createdAt ? new Date(p.createdAt).toISOString() : '',
+          p.verifiedAt ? new Date(p.verifiedAt).toISOString() : '',
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
+        return cols.join(',');
+      })
+      .join('\n');
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="qorvexa-payments.csv"');
+    return res.send(header + rows);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/payments/:id/approve', async (req, res, next) => {
+  try {
+    const payment = await Payment.findById(req.params.id)
+      .populate('studentId')
+      .populate('internshipId')
+      .populate('enrollmentId');
+
+    if (!payment) return res.status(404).json({ error: 'Payment not found.' });
+    if (payment.status !== 'Pending') {
+      return res.status(400).json({ error: `Payment is already ${payment.status}.` });
+    }
+
+    payment.status = 'Verified';
+    payment.verifiedBy = req.admin.userId;
+    payment.verifiedAt = new Date();
+    await payment.save();
+
+    await Notification.create({
+      userId: payment.studentId._id,
+      title: 'Payment Verified',
+      message: `Your payment (UTR: ${payment.utr}) for ${payment.internshipId.title} has been verified.`,
+      type: 'success',
+    });
+
+    const { certificate } = await issueCertificate({
+      type: 'Paid',
+      studentId: payment.studentId._id,
+      studentName: payment.studentId.name,
+      studentEmail: payment.studentId.email,
+      internship: payment.internshipId,
+      enrollmentId: payment.enrollmentId._id,
+      paymentId: payment._id,
+      startDate: payment.enrollmentId.enrolledAt,
+      completionDate: payment.enrollmentId.completedAt || new Date(),
+      issuedByAdmin: req.admin.userId,
+      sendMail: true,
+    });
+
+    payment.status = 'Certificate Issued';
+    await payment.save();
+
+    await Notification.create({
+      userId: payment.studentId._id,
+      title: 'Certificate Issued',
+      message: `Certificate ${certificate.certificateNumber} for ${payment.internshipId.title} is ready for download.`,
+      type: 'success',
+    });
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'APPROVE_PAYMENT_AND_ISSUE_CERT',
+      targetType: 'Payment',
+      targetId: payment._id,
+      details: { utr: payment.utr, certificateNumber: certificate.certificateNumber },
+      req,
+    });
+
+    return res.json({
+      message: 'Payment approved and certificate issued.',
+      payment,
+      certificate,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const rejectPaymentSchema = z.object({
+  reason: z.string().min(3, 'Rejection reason is required').max(300),
+});
+
+router.post('/payments/:id/reject', validateBody(rejectPaymentSchema), async (req, res, next) => {
+  try {
+    const payment = await Payment.findById(req.params.id)
+      .populate('studentId')
+      .populate('internshipId');
+    if (!payment) return res.status(404).json({ error: 'Payment not found.' });
+    if (payment.status !== 'Pending') {
+      return res.status(400).json({ error: `Payment is already ${payment.status}.` });
+    }
+
+    payment.status = 'Rejected';
+    payment.rejectionReason = req.validatedBody.reason;
+    payment.verifiedBy = req.admin.userId;
+    payment.verifiedAt = new Date();
+    await payment.save();
+
+    await Notification.create({
+      userId: payment.studentId._id,
+      title: 'Payment Rejected',
+      message: `Payment (UTR: ${payment.utr}) for ${payment.internshipId.title} was rejected: ${payment.rejectionReason}`,
+      type: 'error',
+    });
+
+    await sendEmail({
+      to: payment.studentId.email,
+      subject: `Payment Rejected (UTR: ${payment.utr}) - Qorvexa Internships`,
+      html: `<p>Hello ${payment.studentId.name},</p><p>Your payment submission (UTR: ${payment.utr}) for <strong>${payment.internshipId.title}</strong> was rejected.</p><p><strong>Reason:</strong> ${payment.rejectionReason}</p><p>You may submit a valid UTR from your dashboard.</p>`,
+    });
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'REJECT_PAYMENT',
+      targetType: 'Payment',
+      targetId: payment._id,
+      details: { utr: payment.utr, reason: payment.rejectionReason },
+      req,
+    });
+
+    return res.json({ message: 'Payment rejected.', payment });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- CERTIFICATES & ADMIN FREE CERTIFICATE ---
+router.get('/certificates', async (req, res, next) => {
+  try {
+    const { search = '', type = '', status = '' } = req.query;
+    const filter = {};
+    if (type && type !== 'All') filter.type = String(type);
+    if (status && status !== 'All') filter.status = String(status);
+    if (search && String(search).trim()) {
+      const q = String(search).trim();
+      filter.$or = [
+        { certificateNumber: { $regex: q, $options: 'i' } },
+        { studentName: { $regex: q, $options: 'i' } },
+        { studentEmail: { $regex: q, $options: 'i' } },
+        { internshipTitle: { $regex: q, $options: 'i' } },
+      ];
+    }
+
+    const certificates = await Certificate.find(filter).sort({ issueDate: -1 }).lean();
+    return res.json({ certificates });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const freeCertSchema = z.object({
+  studentName: z.string().min(2, 'Student full name is required').max(120),
+  studentEmail: z.string().email('Valid email is required'),
+  internshipId: z.string().min(10, 'Internship selection is required'),
+  startDate: z.string().min(8, 'Start date is required'),
+  completionDate: z.string().min(8, 'Completion date is required'),
+  reasonNote: z.string().min(3, 'Reason or note is required').max(300),
+  linkStudentId: z.string().optional().default(''),
+});
+
+router.post('/free-certificates', validateBody(freeCertSchema), async (req, res, next) => {
+  try {
+    const { studentName, studentEmail, internshipId, startDate, completionDate, reasonNote, linkStudentId } =
+      req.validatedBody;
+
+    const start = new Date(startDate);
+    const completion = new Date(completionDate);
+    const now = new Date();
+    // Allow today's date up to end of current day
+    const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
+    if (Number.isNaN(start.getTime()) || Number.isNaN(completion.getTime())) {
+      return res.status(400).json({ error: 'Invalid start or completion date.' });
+    }
+    if (completion < start) {
+      return res.status(400).json({ error: 'Completion date cannot be before start date.' });
+    }
+    if (completion > endOfToday) {
+      return res.status(400).json({ error: 'Completion date cannot be in the future.' });
+    }
+
+    const internship = await Internship.findById(internshipId);
+    if (!internship) {
+      return res.status(404).json({ error: 'Selected internship not found.' });
+    }
+
+    let linkedStudentId = null;
+    if (linkStudentId) {
+      const user = await User.findById(linkStudentId);
+      if (user) linkedStudentId = user._id;
+    } else {
+      const userByEmail = await User.findOne({ email: studentEmail.toLowerCase().trim() });
+      if (userByEmail) linkedStudentId = userByEmail._id;
+    }
+
+    const { certificate } = await issueCertificate({
+      type: 'Complimentary',
+      studentId: linkedStudentId,
+      studentName,
+      studentEmail,
+      internship,
+      startDate: start,
+      completionDate: completion,
+      reasonNote,
+      issuedByAdmin: req.admin.userId,
+      sendMail: true,
+    });
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'ISSUE_FREE_CERTIFICATE',
+      targetType: 'Certificate',
+      targetId: certificate._id,
+      details: {
+        certificateNumber: certificate.certificateNumber,
+        studentEmail: certificate.studentEmail,
+        internshipTitle: certificate.internshipTitle,
+        reasonNote,
+      },
+      req,
+    });
+
+    return res.status(201).json({
+      message: `Complimentary certificate ${certificate.certificateNumber} generated and emailed.`,
+      certificate,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/certificates/:id/download', async (req, res, next) => {
+  try {
+    const cert = await Certificate.findById(req.params.id);
+    if (!cert) return res.status(404).json({ error: 'Certificate not found.' });
+
+    const settings = await Settings.getGlobal();
+    const pdfBuffer = await generateCertificatePdfBuffer(cert, settings);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${cert.certificateNumber}.pdf"`);
+    return res.send(pdfBuffer);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const revokeSchema = z.object({
+  reason: z.string().min(3, 'Revocation reason is required').max(300),
+});
+
+router.post('/certificates/:id/revoke', validateBody(revokeSchema), async (req, res, next) => {
+  try {
+    const cert = await Certificate.findById(req.params.id);
+    if (!cert) return res.status(404).json({ error: 'Certificate not found.' });
+    if (cert.status === 'Revoked') {
+      return res.status(400).json({ error: 'Certificate is already revoked.' });
+    }
+
+    cert.status = 'Revoked';
+    cert.revokedAt = new Date();
+    cert.revokeReason = req.validatedBody.reason;
+    await cert.save();
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'REVOKE_CERTIFICATE',
+      targetType: 'Certificate',
+      targetId: cert._id,
+      details: { certificateNumber: cert.certificateNumber, reason: cert.revokeReason },
+      req,
+    });
+
+    return res.json({ message: `Certificate ${cert.certificateNumber} revoked.`, certificate: cert });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/certificates/:id/reissue', async (req, res, next) => {
+  try {
+    const oldCert = await Certificate.findById(req.params.id);
+    if (!oldCert) return res.status(404).json({ error: 'Certificate not found.' });
+
+    if (oldCert.status === 'Valid') {
+      oldCert.status = 'Revoked';
+      oldCert.revokedAt = new Date();
+      oldCert.revokeReason = 'Superseded by reissued certificate';
+      await oldCert.save();
+    }
+
+    const internship = await Internship.findById(oldCert.internshipId);
+    if (!internship) return res.status(404).json({ error: 'Linked internship not found.' });
+
+    const { certificate: newCert } = await issueCertificate({
+      type: oldCert.type,
+      studentId: oldCert.studentId,
+      studentName: oldCert.studentName,
+      studentEmail: oldCert.studentEmail,
+      internship,
+      enrollmentId: oldCert.enrollmentId,
+      paymentId: oldCert.paymentId,
+      startDate: oldCert.startDate,
+      completionDate: oldCert.completionDate,
+      reasonNote: req.body?.reasonNote || `Reissued from ${oldCert.certificateNumber}`,
+      issuedByAdmin: req.admin.userId,
+      reissuedFrom: oldCert._id,
+      sendMail: true,
+    });
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'REISSUE_CERTIFICATE',
+      targetType: 'Certificate',
+      targetId: newCert._id,
+      details: {
+        oldCertificateNumber: oldCert.certificateNumber,
+        newCertificateNumber: newCert.certificateNumber,
+      },
+      req,
+    });
+
+    return res.json({
+      message: `Certificate reissued as ${newCert.certificateNumber}.`,
+      certificate: newCert,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- SETTINGS ---
+router.get('/settings', async (_req, res, next) => {
+  try {
+    const s = await Settings.getGlobal();
+    return res.json({ settings: s });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const settingsSchema = z.object({
+  upiId: z.string().min(3, 'UPI ID is required').max(100),
+  feeInr: z.coerce.number().min(0, 'Fee must be 0 or greater').max(100000),
+  manualReview: z.boolean(),
+  showComplimentaryPublicly: z.boolean(),
+  contactEmail: z.string().email('Valid contact email is required'),
+  accreditationText: z.string().max(300).optional().default(''),
+  siteTitle: z.string().min(3, 'Site title is required').max(60, 'Site title must be under 60 chars').optional().default('Qorvexa Internships'),
+  defaultMetaDescription: z
+    .string()
+    .min(10, 'Meta description is required')
+    .max(160, 'Meta description must be under 160 chars')
+    .optional()
+    .default('Project-based virtual internships with 3 GitHub & YouTube phases and QR-verified certificates.'),
+  googleSiteVerification: z.string().max(150).optional().default(''),
+});
+
+router.put('/settings', validateBody(settingsSchema), async (req, res, next) => {
+  try {
+    const s = await Settings.getGlobal();
+    Object.assign(s, req.validatedBody);
+    await s.save();
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'UPDATE_SETTINGS',
+      targetType: 'Settings',
+      targetId: 'global',
+      details: req.validatedBody,
+      req,
+    });
+
+    return res.json({ message: 'Settings updated.', settings: s });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/settings/upload-qr', uploadImage.single('qr'), async (req, res, next) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'QR image file is required.' });
+    const s = await Settings.getGlobal();
+    s.upiQrPath = req.file.filename;
+    await s.save();
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'UPLOAD_UPI_QR',
+      targetType: 'Settings',
+      targetId: 'global',
+      details: { filename: req.file.filename },
+      req,
+    });
+
+    return res.json({
+      message: 'UPI QR uploaded.',
+      upiQrPath: s.upiQrPath,
+      upiQrUrl: `/uploads/${s.upiQrPath}`,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/settings/upload-signature', uploadImage.single('signature'), async (req, res, next) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'Signature image file is required.' });
+    const s = await Settings.getGlobal();
+    s.signaturePath = req.file.filename;
+    await s.save();
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'UPLOAD_SIGNATURE',
+      targetType: 'Settings',
+      targetId: 'global',
+      details: { filename: req.file.filename },
+      req,
+    });
+
+    return res.json({
+      message: 'Admin signature uploaded.',
+      signaturePath: s.signaturePath,
+      signatureUrl: `/uploads/${s.signaturePath}`,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- BLOG POSTS CRUD ---
+router.get('/blogs', async (_req, res, next) => {
+  try {
+    const posts = await BlogPost.find().sort({ createdAt: -1 }).lean();
+    return res.json({ posts });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const blogSchema = z.object({
+  title: z.string().min(3, 'Title is required').max(120),
+  slug: z.string().min(2, 'URL slug is required').max(140),
+  metaDescription: z.string().min(10, 'Meta description is required').max(160, 'Max 160 characters'),
+  content: z.string().min(20, 'Article content must be at least 20 characters'),
+  author: z.string().min(2).max(80).default('Qorvexa Team'),
+  isPublished: z.boolean().default(true),
+});
+
+router.post('/blogs', validateBody(blogSchema), async (req, res, next) => {
+  try {
+    const data = req.validatedBody;
+    const cleanSlug = slugify(data.slug || data.title);
+    const exists = await BlogPost.findOne({ slug: cleanSlug });
+    if (exists) {
+      return res.status(409).json({ error: `A blog post with URL slug "${cleanSlug}" already exists.` });
+    }
+    const post = await BlogPost.create({
+      ...data,
+      slug: cleanSlug,
+      publishedAt: data.isPublished ? new Date() : null,
+    });
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'CREATE_BLOG_POST',
+      targetType: 'BlogPost',
+      targetId: post._id,
+      details: { title: post.title, slug: post.slug },
+      req,
+    });
+    return res.status(201).json({ message: 'Blog post created.', post });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.put('/blogs/:id', validateBody(blogSchema), async (req, res, next) => {
+  try {
+    const data = req.validatedBody;
+    const cleanSlug = slugify(data.slug || data.title);
+    const conflict = await BlogPost.findOne({ slug: cleanSlug, _id: { $ne: req.params.id } });
+    if (conflict) {
+      return res.status(409).json({ error: `URL slug "${cleanSlug}" is already in use.` });
+    }
+    const post = await BlogPost.findByIdAndUpdate(
+      req.params.id,
+      { ...data, slug: cleanSlug },
+      { new: true, runValidators: true }
+    );
+    if (!post) return res.status(404).json({ error: 'Blog post not found.' });
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'UPDATE_BLOG_POST',
+      targetType: 'BlogPost',
+      targetId: post._id,
+      details: { title: post.title, slug: post.slug },
+      req,
+    });
+    return res.json({ message: 'Blog post updated.', post });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/blogs/:id', async (req, res, next) => {
+  try {
+    const post = await BlogPost.findByIdAndDelete(req.params.id);
+    if (!post) return res.status(404).json({ error: 'Blog post not found.' });
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'DELETE_BLOG_POST',
+      targetType: 'BlogPost',
+      targetId: post._id,
+      details: { title: post.title },
+      req,
+    });
+    return res.json({ message: 'Blog post deleted.' });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- AUDIT LOGS ---
+router.get('/audit-logs', async (_req, res, next) => {
+  try {
+    const logs = await AuditLog.find().sort({ createdAt: -1 }).limit(200).lean();
+    return res.json({ logs });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+module.exports = router;

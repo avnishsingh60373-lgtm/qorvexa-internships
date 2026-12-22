@@ -1,0 +1,34 @@
+const mongoose = require('mongoose');
+
+const settingsSchema = new mongoose.Schema(
+  {
+    _id: { type: String, default: 'global' },
+    upiId: { type: String, default: 'qorvexa@upi', trim: true },
+    upiQrPath: { type: String, default: '' },
+    signaturePath: { type: String, default: '' },
+    feeInr: { type: Number, default: 59, min: 0 },
+    manualReview: { type: Boolean, default: false },
+    showComplimentaryPublicly: { type: Boolean, default: false },
+    contactEmail: { type: String, default: 'support@qorvexa.in', trim: true },
+    accreditationText: { type: String, default: '', trim: true },
+    siteTitle: { type: String, default: 'Qorvexa Internships', trim: true, maxlength: 60 },
+    defaultMetaDescription: {
+      type: String,
+      default: 'Project-based virtual internships with 3 GitHub & YouTube phases and QR-verified certificates.',
+      trim: true,
+      maxlength: 160,
+    },
+    googleSiteVerification: { type: String, default: '', trim: true },
+  },
+  { timestamps: true }
+);
+
+settingsSchema.statics.getGlobal = async function getGlobal() {
+  let doc = await this.findById('global');
+  if (!doc) {
+    doc = await this.create({ _id: 'global' });
+  }
+  return doc;
+};
+
+module.exports = mongoose.model('Settings', settingsSchema);

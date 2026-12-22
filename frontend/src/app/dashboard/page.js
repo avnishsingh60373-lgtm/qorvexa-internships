@@ -1,0 +1,287 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { apiFetch, API_BASE } from '../../lib/api';
+
+export default function StudentDashboardPage() {
+  const router = useRouter();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState({ name: '', phone: '', college: '' });
+  const [profileMsg, setProfileMsg] = useState('');
+  const [profileErr, setProfileErr] = useState('');
+
+  async function loadDashboard() {
+    try {
+      const res = await apiFetch('/student/dashboard');
+      setData(res);
+      setProfile({
+        name: res.user.name || '',
+        phone: res.user.phone || '',
+        college: res.user.college || '',
+      });
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        router.replace('/login?next=/dashboard');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadDashboard();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function handleProfileSave(e) {
+    e.preventDefault();
+    setProfileMsg('');
+    setProfileErr('');
+    try {
+      const res = await apiFetch('/auth/profile', {
+        method: 'PUT',
+        body: JSON.stringify(profile),
+      });
+      setProfileMsg(res.message);
+      loadDashboard();
+    } catch (err) {
+      setProfileErr(err.message);
+    }
+  }
+
+  async function markNotificationsRead() {
+    await apiFetch('/student/notifications/read', { method: 'POST' });
+    loadDashboard();
+  }
+
+  if (loading) return <p className="text-sm text-slate-600">Loading your dashboard...</p>;
+  if (!data) return null;
+
+  const { user, enrollments, payments, certificates, notifications } = data;
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
+          <p className="text-sm text-slate-600">
+            {user.email} • {user.college}
+          </p>
+        </div>
+        <Link
+          href="/internships"
+          className="bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-800 w-fit"
+        >
+          + Enroll in New Internship
+        </Link>
+      </div>
+
+      {/* Enrolled Internships */}
+      <section className="space-y-3">
+        <h2 className="text-xl font-bold">My Enrolled Internships</h2>
+        {enrollments.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded p-6 text-sm text-slate-600">
+            You have not enrolled in any internships yet.{' '}
+            <Link href="/internships" className="text-blue-700 underline">
+              Browse internships
+            </Link>
+            .
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {enrollments.map((enr) => {
+              const payment = payments.find((p) => String(p.enrollmentId) === String(enr._id));
+              return (
+                <div key={enr._id} className="bg-white border border-slate-200 rounded p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-medium bg-blue-50 text-blue-800 px-2 py-0.5 rounded">
+                        {enr.internshipId?.category}
+                      </span>
+                      <h3 className="font-bold text-base mt-1">{enr.internshipId?.title}</h3>
+                    </div>
+                    <span className="text-xs px-2 py-1 rounded bg-slate-100 text-slate-700">
+                      {enr.status}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    {enr.phases.map((p) => (
+                      <div key={p.phaseNumber} className="border border-slate-200 rounded p-2">
+                        <p className="font-semibold">Phase {p.phaseNumber}</p>
+                        <p
+                          className={
+                            p.status === 'Passed'
+                              ? 'text-green-700 font-medium'
+                              : p.status === 'Rejected'
+                              ? 'text-red-600 font-medium'
+                              : p.status === 'Locked'
+                              ? 'text-slate-400'
+                              : 'text-blue-700 font-medium'
+                          }
+                        >
+                          {p.status}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-sm">
+                    <span className="text-xs text-slate-500">
+                      Payment: {payment ? `${payment.status} (UTR: ${payment.utr})` : enr.allPhasesPassed ? 'Unlocked' : 'Locked'}
+                    </span>
+                    <Link
+                      href={`/dashboard/enrollments/${enr._id}`}
+                      className="bg-slate-900 text-white px-3 py-1.5 rounded text-xs font-medium hover:bg-slate-800"
+                    >
+                      Open Workspace
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Certificates */}
+      <section className="space-y-3">
+        <h2 className="text-xl font-bold">My Certificates</h2>
+        {certificates.length === 0 ? (
+          <p className="bg-white border border-slate-200 rounded p-5 text-sm text-slate-600">
+            No certificates issued yet. Complete all 3 phases and verify payment to earn your certificate.
+          </p>
+        ) : (
+          <div className="bg-white border border-slate-200 rounded overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="p-3">Certificate No</th>
+                  <th className="p-3">Internship</th>
+                  <th className="p-3">Issue Date</th>
+                  <th className="p-3">Status</th>
+                  <th className="p-3">Download</th>
+                </tr>
+              </thead>
+              <tbody>
+                {certificates.map((cert) => (
+                  <tr key={cert._id} className="border-b border-slate-100">
+                    <td className="p-3 font-mono font-medium">{cert.certificateNumber}</td>
+                    <td className="p-3">{cert.internshipTitle}</td>
+                    <td className="p-3">{new Date(cert.issueDate).toLocaleDateString('en-IN')}</td>
+                    <td className="p-3">
+                      <span
+                        className={`text-xs px-2 py-0.5 rounded font-medium ${
+                          cert.status === 'Valid'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-red-100 text-red-800'
+                        }`}
+                      >
+                        {cert.status}
+                      </span>
+                    </td>
+                    <td className="p-3">
+                      {cert.status === 'Valid' ? (
+                        <a
+                          href={`${API_BASE}/student/certificates/${cert._id}/download`}
+                          className="text-blue-700 hover:underline font-medium"
+                        >
+                          Download PDF
+                        </a>
+                      ) : (
+                        <span className="text-slate-400 text-xs">Revoked</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Notifications & Profile */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section className="bg-white border border-slate-200 rounded p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">Notifications ({unreadCount} unread)</h2>
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={markNotificationsRead}
+                className="text-xs text-blue-700 hover:underline cursor-pointer"
+              >
+                Mark all read
+              </button>
+            )}
+          </div>
+          {notifications.length === 0 ? (
+            <p className="text-sm text-slate-500">No notifications yet.</p>
+          ) : (
+            <ul className="space-y-2 max-h-64 overflow-y-auto">
+              {notifications.map((n) => (
+                <li
+                  key={n._id}
+                  className={`p-2.5 rounded border text-xs ${
+                    n.isRead ? 'bg-white border-slate-200' : 'bg-blue-50 border-blue-200'
+                  }`}
+                >
+                  <p className="font-semibold">{n.title}</p>
+                  <p className="text-slate-600">{n.message}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="bg-white border border-slate-200 rounded p-5 space-y-3">
+          <h2 className="text-lg font-bold">Edit Profile</h2>
+          {profileErr && <p className="text-xs text-red-600">{profileErr}</p>}
+          {profileMsg && <p className="text-xs text-green-700">{profileMsg}</p>}
+          <form onSubmit={handleProfileSave} className="space-y-3 text-sm">
+            <div>
+              <label className="block text-xs font-medium mb-1">Full Name</label>
+              <input
+                type="text"
+                required
+                value={profile.name}
+                onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                className="w-full border border-slate-300 rounded px-3 py-1.5"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Phone</label>
+              <input
+                type="tel"
+                required
+                value={profile.phone}
+                onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                className="w-full border border-slate-300 rounded px-3 py-1.5"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">College</label>
+              <input
+                type="text"
+                required
+                value={profile.college}
+                onChange={(e) => setProfile({ ...profile, college: e.target.value })}
+                className="w-full border border-slate-300 rounded px-3 py-1.5"
+              />
+            </div>
+            <button
+              type="submit"
+              className="bg-slate-900 text-white px-4 py-2 rounded text-xs font-medium hover:bg-slate-800 cursor-pointer"
+            >
+              Save Profile
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,363 @@
+const express = require('express');
+const { z } = require('zod');
+const Internship = require('../models/Internship');
+const Enrollment = require('../models/Enrollment');
+const Payment = require('../models/Payment');
+const Certificate = require('../models/Certificate');
+const Notification = require('../models/Notification');
+const Settings = require('../models/Settings');
+const { verifyStudent } = require('../middleware/auth');
+const { utrLimiter } = require('../middleware/rateLimit');
+const {
+  validateBody,
+  validateGitHubRepoUrl,
+  extractYouTubeVideoId,
+} = require('../middleware/validate');
+const { createManualUpiPayment } = require('../services/paymentGateway');
+const { generateCertificatePdfBuffer } = require('../services/pdf');
+const { sendEmail } = require('../services/email');
+
+const router = express.Router();
+
+router.use(verifyStudent);
+
+router.get('/dashboard', async (req, res, next) => {
+  try {
+    const [enrollments, payments, certificates, notifications] = await Promise.all([
+      Enrollment.find({ studentId: req.user._id })
+        .populate('internshipId', 'title slug category duration level')
+        .sort({ createdAt: -1 })
+        .lean(),
+      Payment.find({ studentId: req.user._id })
+        .populate('internshipId', 'title')
+        .sort({ createdAt: -1 })
+        .lean(),
+      Certificate.find({
+        $or: [{ studentId: req.user._id }, { studentEmail: req.user.email }],
+      })
+        .sort({ issueDate: -1 })
+        .lean(),
+      Notification.find({ userId: req.user._id }).sort({ createdAt: -1 }).limit(30).lean(),
+    ]);
+
+    return res.json({
+      user: req.user,
+      enrollments,
+      payments,
+      certificates,
+      notifications,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const enrollSchema = z.object({
+  internshipId: z.string().min(10, 'Valid internshipId is required'),
+});
+
+router.post('/enroll', validateBody(enrollSchema), async (req, res, next) => {
+  try {
+    const { internshipId } = req.validatedBody;
+    const internship = await Internship.findOne({ _id: internshipId, isActive: true });
+    if (!internship) {
+      return res.status(404).json({ error: 'Internship not found or inactive.' });
+    }
+
+    const existing = await Enrollment.findOne({
+      studentId: req.user._id,
+      internshipId: internship._id,
+    });
+    if (existing) {
+      return res.status(409).json({
+        error: 'You are already enrolled in this internship.',
+        enrollmentId: existing._id,
+      });
+    }
+
+    const enrollment = await Enrollment.create({
+      studentId: req.user._id,
+      internshipId: internship._id,
+      phases: [
+        { phaseNumber: 1, status: 'Unlocked' },
+        { phaseNumber: 2, status: 'Locked' },
+        { phaseNumber: 3, status: 'Locked' },
+      ],
+    });
+
+    await Notification.create({
+      userId: req.user._id,
+      title: 'Enrolled in Internship',
+      message: `You enrolled in ${internship.title}. Phase 1 is now unlocked.`,
+      type: 'info',
+    });
+
+    return res.status(201).json({
+      message: 'Enrolled successfully! Phase 1 is unlocked.',
+      enrollment,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/enrollments/:id', async (req, res, next) => {
+  try {
+    const enrollment = await Enrollment.findOne({
+      _id: req.params.id,
+      studentId: req.user._id,
+    })
+      .populate('internshipId')
+      .lean();
+
+    if (!enrollment) {
+      return res.status(404).json({ error: 'Enrollment not found.' });
+    }
+
+    const [payment, certificate, settings] = await Promise.all([
+      Payment.findOne({ enrollmentId: enrollment._id }).sort({ createdAt: -1 }).lean(),
+      Certificate.findOne({ enrollmentId: enrollment._id, status: 'Valid' }).lean(),
+      Settings.getGlobal(),
+    ]);
+
+    return res.json({
+      enrollment,
+      payment,
+      certificate,
+      manualReview: settings.manualReview,
+      feeInr: enrollment.internshipId?.feeInr ?? settings.feeInr,
+      upiId: settings.upiId,
+      upiQrUrl: settings.upiQrPath ? `/uploads/${settings.upiQrPath}` : '',
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/enrollments/:id/phases/:phaseNumber', async (req, res, next) => {
+  try {
+    const phaseNumber = Number(req.params.phaseNumber);
+    if (![1, 2, 3].includes(phaseNumber)) {
+      return res.status(400).json({ error: 'Phase number must be 1, 2, or 3.' });
+    }
+
+    const enrollment = await Enrollment.findOne({
+      _id: req.params.id,
+      studentId: req.user._id,
+    })
+      .populate('internshipId')
+      .lean();
+
+    if (!enrollment) {
+      return res.status(404).json({ error: 'Enrollment not found.' });
+    }
+
+    const phaseProgress = enrollment.phases.find((p) => p.phaseNumber === phaseNumber);
+    if (!phaseProgress || phaseProgress.status === 'Locked') {
+      return res.status(403).json({
+        error: `Phase ${phaseNumber} is locked. You must pass Phase ${phaseNumber - 1} first.`,
+      });
+    }
+
+    const phaseDef = enrollment.internshipId.phases.find((p) => p.phaseNumber === phaseNumber);
+    return res.json({
+      phase: phaseDef,
+      progress: phaseProgress,
+      allPhasesPassed: enrollment.allPhasesPassed,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const submitPhaseSchema = z.object({
+  githubUrl: z.string().url('Valid GitHub URL is required'),
+  youtubeUrl: z.string().url('Valid YouTube URL is required'),
+});
+
+router.post(
+  '/enrollments/:id/phases/:phaseNumber/submit',
+  validateBody(submitPhaseSchema),
+  async (req, res, next) => {
+    try {
+      const phaseNumber = Number(req.params.phaseNumber);
+      if (![1, 2, 3].includes(phaseNumber)) {
+        return res.status(400).json({ error: 'Phase number must be 1, 2, or 3.' });
+      }
+
+      const cleanGithubUrl = validateGitHubRepoUrl(req.validatedBody.githubUrl);
+      if (!cleanGithubUrl) {
+        return res.status(400).json({
+          error: 'Invalid GitHub URL. Provide a valid repository URL like https://github.com/username/repo.',
+        });
+      }
+
+      const youtubeVideoId = extractYouTubeVideoId(req.validatedBody.youtubeUrl);
+      if (!youtubeVideoId) {
+        return res.status(400).json({
+          error: 'Invalid YouTube URL. Provide a valid youtube.com/watch?v=... or youtu.be/... link.',
+        });
+      }
+
+      const enrollment = await Enrollment.findOne({
+        _id: req.params.id,
+        studentId: req.user._id,
+      }).populate('internshipId', 'title feeInr');
+
+      if (!enrollment) {
+        return res.status(404).json({ error: 'Enrollment not found.' });
+      }
+
+      const phaseIdx = enrollment.phases.findIndex((p) => p.phaseNumber === phaseNumber);
+      const phase = enrollment.phases[phaseIdx];
+
+      if (!phase || phase.status === 'Locked') {
+        return res.status(403).json({
+          error: `Phase ${phaseNumber} is locked. Complete Phase ${phaseNumber - 1} first.`,
+        });
+      }
+
+      if (phase.status === 'Passed') {
+        return res.status(400).json({ error: `Phase ${phaseNumber} has already passed.` });
+      }
+
+      const settings = await Settings.getGlobal();
+
+      phase.githubUrl = cleanGithubUrl;
+      phase.youtubeUrl = req.validatedBody.youtubeUrl;
+      phase.youtubeVideoId = youtubeVideoId;
+      phase.submittedAt = new Date();
+      phase.adminComment = '';
+
+      let message = '';
+      if (settings.manualReview) {
+        phase.status = 'Pending Review';
+        message = `Phase ${phaseNumber} submitted for admin review.`;
+      } else {
+        phase.status = 'Passed';
+        phase.reviewedAt = new Date();
+        if (phaseNumber < 3) {
+          const nextPhase = enrollment.phases.find((p) => p.phaseNumber === phaseNumber + 1);
+          if (nextPhase && nextPhase.status === 'Locked') {
+            nextPhase.status = 'Unlocked';
+          }
+          message = `Phase ${phaseNumber} passed! Phase ${phaseNumber + 1} is now unlocked.`;
+        } else {
+          enrollment.allPhasesPassed = true;
+          enrollment.status = 'Completed';
+          enrollment.completedAt = new Date();
+          message = 'All 3 phases passed! The Certificate Payment page is now unlocked.';
+        }
+      }
+
+      await enrollment.save();
+
+      await Notification.create({
+        userId: req.user._id,
+        title: `Phase ${phaseNumber} ${phase.status}`,
+        message: `${enrollment.internshipId.title}: ${message}`,
+        type: phase.status === 'Passed' ? 'success' : 'info',
+      });
+
+      return res.json({ message, enrollment });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+const paymentSchema = z.object({
+  utr: z.string().regex(/^\d{12}$/, 'UTR must be exactly 12 digits'),
+});
+
+router.post(
+  '/enrollments/:id/payment',
+  utrLimiter,
+  validateBody(paymentSchema),
+  async (req, res, next) => {
+    try {
+      const enrollment = await Enrollment.findOne({
+        _id: req.params.id,
+        studentId: req.user._id,
+      }).populate('internshipId', 'title feeInr');
+
+      if (!enrollment) {
+        return res.status(404).json({ error: 'Enrollment not found.' });
+      }
+
+      if (!enrollment.allPhasesPassed) {
+        return res.status(403).json({
+          error: 'Payment is locked. You must pass all 3 project phases first.',
+        });
+      }
+
+      const payment = await createManualUpiPayment({
+        enrollment,
+        student: req.user,
+        utr: req.validatedBody.utr,
+      });
+
+      await Notification.create({
+        userId: req.user._id,
+        title: 'Payment Submitted (Pending)',
+        message: `UTR ${payment.utr} for ${enrollment.internshipId.title} (Rs ${payment.amount}) is pending admin verification.`,
+        type: 'info',
+      });
+
+      await sendEmail({
+        to: req.user.email,
+        subject: `Qorvexa Payment Received (UTR: ${payment.utr}) - Pending Verification`,
+        html: `
+          <p>Hello ${req.user.name},</p>
+          <p>We received your payment submission for <strong>${enrollment.internshipId.title}</strong>.</p>
+          <p><strong>UTR:</strong> ${payment.utr}<br/><strong>Amount:</strong> Rs ${payment.amount}<br/><strong>Status:</strong> Pending Verification</p>
+          <p>Once verified against our bank/UPI statement, your certificate will be issued automatically.</p>
+        `,
+      });
+
+      return res.status(201).json({
+        message: 'Payment UTR submitted and is pending manual verification.',
+        payment,
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+router.get('/certificates/:id/download', async (req, res, next) => {
+  try {
+    const cert = await Certificate.findOne({
+      _id: req.params.id,
+      $or: [{ studentId: req.user._id }, { studentEmail: req.user.email }],
+    });
+
+    if (!cert) {
+      return res.status(404).json({ error: 'Certificate not found.' });
+    }
+
+    if (cert.status !== 'Valid') {
+      return res.status(403).json({ error: 'This certificate has been revoked and cannot be downloaded.' });
+    }
+
+    const settings = await Settings.getGlobal();
+    const pdfBuffer = await generateCertificatePdfBuffer(cert, settings);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${cert.certificateNumber}.pdf"`);
+    return res.send(pdfBuffer);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/notifications/read', async (req, res, next) => {
+  try {
+    await Notification.updateMany({ userId: req.user._id, isRead: false }, { isRead: true });
+    return res.json({ message: 'Notifications marked as read.' });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+module.exports = router;

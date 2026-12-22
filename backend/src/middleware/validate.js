@@ -1,0 +1,97 @@
+function sanitizeText(value) {
+  if (typeof value !== 'string') return value;
+  return value
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/[<>]/g, '')
+    .trim();
+}
+
+function sanitizeObject(obj) {
+  if (Array.isArray(obj)) {
+    return obj.map((item) => sanitizeObject(item));
+  }
+  if (obj && typeof obj === 'object') {
+    const cleaned = {};
+    for (const [key, val] of Object.entries(obj)) {
+      if (key === 'password' || key === 'confirmPassword') {
+        cleaned[key] = val;
+      } else {
+        cleaned[key] = sanitizeObject(val);
+      }
+    }
+    return cleaned;
+  }
+  if (typeof obj === 'string') {
+    return sanitizeText(obj);
+  }
+  return obj;
+}
+
+function validateBody(schema) {
+  return (req, res, next) => {
+    const sanitized = sanitizeObject(req.body || {});
+    const result = schema.safeParse(sanitized);
+    if (!result.success) {
+      const issues = result.error.issues.map((i) => `${i.path.join('.') || 'field'}: ${i.message}`);
+      return res.status(400).json({
+        error: issues[0] || 'Validation failed',
+        details: issues,
+      });
+    }
+    req.validatedBody = result.data;
+    return next();
+  };
+}
+
+function validateGitHubRepoUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    if (parsed.hostname.toLowerCase() !== 'github.com' && parsed.hostname.toLowerCase() !== 'www.github.com') {
+      return null;
+    }
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    if (parts.length < 2) return null;
+    const owner = parts[0];
+    const repo = parts[1].replace(/\.git$/i, '');
+    if (!/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repo)) return null;
+    return `https://github.com/${owner}/${repo}`;
+  } catch {
+    return null;
+  }
+}
+
+function extractYouTubeVideoId(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl.trim());
+    const host = parsed.hostname.toLowerCase();
+    let videoId = null;
+
+    if (host === 'youtu.be') {
+      videoId = parsed.pathname.split('/').filter(Boolean)[0] || null;
+    } else if (host === 'youtube.com' || host === 'www.youtube.com' || host === 'm.youtube.com') {
+      if (parsed.pathname === '/watch') {
+        videoId = parsed.searchParams.get('v');
+      } else if (parsed.pathname.startsWith('/embed/')) {
+        videoId = parsed.pathname.split('/')[2];
+      } else if (parsed.pathname.startsWith('/shorts/')) {
+        videoId = parsed.pathname.split('/')[2];
+      }
+    }
+
+    if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+      return null;
+    }
+    return videoId;
+  } catch {
+    return null;
+  }
+}
+
+module.exports = {
+  sanitizeText,
+  sanitizeObject,
+  validateBody,
+  validateGitHubRepoUrl,
+  extractYouTubeVideoId,
+};

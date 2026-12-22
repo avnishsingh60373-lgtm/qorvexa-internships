@@ -1,0 +1,114 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { apiFetch } from '../../lib/api';
+
+export default function InternshipsClient({ initialInternships, categories }) {
+  const [internships, setInternships] = useState(initialInternships || []);
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function loadInternships(q = search, cat = category) {
+    setLoading(true);
+    setError('');
+    try {
+      const params = new URLSearchParams();
+      if (q.trim()) params.set('search', q.trim());
+      if (cat && cat !== 'All') params.set('category', cat);
+      params.set('limit', '100');
+      const data = await apiFetch(`/public/internships?${params.toString()}`);
+      setInternships(data.internships || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleSearchSubmit(e) {
+    e.preventDefault();
+    loadInternships(search, category);
+  }
+
+  return (
+    <div className="space-y-6">
+      <form
+        onSubmit={handleSearchSubmit}
+        className="bg-white border border-slate-200 rounded p-4 flex flex-col md:flex-row gap-3"
+      >
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search internships (e.g. React, Python, AWS, ML)..."
+          className="flex-1 border border-slate-300 rounded px-3 py-2 text-sm"
+        />
+        <select
+          value={category}
+          onChange={(e) => {
+            const val = e.target.value;
+            setCategory(val);
+            loadInternships(search, val);
+          }}
+          className="border border-slate-300 rounded px-3 py-2 text-sm"
+        >
+          <option value="All">All Categories</option>
+          {(categories || []).map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <button
+          type="submit"
+          className="bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-800 cursor-pointer"
+        >
+          Search
+        </button>
+      </form>
+
+      {error && (
+        <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded">{error}</p>
+      )}
+
+      {loading ? (
+        <p className="text-sm text-slate-600">Loading internships...</p>
+      ) : internships.length === 0 ? (
+        <p className="text-sm text-slate-600 bg-white border border-slate-200 p-6 rounded">
+          No internships matched your filter.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {internships.map((item) => (
+            <div
+              key={item._id}
+              className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="text-xs font-semibold bg-blue-50 text-blue-800 px-2.5 py-1 rounded-md">
+                    {item.category}
+                  </span>
+                  <span className="text-xs text-slate-500">
+                    {item.level} • {item.duration}
+                  </span>
+                </div>
+                <h2 className="font-bold text-base text-slate-900 mb-2">{item.title}</h2>
+                <p className="text-sm text-slate-600 mb-4 line-clamp-3 leading-relaxed">{item.description}</p>
+              </div>
+              <Link
+                href={`/internships/${item.slug}`}
+                className="inline-block text-center bg-slate-900 text-white text-sm font-medium py-2.5 px-4 rounded-lg hover:bg-slate-800"
+              >
+                View Details &amp; Phases →
+              </Link>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,273 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import AdminShell from '../../../components/AdminShell';
+import { apiFetch, UPLOADS_BASE } from '../../../lib/api';
+
+export default function AdminSettingsPage() {
+  const [form, setForm] = useState({
+    upiId: '',
+    feeInr: 59,
+    manualReview: false,
+    showComplimentaryPublicly: false,
+    contactEmail: '',
+    accreditationText: '',
+    siteTitle: 'Qorvexa Internships',
+    defaultMetaDescription: '',
+    googleSiteVerification: '',
+  });
+  const [upiQrPath, setUpiQrPath] = useState('');
+  const [signaturePath, setSignaturePath] = useState('');
+  const [qrFile, setQrFile] = useState(null);
+  const [sigFile, setSigFile] = useState(null);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+
+  async function loadSettings() {
+    try {
+      const d = await apiFetch('/admin/settings');
+      const s = d.settings;
+      setForm({
+        upiId: s.upiId || '',
+        feeInr: s.feeInr ?? 59,
+        manualReview: Boolean(s.manualReview),
+        showComplimentaryPublicly: Boolean(s.showComplimentaryPublicly),
+        contactEmail: s.contactEmail || '',
+        accreditationText: s.accreditationText || '',
+        siteTitle: s.siteTitle || 'Qorvexa Internships',
+        defaultMetaDescription: s.defaultMetaDescription || '',
+        googleSiteVerification: s.googleSiteVerification || '',
+      });
+      setUpiQrPath(s.upiQrPath || '');
+      setSignaturePath(s.signaturePath || '');
+    } catch (e) {
+      setErr(e.message);
+    }
+  }
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+  async function handleSaveSettings(e) {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    try {
+      const res = await apiFetch('/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({ ...form, feeInr: Number(form.feeInr) }),
+      });
+      setMsg(res.message);
+    } catch (e2) {
+      setErr(e2.message);
+    }
+  }
+
+  async function handleUploadQr(e) {
+    e.preventDefault();
+    if (!qrFile) return;
+    setMsg('');
+    setErr('');
+    try {
+      const fd = new FormData();
+      fd.append('qr', qrFile);
+      const res = await apiFetch('/admin/settings/upload-qr', { method: 'POST', body: fd });
+      setUpiQrPath(res.upiQrPath);
+      setQrFile(null);
+      setMsg(res.message);
+    } catch (e2) {
+      setErr(e2.message);
+    }
+  }
+
+  async function handleUploadSignature(e) {
+    e.preventDefault();
+    if (!sigFile) return;
+    setMsg('');
+    setErr('');
+    try {
+      const fd = new FormData();
+      fd.append('signature', sigFile);
+      const res = await apiFetch('/admin/settings/upload-signature', { method: 'POST', body: fd });
+      setSignaturePath(res.signaturePath);
+      setSigFile(null);
+      setMsg(res.message);
+    } catch (e2) {
+      setErr(e2.message);
+    }
+  }
+
+  return (
+    <AdminShell>
+      <div className="max-w-2xl space-y-6">
+        <h1 className="text-2xl font-bold">Platform Settings</h1>
+
+        {err && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded">{err}</p>}
+        {msg && <p className="text-sm text-green-700 bg-green-50 border border-green-200 p-3 rounded">{msg}</p>}
+
+        <form onSubmit={handleSaveSettings} className="bg-white border border-slate-200 rounded p-6 space-y-4 text-sm">
+          <div>
+            <label className="block font-medium mb-1">UPI ID</label>
+            <input
+              type="text"
+              required
+              value={form.upiId}
+              onChange={(e) => setForm({ ...form, upiId: e.target.value })}
+              className="w-full border border-slate-300 rounded px-3 py-2"
+            />
+          </div>
+
+          <div>
+            <label className="block font-medium mb-1">Certificate Fee (INR)</label>
+            <input
+              type="number"
+              min={0}
+              required
+              value={form.feeInr}
+              onChange={(e) => setForm({ ...form, feeInr: e.target.value })}
+              className="w-full border border-slate-300 rounded px-3 py-2"
+            />
+          </div>
+
+          <div>
+            <label className="block font-medium mb-1">Contact Email</label>
+            <input
+              type="email"
+              required
+              value={form.contactEmail}
+              onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
+              className="w-full border border-slate-300 rounded px-3 py-2"
+            />
+          </div>
+
+          <div>
+            <label className="block font-medium mb-1">
+              Optional Accreditation / Registration Text (Leave blank if none)
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. MSME UDYAM-XX-00-0000000 (shown only if filled)"
+              value={form.accreditationText}
+              onChange={(e) => setForm({ ...form, accreditationText: e.target.value })}
+              className="w-full border border-slate-300 rounded px-3 py-2"
+            />
+          </div>
+
+          <div className="border-t border-slate-200 pt-4 space-y-3">
+            <h2 className="font-bold text-base">SEO &amp; Search Console Settings</h2>
+            <div>
+              <label className="block font-medium mb-1">Site Title (max 60 chars)</label>
+              <input
+                type="text"
+                required
+                maxLength={60}
+                value={form.siteTitle}
+                onChange={(e) => setForm({ ...form, siteTitle: e.target.value })}
+                className="w-full border border-slate-300 rounded px-3 py-2"
+              />
+            </div>
+            <div>
+              <label className="block font-medium mb-1">Default Meta Description (max 160 chars)</label>
+              <input
+                type="text"
+                required
+                maxLength={160}
+                value={form.defaultMetaDescription}
+                onChange={(e) => setForm({ ...form, defaultMetaDescription: e.target.value })}
+                className="w-full border border-slate-300 rounded px-3 py-2"
+              />
+            </div>
+            <div>
+              <label className="block font-medium mb-1">
+                Google Search Console Verification Token (content attribute)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. abc123xyz_google_verification_code"
+                value={form.googleSiteVerification}
+                onChange={(e) => setForm({ ...form, googleSiteVerification: e.target.value })}
+                className="w-full border border-slate-300 rounded px-3 py-2 font-mono"
+              />
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.manualReview}
+              onChange={(e) => setForm({ ...form, manualReview: e.target.checked })}
+            />
+            <span>Require Manual Admin Review for Phase Submissions</span>
+          </label>
+
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.showComplimentaryPublicly}
+              onChange={(e) => setForm({ ...form, showComplimentaryPublicly: e.target.checked })}
+            />
+            <span>Show &ldquo;Complimentary&rdquo; Label Publicly on Verify Page (Default: OFF)</span>
+          </label>
+
+          <button
+            type="submit"
+            className="bg-blue-700 text-white px-5 py-2 rounded font-medium hover:bg-blue-800 cursor-pointer"
+          >
+            Save Settings
+          </button>
+        </form>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={handleUploadQr} className="bg-white border border-slate-200 rounded p-5 space-y-3 text-sm">
+            <h2 className="font-bold">UPI QR Code Image</h2>
+            {upiQrPath && (
+              <img
+                src={`${UPLOADS_BASE}/uploads/${upiQrPath}`}
+                alt="Admin UPI QR Code for Payment"
+                loading="lazy"
+                className="w-36 h-36 object-contain border border-slate-200 rounded p-1"
+              />
+            )}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => setQrFile(e.target.files?.[0] || null)}
+            />
+            <button
+              type="submit"
+              disabled={!qrFile}
+              className="bg-slate-900 text-white px-4 py-1.5 rounded text-xs disabled:opacity-50 cursor-pointer"
+            >
+              Upload QR
+            </button>
+          </form>
+
+          <form onSubmit={handleUploadSignature} className="bg-white border border-slate-200 rounded p-5 space-y-3 text-sm">
+            <h2 className="font-bold">Admin Signature Image</h2>
+            {signaturePath && (
+              <img
+                src={`${UPLOADS_BASE}/uploads/${signaturePath}`}
+                alt="Authorized Admin Signature"
+                loading="lazy"
+                className="w-44 h-20 object-contain border border-slate-200 rounded p-1"
+              />
+            )}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => setSigFile(e.target.files?.[0] || null)}
+            />
+            <button
+              type="submit"
+              disabled={!sigFile}
+              className="bg-slate-900 text-white px-4 py-1.5 rounded text-xs disabled:opacity-50 cursor-pointer"
+            >
+              Upload Signature
+            </button>
+          </form>
+        </div>
+      </div>
+    </AdminShell>
+  );
+}
