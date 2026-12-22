@@ -14,9 +14,9 @@ const EMPTY_FORM = {
   feeInr: '',
   isActive: true,
   phases: [
-    { phaseNumber: 1, title: '', taskDescription: '', deliverables: 'GitHub Repo & YouTube Demo' },
-    { phaseNumber: 2, title: '', taskDescription: '', deliverables: 'GitHub Repo & YouTube Demo' },
-    { phaseNumber: 3, title: '', taskDescription: '', deliverables: 'GitHub Repo & YouTube Demo' },
+    { phaseNumber: 1, title: '', taskDescription: '', deliverables: 'Public GitHub Repository', youtubeUrlHindi: '', youtubeUrlEnglish: '' },
+    { phaseNumber: 2, title: '', taskDescription: '', deliverables: 'Public GitHub Repository', youtubeUrlHindi: '', youtubeUrlEnglish: '' },
+    { phaseNumber: 3, title: '', taskDescription: '', deliverables: 'Public GitHub Repository', youtubeUrlHindi: '', youtubeUrlEnglish: '' },
   ],
 };
 
@@ -221,6 +221,22 @@ export default function AdminInternshipsPage() {
                   onChange={(e) => updatePhase(idx, 'deliverables', e.target.value)}
                   className="w-full border border-slate-300 rounded px-3 py-1.5"
                 />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  <input
+                    type="url"
+                    placeholder="Tutorial YouTube URL (Hindi) - optional"
+                    value={p.youtubeUrlHindi || ''}
+                    onChange={(e) => updatePhase(idx, 'youtubeUrlHindi', e.target.value)}
+                    className="w-full border border-slate-300 rounded px-3 py-1.5"
+                  />
+                  <input
+                    type="url"
+                    placeholder="Tutorial YouTube URL (English) - optional"
+                    value={p.youtubeUrlEnglish || ''}
+                    onChange={(e) => updatePhase(idx, 'youtubeUrlEnglish', e.target.value)}
+                    className="w-full border border-slate-300 rounded px-3 py-1.5"
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -306,7 +322,11 @@ export default function AdminInternshipsPage() {
                           level: item.level,
                           feeInr: typeof item.feeInr === 'number' ? String(item.feeInr) : '',
                           isActive: item.isActive,
-                          phases: item.phases,
+                          phases: (item.phases || []).map((ph) => ({
+                            ...ph,
+                            youtubeUrlHindi: ph.youtubeUrlHindi || '',
+                            youtubeUrlEnglish: ph.youtubeUrlEnglish || '',
+                          })),
                         });
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}

@@ -7,7 +7,7 @@ import { apiFetch, API_BASE } from '../../../../lib/api';
 
 function parseYouTubeId(url) {
   try {
-    const u = new URL(url.trim());
+    const u = new URL(String(url || '').trim());
     if (u.hostname === 'youtu.be') return u.pathname.split('/').filter(Boolean)[0] || '';
     if (u.hostname.includes('youtube.com')) {
       if (u.pathname === '/watch') return u.searchParams.get('v') || '';
@@ -26,8 +26,8 @@ export default function EnrollmentWorkspacePage() {
   const router = useRouter();
   const [data, setData] = useState(null);
   const [activePhase, setActivePhase] = useState(1);
+  const [videoLang, setVideoLang] = useState('hindi');
   const [githubUrl, setGithubUrl] = useState('');
-  const [youtubeUrl, setYoutubeUrl] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -44,7 +44,6 @@ export default function EnrollmentWorkspacePage() {
       if (firstOpen) {
         setActivePhase(firstOpen.phaseNumber);
         setGithubUrl(firstOpen.githubUrl || '');
-        setYoutubeUrl(firstOpen.youtubeUrl || '');
       }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
@@ -68,7 +67,6 @@ export default function EnrollmentWorkspacePage() {
     setMessage('');
     const p = data?.enrollment?.phases?.find((x) => x.phaseNumber === num);
     setGithubUrl(p?.githubUrl || '');
-    setYoutubeUrl(p?.youtubeUrl || '');
   }
 
   async function handleSubmitPhase(e) {
@@ -79,7 +77,7 @@ export default function EnrollmentWorkspacePage() {
     try {
       const res = await apiFetch(`/student/enrollments/${id}/phases/${activePhase}/submit`, {
         method: 'POST',
-        body: JSON.stringify({ githubUrl, youtubeUrl }),
+        body: JSON.stringify({ githubUrl }),
       });
       setMessage(res.message);
       await loadEnrollment();
@@ -97,8 +95,11 @@ export default function EnrollmentWorkspacePage() {
   const internship = enrollment.internshipId;
   const currentProgress = enrollment.phases.find((p) => p.phaseNumber === activePhase);
   const currentDef = internship.phases.find((p) => p.phaseNumber === activePhase);
-  const previewVideoId =
-    currentProgress?.youtubeVideoId || parseYouTubeId(youtubeUrl);
+
+  const hindiId = parseYouTubeId(currentDef?.youtubeUrlHindi);
+  const englishId = parseYouTubeId(currentDef?.youtubeUrlEnglish);
+  const activeVideoId =
+    videoLang === 'hindi' ? hindiId || englishId : englishId || hindiId;
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -147,7 +148,7 @@ export default function EnrollmentWorkspacePage() {
               type="button"
               disabled={isLocked}
               onClick={() => selectPhase(p.phaseNumber)}
-              className={`p-3 rounded border text-left transition ${
+              className={`p-3 rounded-lg border text-left ${
                 isActive ? 'border-blue-700 bg-blue-50' : 'border-slate-200 bg-white'
               } ${isLocked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-blue-400'}`}
             >
@@ -160,11 +161,11 @@ export default function EnrollmentWorkspacePage() {
 
       {/* Active Phase Content */}
       {currentProgress?.status === 'Locked' ? (
-        <div className="bg-slate-100 border border-slate-200 rounded p-6 text-sm text-slate-600">
+        <div className="bg-slate-100 border border-slate-200 rounded-lg p-6 text-sm text-slate-600">
           Phase {activePhase} is locked. Complete Phase {activePhase - 1} first.
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded p-6 space-y-5">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
               <p className="text-xs font-semibold text-blue-700 uppercase">
@@ -176,6 +177,54 @@ export default function EnrollmentWorkspacePage() {
               {currentProgress?.status}
             </span>
           </div>
+
+          {/* Admin-Provided Tutorial Video (Hindi / English) */}
+          {(hindiId || englishId) && (
+            <div className="space-y-3 bg-slate-50 border border-slate-200 rounded-lg p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-bold text-slate-900">
+                  Step 1: Watch Tutorial Video &amp; Build Project
+                </p>
+                <div className="flex gap-2 text-xs">
+                  {hindiId && (
+                    <button
+                      type="button"
+                      onClick={() => setVideoLang('hindi')}
+                      className={`px-3 py-1 rounded font-medium cursor-pointer ${
+                        (videoLang === 'hindi' || !englishId)
+                          ? 'bg-blue-700 text-white'
+                          : 'bg-white border border-slate-300 text-slate-700'
+                      }`}
+                    >
+                      Hindi
+                    </button>
+                  )}
+                  {englishId && (
+                    <button
+                      type="button"
+                      onClick={() => setVideoLang('english')}
+                      className={`px-3 py-1 rounded font-medium cursor-pointer ${
+                        (videoLang === 'english' || !hindiId)
+                          ? 'bg-blue-700 text-white'
+                          : 'bg-white border border-slate-300 text-slate-700'
+                      }`}
+                    >
+                      English
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="aspect-video w-full max-w-2xl bg-black rounded overflow-hidden border border-slate-200">
+                <iframe
+                  src={`https://www.youtube.com/embed/${activeVideoId}`}
+                  title={`Phase ${activePhase} Tutorial Video`}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+          )}
 
           <div className="space-y-2 text-sm text-slate-700">
             <p>{currentDef?.taskDescription}</p>
@@ -196,7 +245,7 @@ export default function EnrollmentWorkspacePage() {
           <form onSubmit={handleSubmitPhase} className="space-y-4">
             <div>
               <label className="block text-sm font-medium mb-1">
-                GitHub Repository URL
+                Step 2: Submit Your GitHub Repository URL
               </label>
               <input
                 type="url"
@@ -208,36 +257,6 @@ export default function EnrollmentWorkspacePage() {
                 className="w-full border border-slate-300 rounded px-3 py-2 text-sm disabled:bg-slate-100"
               />
             </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1">
-                YouTube Demo Video URL
-              </label>
-              <input
-                type="url"
-                required
-                disabled={currentProgress?.status === 'Passed'}
-                value={youtubeUrl}
-                onChange={(e) => setYoutubeUrl(e.target.value)}
-                placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
-                className="w-full border border-slate-300 rounded px-3 py-2 text-sm disabled:bg-slate-100"
-              />
-            </div>
-
-            {previewVideoId && (
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-slate-600">Embedded Video Preview</p>
-                <div className="aspect-video w-full max-w-xl bg-black rounded overflow-hidden border border-slate-200">
-                  <iframe
-                    src={`https://www.youtube.com/embed/${previewVideoId}`}
-                    title={`Phase ${activePhase} Demo Video`}
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              </div>
-            )}
 
             {currentProgress?.status !== 'Passed' && (
               <button

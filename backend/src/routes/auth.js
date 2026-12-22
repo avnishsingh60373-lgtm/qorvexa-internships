@@ -95,7 +95,8 @@ router.post('/register', authLimiter, validateBody(registerSchema), async (req, 
       email: normalizedEmail,
     };
     if (!emailResult.smtpConfigured && env.nodeEnv !== 'production') {
-      response.devOtpNotice = 'SMTP is not configured in .env; check server console for OTP.';
+      response.devOtp = otp;
+      response.devOtpNotice = 'SMTP is not configured in .env. Use this development OTP to verify.';
       console.log(`[DEV OTP] ${normalizedEmail} => ${otp}`);
     }
 
@@ -182,10 +183,13 @@ router.post('/resend-otp', otpLimiter, validateBody(resendOtpSchema), async (req
       html: `<p>Your new OTP is: <strong>${otp}</strong> (valid for 10 minutes).</p>`,
     });
 
+    const resBody = { message: 'A new OTP has been sent to your email.' };
     if (!emailResult.smtpConfigured && env.nodeEnv !== 'production') {
+      resBody.devOtp = otp;
+      resBody.devOtpNotice = 'SMTP is not configured in .env. Use this development OTP to verify.';
       console.log(`[DEV OTP RESEND] ${normalizedEmail} => ${otp}`);
     }
-    return res.json({ message: 'A new OTP has been sent to your email.' });
+    return res.json(resBody);
   } catch (err) {
     return next(err);
   }

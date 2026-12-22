@@ -232,25 +232,23 @@ async function runChecklist() {
     assert.strictEqual(phase2Blocked.status, 403, 'Phase 2 should be 403 Locked before Phase 1 passes');
     results.push('4. Student enrolls and Phase 2 is server-blocked (403) before Phase 1 passes: PASS');
 
-    // 5. Invalid GitHub & YouTube links rejected, valid ones accepted
+    // 5. Invalid GitHub link rejected, valid GitHub accepted
     const badLinks = await studentClient.request(
       'POST',
       `/api/student/enrollments/${enrollmentId}/phases/1/submit`,
-      { githubUrl: 'https://gitlab.com/user/repo', youtubeUrl: 'https://vimeo.com/123456' }
+      { githubUrl: 'https://gitlab.com/user/repo' }
     );
-    assert.strictEqual(badLinks.status, 400, 'Invalid links should return 400');
+    assert.strictEqual(badLinks.status, 400, 'Invalid GitHub link should return 400');
 
     const p1Ok = await studentClient.request(
       'POST',
       `/api/student/enrollments/${enrollmentId}/phases/1/submit`,
       {
         githubUrl: 'https://github.com/qorvexa-test/phase1-demo',
-        youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
       }
     );
     assert.strictEqual(p1Ok.status, 200, `Phase 1 valid submit failed: ${p1Ok.data.error}`);
-    assert.strictEqual(p1Ok.data.enrollment.phases[0].youtubeVideoId, 'dQw4w9WgXcQ');
-    results.push('5. Invalid GitHub/YouTube rejected, valid accepted with video ID: PASS');
+    results.push('5. Invalid GitHub link rejected, valid GitHub accepted: PASS');
 
     // 6. After 3 phases, payment page unlocks
     const p2Ok = await studentClient.request(
@@ -258,7 +256,6 @@ async function runChecklist() {
       `/api/student/enrollments/${enrollmentId}/phases/2/submit`,
       {
         githubUrl: 'https://github.com/qorvexa-test/phase2-demo',
-        youtubeUrl: 'https://youtu.be/dQw4w9WgXcQ',
       }
     );
     assert.strictEqual(p2Ok.status, 200, 'Phase 2 submit failed');
@@ -267,7 +264,6 @@ async function runChecklist() {
       `/api/student/enrollments/${enrollmentId}/phases/3/submit`,
       {
         githubUrl: 'https://github.com/qorvexa-test/phase3-demo',
-        youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
       }
     );
     assert.strictEqual(p3Ok.status, 200, 'Phase 3 submit failed');

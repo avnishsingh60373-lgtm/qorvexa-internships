@@ -11,7 +11,6 @@ const { utrLimiter } = require('../middleware/rateLimit');
 const {
   validateBody,
   validateGitHubRepoUrl,
-  extractYouTubeVideoId,
 } = require('../middleware/validate');
 const { createManualUpiPayment } = require('../services/paymentGateway');
 const { generateCertificatePdfBuffer } = require('../services/pdf');
@@ -172,7 +171,6 @@ router.get('/enrollments/:id/phases/:phaseNumber', async (req, res, next) => {
 
 const submitPhaseSchema = z.object({
   githubUrl: z.string().url('Valid GitHub URL is required'),
-  youtubeUrl: z.string().url('Valid YouTube URL is required'),
 });
 
 router.post(
@@ -189,13 +187,6 @@ router.post(
       if (!cleanGithubUrl) {
         return res.status(400).json({
           error: 'Invalid GitHub URL. Provide a valid repository URL like https://github.com/username/repo.',
-        });
-      }
-
-      const youtubeVideoId = extractYouTubeVideoId(req.validatedBody.youtubeUrl);
-      if (!youtubeVideoId) {
-        return res.status(400).json({
-          error: 'Invalid YouTube URL. Provide a valid youtube.com/watch?v=... or youtu.be/... link.',
         });
       }
 
@@ -224,8 +215,6 @@ router.post(
       const settings = await Settings.getGlobal();
 
       phase.githubUrl = cleanGithubUrl;
-      phase.youtubeUrl = req.validatedBody.youtubeUrl;
-      phase.youtubeVideoId = youtubeVideoId;
       phase.submittedAt = new Date();
       phase.adminComment = '';
 

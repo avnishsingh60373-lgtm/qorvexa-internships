@@ -30,7 +30,11 @@ export default function RegisterPage() {
         method: 'POST',
         body: JSON.stringify(form),
       });
-      setMessage(data.message);
+      setMessage(
+        data.devOtp
+          ? `${data.message} (SMTP not set in .env — Dev OTP: ${data.devOtp})`
+          : data.message
+      );
       setStep('otp');
     } catch (err) {
       setError(err.message);
@@ -66,7 +70,11 @@ export default function RegisterPage() {
         method: 'POST',
         body: JSON.stringify({ email: form.email }),
       });
-      setMessage(data.message);
+      setMessage(
+        data.devOtp
+          ? `${data.message} (SMTP not set in .env — Dev OTP: ${data.devOtp})`
+          : data.message
+      );
     } catch (err) {
       setError(err.message);
     } finally {

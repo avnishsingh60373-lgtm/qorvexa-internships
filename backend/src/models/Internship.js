@@ -21,6 +21,8 @@ const phaseDefinitionSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     taskDescription: { type: String, required: true, trim: true },
     deliverables: { type: String, required: true, trim: true },
+    youtubeUrlHindi: { type: String, default: '', trim: true },
+    youtubeUrlEnglish: { type: String, default: '', trim: true },
   },
   { _id: false }
 );

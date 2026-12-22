@@ -16,7 +16,7 @@ const AuditLog = require('../models/AuditLog');
 const BlogPost = require('../models/BlogPost');
 const { verifyAdmin } = require('../middleware/auth');
 const { adminLoginLimiter } = require('../middleware/rateLimit');
-const { validateBody } = require('../middleware/validate');
+const { validateBody, extractYouTubeVideoId } = require('../middleware/validate');
 const { uploadImage, uploadCsv } = require('../middleware/upload');
 const { issueCertificate } = require('../services/certificate');
 const { generateCertificatePdfBuffer } = require('../services/pdf');
@@ -190,6 +190,8 @@ const internshipSchema = z.object({
         title: z.string().min(3),
         taskDescription: z.string().min(10),
         deliverables: z.string().min(3),
+        youtubeUrlHindi: z.string().optional().default(''),
+        youtubeUrlEnglish: z.string().optional().default(''),
       })
     )
     .length(3, 'Exactly 3 phases are required'),
@@ -198,6 +200,14 @@ const internshipSchema = z.object({
 router.post('/internships', validateBody(internshipSchema), async (req, res, next) => {
   try {
     const data = req.validatedBody;
+    for (const p of data.phases) {
+      if (p.youtubeUrlHindi && !extractYouTubeVideoId(p.youtubeUrlHindi)) {
+        return res.status(400).json({ error: `Phase ${p.phaseNumber} Hindi YouTube URL is invalid.` });
+      }
+      if (p.youtubeUrlEnglish && !extractYouTubeVideoId(p.youtubeUrlEnglish)) {
+        return res.status(400).json({ error: `Phase ${p.phaseNumber} English YouTube URL is invalid.` });
+      }
+    }
     const baseSlug = slugify(data.slug || data.title);
     let slug = baseSlug;
     let suffix = 1;
@@ -226,6 +236,14 @@ router.put('/internships/:id', validateBody(internshipSchema), async (req, res, 
     if (!existing) return res.status(404).json({ error: 'Internship not found.' });
 
     const data = req.validatedBody;
+    for (const p of data.phases) {
+      if (p.youtubeUrlHindi && !extractYouTubeVideoId(p.youtubeUrlHindi)) {
+        return res.status(400).json({ error: `Phase ${p.phaseNumber} Hindi YouTube URL is invalid.` });
+      }
+      if (p.youtubeUrlEnglish && !extractYouTubeVideoId(p.youtubeUrlEnglish)) {
+        return res.status(400).json({ error: `Phase ${p.phaseNumber} English YouTube URL is invalid.` });
+      }
+    }
     const requestedSlug = data.slug ? slugify(data.slug) : existing.slug;
     if (requestedSlug && requestedSlug !== existing.slug) {
       const conflict = await Internship.findOne({ slug: requestedSlug, _id: { $ne: existing._id } });
