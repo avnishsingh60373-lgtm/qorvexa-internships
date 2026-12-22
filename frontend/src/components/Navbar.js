@@ -73,6 +73,9 @@ export default function Navbar() {
         </button>
 
         <nav className="hidden md:flex items-center gap-3">
+          <Link href="/" className={navLinkClass('/')}>
+            Home
+          </Link>
           <Link href="/internships" className={navLinkClass('/internships')}>
             Internships
           </Link>
@@ -128,6 +131,9 @@ export default function Navbar() {
 
       {menuOpen && (
         <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 flex flex-col gap-2 text-sm">
+          <Link href="/" onClick={() => setMenuOpen(false)}>
+            Home
+          </Link>
           <Link href="/internships" onClick={() => setMenuOpen(false)}>
             Internships
           </Link>

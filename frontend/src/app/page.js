@@ -102,43 +102,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3-Step Process */}
-      <section className="space-y-4">
-        <h2 className="text-2xl font-bold text-slate-900">How It Works</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm mb-3">
-              01
-            </span>
-            <h3 className="font-bold text-lg text-slate-900 mb-2">Enroll &amp; Build 3 Phases</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Phases unlock sequentially. Submit your public GitHub repository and YouTube video
-              walkthrough for each phase.
-            </p>
-          </div>
-          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm mb-3">
-              02
-            </span>
-            <h3 className="font-bold text-lg text-slate-900 mb-2">Instant Online Payment</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              After passing all 3 phases, pay the certification fee (Rs {settingsData.feeInr ?? 59})
-              securely via Razorpay (UPI, Cards, Netbanking).
-            </p>
-          </div>
-          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm mb-3">
-              03
-            </span>
-            <h3 className="font-bold text-lg text-slate-900 mb-2">Verifiable PDF Certificate</h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Once verified, download your PDF certificate with unique serial number, Code128
-              barcode, QR verification link, and authorized signature.
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* Featured Internships */}
       {internshipsData.internships?.length > 0 && (
         <section className="space-y-4">

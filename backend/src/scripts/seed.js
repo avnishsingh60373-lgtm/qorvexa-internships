@@ -14,6 +14,17 @@ function slugify(str) {
 }
 
 const CATALOG = [
+  // Single-Subject Core Tracks
+  ['C Programming', 'C/DSA', 'Beginner'],
+  ['Python Programming', 'Python', 'Beginner'],
+  ['Java Programming', 'Java', 'Beginner'],
+  ['C++ Programming', 'C/DSA', 'Beginner'],
+  ['JavaScript', 'Web Dev', 'Beginner'],
+  ['HTML & CSS', 'Web Dev', 'Beginner'],
+  ['React JS', 'Web Dev', 'Intermediate'],
+  ['Node.js', 'Web Dev', 'Intermediate'],
+  ['SQL & Databases', 'Data Science', 'Beginner'],
+
   // Web Dev (5)
   ['Full-Stack Next.js & Express SaaS', 'Web Dev', 'Intermediate'],
   ['React TypeScript Component System', 'Web Dev', 'Beginner'],
@@ -93,31 +104,98 @@ const CATALOG = [
   ['Analytics Attribution & Conversion Tracking', 'Digital Marketing', 'Intermediate'],
 ];
 
+const PHASE_VIDEOS = {
+  'Web Dev': [
+    { hindi: 'https://www.youtube.com/watch?v=-mJFZp84TIY', english: 'https://www.youtube.com/watch?v=Oe421EPjeBE' },
+    { hindi: 'https://www.youtube.com/watch?v=RGKi6LSPDLU', english: 'https://www.youtube.com/watch?v=R8_veQiYBjI' },
+    { hindi: 'https://www.youtube.com/watch?v=Y0aKw5AfUj8', english: 'https://www.youtube.com/watch?v=pTFZFxd4hOI' },
+  ],
+  Python: [
+    { hindi: 'https://www.youtube.com/watch?v=qHJjMvHLJdg', english: 'https://www.youtube.com/watch?v=rfscVS0vtbw' },
+    { hindi: 'https://www.youtube.com/watch?v=UrsmFxEIp5k', english: 'https://www.youtube.com/watch?v=CMEWVn1uZpQ' },
+    { hindi: 'https://www.youtube.com/watch?v=Y0aKw5AfUj8', english: 'https://www.youtube.com/watch?v=hDKCxebp88A' },
+  ],
+  Java: [
+    { hindi: 'https://www.youtube.com/watch?v=yRpLlJmRo2w', english: 'https://www.youtube.com/watch?v=A74TOX803D0' },
+    { hindi: 'https://www.youtube.com/watch?v=UmnCZ7-9yDY', english: 'https://www.youtube.com/watch?v=Oe421EPjeBE' },
+    { hindi: 'https://www.youtube.com/watch?v=ntLJmHOJ0ME', english: 'https://www.youtube.com/watch?v=pTFZFxd4hOI' },
+  ],
+  'C/DSA': [
+    { hindi: 'https://www.youtube.com/watch?v=aZb0iu4uGwA', english: 'https://www.youtube.com/watch?v=vLnPwxZdW4Y' },
+    { hindi: 'https://www.youtube.com/watch?v=yRpLlJmRo2w', english: 'https://www.youtube.com/watch?v=A74TOX803D0' },
+    { hindi: 'https://www.youtube.com/watch?v=ntLJmHOJ0ME', english: 'https://www.youtube.com/watch?v=rfscVS0vtbw' },
+  ],
+  'Data Science': [
+    { hindi: 'https://www.youtube.com/watch?v=UrsmFxEIp5k', english: 'https://www.youtube.com/watch?v=rfscVS0vtbw' },
+    { hindi: 'https://www.youtube.com/watch?v=qHJjMvHLJdg', english: 'https://www.youtube.com/watch?v=CMEWVn1uZpQ' },
+    { hindi: 'https://www.youtube.com/watch?v=Y0aKw5AfUj8', english: 'https://www.youtube.com/watch?v=hDKCxebp88A' },
+  ],
+  ML: [
+    { hindi: 'https://www.youtube.com/watch?v=UrsmFxEIp5k', english: 'https://www.youtube.com/watch?v=CMEWVn1uZpQ' },
+    { hindi: 'https://www.youtube.com/watch?v=qHJjMvHLJdg', english: 'https://www.youtube.com/watch?v=hDKCxebp88A' },
+    { hindi: 'https://www.youtube.com/watch?v=Y0aKw5AfUj8', english: 'https://www.youtube.com/watch?v=pTFZFxd4hOI' },
+  ],
+  Flutter: [
+    { hindi: 'https://www.youtube.com/watch?v=56xvk6OHTpM', english: 'https://www.youtube.com/watch?v=VPvVD8t02U8' },
+    { hindi: 'https://www.youtube.com/watch?v=-mJFZp84TIY', english: 'https://www.youtube.com/watch?v=Oe421EPjeBE' },
+    { hindi: 'https://www.youtube.com/watch?v=RGKi6LSPDLU', english: 'https://www.youtube.com/watch?v=c9Wg6Cb_YlU' },
+  ],
+  Android: [
+    { hindi: 'https://www.youtube.com/watch?v=56xvk6OHTpM', english: 'https://www.youtube.com/watch?v=VPvVD8t02U8' },
+    { hindi: 'https://www.youtube.com/watch?v=UmnCZ7-9yDY', english: 'https://www.youtube.com/watch?v=A74TOX803D0' },
+    { hindi: 'https://www.youtube.com/watch?v=ntLJmHOJ0ME', english: 'https://www.youtube.com/watch?v=c9Wg6Cb_YlU' },
+  ],
+  'AWS/Cloud': [
+    { hindi: 'https://www.youtube.com/watch?v=Y0aKw5AfUj8', english: 'https://www.youtube.com/watch?v=WMT6-pnOD8Q' },
+    { hindi: 'https://www.youtube.com/watch?v=RGKi6LSPDLU', english: 'https://www.youtube.com/watch?v=R8_veQiYBjI' },
+    { hindi: 'https://www.youtube.com/watch?v=UrsmFxEIp5k', english: 'https://www.youtube.com/watch?v=pTFZFxd4hOI' },
+  ],
+  'Cyber Security': [
+    { hindi: 'https://www.youtube.com/watch?v=D1D6V0v-jTQ', english: 'https://www.youtube.com/watch?v=EKdZutMkmTE' },
+    { hindi: 'https://www.youtube.com/watch?v=Y0aKw5AfUj8', english: 'https://www.youtube.com/watch?v=R8_veQiYBjI' },
+    { hindi: 'https://www.youtube.com/watch?v=UrsmFxEIp5k', english: 'https://www.youtube.com/watch?v=pTFZFxd4hOI' },
+  ],
+  'UI/UX': [
+    { hindi: 'https://www.youtube.com/watch?v=7DnypQA1SK8', english: 'https://www.youtube.com/watch?v=c9Wg6Cb_YlU' },
+    { hindi: 'https://www.youtube.com/watch?v=RGKi6LSPDLU', english: 'https://www.youtube.com/watch?v=2S0RtvdLiJg' },
+    { hindi: 'https://www.youtube.com/watch?v=-mJFZp84TIY', english: 'https://www.youtube.com/watch?v=Oe421EPjeBE' },
+  ],
+  'Digital Marketing': [
+    { hindi: 'https://www.youtube.com/watch?v=3_HSEAvEf2Q', english: 'https://www.youtube.com/watch?v=2S0RtvdLiJg' },
+    { hindi: 'https://www.youtube.com/watch?v=7DnypQA1SK8', english: 'https://www.youtube.com/watch?v=c9Wg6Cb_YlU' },
+    { hindi: 'https://www.youtube.com/watch?v=RGKi6LSPDLU', english: 'https://www.youtube.com/watch?v=WMT6-pnOD8Q' },
+  ],
+};
+
 function buildPhases(title, category) {
+  const list = PHASE_VIDEOS[category] || [{ hindi: '', english: '' }];
+  const v1 = list[0] || { hindi: '', english: '' };
+  const v2 = list[1] || v1;
+  const v3 = list[2] || v1;
   return [
     {
       phaseNumber: 1,
       title: `Foundation & Architecture Setup (${title})`,
       taskDescription: `Set up the project repository, define the core architecture for "${title}" in ${category}, implement the foundational modules, and document setup instructions in README.md.`,
       deliverables: 'Public GitHub repository with clean commit history and README.md.',
-      youtubeUrlHindi: '',
-      youtubeUrlEnglish: '',
+      youtubeUrlHindi: v1.hindi,
+      youtubeUrlEnglish: v1.english,
     },
     {
       phaseNumber: 2,
       title: `Core Feature Implementation & Validation`,
       taskDescription: `Build the primary functional workflows, data persistence/processing, and server-side or unit validation for "${title}". Include error handling and edge-case checks.`,
       deliverables: 'Updated GitHub repository with working core features.',
-      youtubeUrlHindi: '',
-      youtubeUrlEnglish: '',
+      youtubeUrlHindi: v2.hindi,
+      youtubeUrlEnglish: v2.english,
     },
     {
       phaseNumber: 3,
       title: `Testing, Optimization & Final Deployment`,
       taskDescription: `Add automated tests or verification scripts, optimize performance and security for "${title}", and prepare a complete end-to-end project.`,
       deliverables: 'Final GitHub release/branch with tests and documentation.',
-      youtubeUrlHindi: '',
-      youtubeUrlEnglish: '',
+      youtubeUrlHindi: v3.hindi,
+      youtubeUrlEnglish: v3.english,
     },
   ];
 }
