@@ -147,3 +147,11 @@ html.dark textarea {
   color: #f1f5f9;
   border-color: #1e424f;
 }
+
+/* Hide top bar & sidebar while intro splash animation is playing */
+html.qrx-splash-active header,
+html.qrx-splash-active aside {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

@@ -12,15 +12,24 @@ export default function IntroSplash() {
         return;
       }
       sessionStorage.setItem('qorvexa_intro_seen', '1');
+      document.documentElement.classList.add('qrx-splash-active');
       setVisible(true);
 
-      const fadeTimer = setTimeout(() => setFading(true), 1250);
-      const hideTimer = setTimeout(() => setVisible(false), 1700);
+      const fadeTimer = setTimeout(() => {
+        setFading(true);
+        document.documentElement.classList.remove('qrx-splash-active');
+      }, 1250);
+      const hideTimer = setTimeout(() => {
+        setVisible(false);
+        document.documentElement.classList.remove('qrx-splash-active');
+      }, 1700);
       return () => {
         clearTimeout(fadeTimer);
         clearTimeout(hideTimer);
+        document.documentElement.classList.remove('qrx-splash-active');
       };
     } catch {
+      document.documentElement.classList.remove('qrx-splash-active');
       return undefined;
     }
   }, []);
@@ -29,7 +38,7 @@ export default function IntroSplash() {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center text-white transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center text-white transition-opacity duration-500 ${
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       style={{
@@ -38,7 +47,10 @@ export default function IntroSplash() {
     >
       <button
         type="button"
-        onClick={() => setVisible(false)}
+        onClick={() => {
+          document.documentElement.classList.remove('qrx-splash-active');
+          setVisible(false);
+        }}
         className="absolute top-5 right-5 text-xs bg-white/15 border border-white/25 text-cyan-50 px-3 py-1.5 rounded-full hover:bg-white/25 cursor-pointer"
       >
         Skip →
