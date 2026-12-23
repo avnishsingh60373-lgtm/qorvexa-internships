@@ -192,10 +192,10 @@ export default function EnrollmentPaymentPage() {
           <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-bold text-emerald-900 text-sm">
-                365-Day Continuous Login Reward Unlocked!
+                340-Day Continuous Login Reward Unlocked!
               </p>
               <p className="text-xs text-emerald-700">
-                You completed a 365-day login streak. Claim your verified certificate for free!
+                You completed a 340-day login streak. Claim your verified certificate for free!
               </p>
             </div>
             <button

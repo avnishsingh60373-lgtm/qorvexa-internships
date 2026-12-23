@@ -41,6 +41,12 @@ export default function StudentDashboardPage() {
     try {
       const res = await apiFetch('/student/dashboard');
       setData(res);
+      if (res?.coinAwardedToday && typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification(`Qorvexa Streak: ${res.user?.loginStreak || 1}/340 Days`, {
+          body: 'You earned +1 daily login coin today!',
+          icon: '/icon.svg',
+        });
+      }
       setProfile({
         name: res.user.name || '',
         phone: res.user.phone || '',
@@ -128,7 +134,7 @@ export default function StudentDashboardPage() {
         </Link>
       </div>
 
-      {/* Daily Coins & 365-Day Streak Reward */}
+      {/* Daily Coins & 340-Day Streak Reward */}
       <div className="bg-gradient-to-r from-amber-50 via-white to-cyan-50 border border-amber-200 rounded-xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -136,32 +142,41 @@ export default function StudentDashboardPage() {
               Daily Login Coins: {user.coins || 0}
             </span>
             <span className="text-xs font-bold uppercase tracking-wider bg-cyan-100 text-cyan-900 border border-cyan-300 px-2.5 py-0.5 rounded-full">
-              Streak: {user.loginStreak || 0} / 365 Days
+              Streak: {user.loginStreak || 0} / 340 Days
             </span>
             {user.freeRewardUnlocked && !user.freeRewardUsed && (
               <span className="text-xs font-bold bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">
-                365-Day Free Certificate Unlocked!
+                340-Day Free Certificate Unlocked!
               </span>
             )}
             {user.freeRewardUsed && (
               <span className="text-xs font-semibold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">
-                365-Day Reward Claimed
+                340-Day Reward Claimed
               </span>
             )}
           </div>
           <p className="text-xs text-slate-600">
-            Log in once every day to earn 1 coin. Complete <strong>365 continuous days</strong> to unlock a <strong>FREE Internship + Verified Certificate</strong>!
+            Log in once every day to earn 1 coin. Complete <strong>340 continuous days</strong> to unlock a <strong>FREE Internship + Verified Certificate</strong>!
           </p>
+          {typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default' && (
+            <button
+              type="button"
+              onClick={() => Notification.requestPermission().then((p) => p === 'granted' && showToast('App streak alerts enabled!'))}
+              className="mt-1 text-[11px] font-semibold text-cyan-800 underline cursor-pointer"
+            >
+              Enable App Streak Notifications
+            </button>
+          )}
         </div>
         <div className="w-full md:w-64 space-y-1 shrink-0">
           <div className="flex justify-between text-[11px] font-semibold text-slate-600">
-            <span>365-Day Goal</span>
-            <span>{Math.min(100, Math.round(((user.loginStreak || 0) / 365) * 100))}%</span>
+            <span>340-Day Goal</span>
+            <span>{Math.min(100, Math.round(((user.loginStreak || 0) / 340) * 100))}%</span>
           </div>
           <div className="w-full h-2.5 bg-amber-100 rounded-full overflow-hidden border border-amber-200">
             <div
               className="h-full bg-gradient-to-r from-amber-500 to-cyan-600 rounded-full"
-              style={{ width: `${Math.min(100, Math.max(user.loginStreak ? 2 : 0, Math.round(((user.loginStreak || 0) / 365) * 100)))}%` }}
+              style={{ width: `${Math.min(100, Math.max(user.loginStreak ? 2 : 0, Math.round(((user.loginStreak || 0) / 340) * 100)))}%` }}
             />
           </div>
         </div>

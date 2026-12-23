@@ -586,7 +586,7 @@ router.post('/enrollments/:id/claim-streak-reward', async (req, res, next) => {
     const user = await User.findById(req.user._id);
     if (!user || !user.freeRewardUnlocked || user.freeRewardUsed) {
       return res.status(403).json({
-        error: '365-day continuous login reward is not available or has already been claimed.',
+        error: '340-day continuous login reward is not available or has already been claimed.',
       });
     }
 
@@ -609,14 +609,14 @@ router.post('/enrollments/:id/claim-streak-reward', async (req, res, next) => {
       enrollment,
       startDate: enrollment.createdAt,
       completionDate: new Date(),
-      reasonNote: '365-Day Continuous Login Coin Reward',
+      reasonNote: '340-Day Continuous Login Coin Reward',
     });
 
     user.freeRewardUsed = true;
     await user.save();
 
     return res.json({
-      message: '365-Day Streak Reward claimed! Your free verified certificate is ready.',
+      message: '340-Day Streak Reward claimed! Your free verified certificate is ready.',
       certificate: sanitizeCertificateForStudent(cert),
     });
   } catch (err) {
