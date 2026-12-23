@@ -27,6 +27,10 @@ const {
   generateOfferLetterPdfBuffer,
 } = require('../services/pdf');
 const { sendEmail } = require('../services/email');
+const {
+  sanitizePaymentForStudent,
+  sanitizeCertificateForStudent,
+} = require('../utils/sanitize');
 
 const router = express.Router();
 
@@ -74,8 +78,8 @@ router.get('/dashboard', async (req, res, next) => {
     return res.json({
       user: req.user,
       enrollments,
-      payments,
-      certificates,
+      payments: payments.map(sanitizePaymentForStudent),
+      certificates: certificates.map(sanitizeCertificateForStudent),
       notifications,
       bookmarks,
     });
@@ -201,8 +205,8 @@ router.get('/enrollments/:id', async (req, res, next) => {
 
     return res.json({
       enrollment,
-      payment,
-      certificate,
+      payment: sanitizePaymentForStudent(payment),
+      certificate: sanitizeCertificateForStudent(certificate),
       manualReview: settings.manualReview,
       feeInr: enrollment.internshipId?.feeInr ?? settings.feeInr,
       upiId: settings.upiId,
@@ -403,7 +407,7 @@ router.post(
 
       return res.status(201).json({
         message: 'Payment UTR submitted and is pending manual verification.',
-        payment,
+        payment: sanitizePaymentForStudent(payment),
       });
     } catch (err) {
       return next(err);
@@ -475,7 +479,8 @@ router.post(
 
       return res.json({
         message: 'Razorpay payment verified and certificate issued!',
-        ...result,
+        payment: sanitizePaymentForStudent(result.payment),
+        certificate: sanitizeCertificateForStudent(result.certificate),
       });
     } catch (err) {
       return next(err);

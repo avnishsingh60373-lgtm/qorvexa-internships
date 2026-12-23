@@ -5,6 +5,7 @@ const Certificate = require('../models/Certificate');
 const Settings = require('../models/Settings');
 const ContactMessage = require('../models/ContactMessage');
 const BlogPost = require('../models/BlogPost');
+const { sanitizePublicSettings } = require('../utils/sanitize');
 const { contactLimiter } = require('../middleware/rateLimit');
 const { validateBody } = require('../middleware/validate');
 const { sendEmail } = require('../services/email');
@@ -103,19 +104,7 @@ router.get('/blogs/:slug', async (req, res, next) => {
 router.get('/settings', async (_req, res, next) => {
   try {
     const s = await Settings.getGlobal();
-    return res.json({
-      upiId: s.upiId,
-      upiQrUrl: s.upiQrPath ? `/uploads/${s.upiQrPath}` : '',
-      feeInr: s.feeInr,
-      contactEmail: s.contactEmail,
-      manualReview: s.manualReview,
-      accreditationText: s.accreditationText || '',
-      siteTitle: s.siteTitle || 'Qorvexa Internships',
-      defaultMetaDescription:
-        s.defaultMetaDescription ||
-        'Project-based virtual internships with 3 GitHub & YouTube phases and QR-verified certificates.',
-      googleSiteVerification: s.googleSiteVerification || '',
-    });
+    return res.json(sanitizePublicSettings(s));
   } catch (err) {
     return next(err);
   }
