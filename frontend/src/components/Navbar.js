@@ -34,16 +34,15 @@ export default function Navbar() {
   async function handleLogout() {
     await apiFetch('/auth/logout', { method: 'POST' });
     setUser(null);
-    setMenuOpen(false);
     router.push('/');
   }
 
   if (isAdminRoute) {
     return (
       <header className="bg-slate-900 text-white border-b border-slate-800 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+        <div className="w-full px-4 h-14 flex items-center justify-between">
           <Link href="/admin" className="font-bold text-lg tracking-tight flex items-center gap-2">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-blue-600 text-white text-xs font-extrabold">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-cyan-600 text-white text-xs font-extrabold">
               Q
             </span>
             <span>Qorvexa Admin Portal</span>
@@ -59,159 +58,152 @@ export default function Navbar() {
   }
 
   return (
-    <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Left Corner: 3-line Menu Button + Brand */}
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Open Navigation Menu"
-            className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
-          >
-            {menuOpen ? (
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            )}
-          </button>
+    <>
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div className="w-full px-4 h-16 flex items-center justify-between gap-4">
+          {/* Far Left Corner: 3-line Menu Button + Brand */}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Toggle Navigation Menu"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 text-slate-700 hover:bg-cyan-50 hover:text-cyan-800 cursor-pointer"
+            >
+              {menuOpen ? (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              )}
+            </button>
 
-          <Link href="/" className="font-bold text-lg text-[#0f172a] tracking-tight flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-cyan-600 text-white text-sm font-extrabold shadow-sm">
-              Q
-            </span>
-            <span>Qorvexa Internships</span>
-          </Link>
-        </div>
+            <Link href="/" className="font-bold text-lg text-[#0f172a] tracking-tight flex items-center gap-2.5">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-cyan-600 text-white text-sm font-extrabold shadow-sm">
+                Q
+              </span>
+              <span>Qorvexa Internships</span>
+            </Link>
+          </div>
 
-        {/* Right Corner: Auth / Dashboard Quick Actions */}
-        <div className="flex items-center gap-2.5 text-sm">
-          {user ? (
-            <>
-              <Link
-                href="/dashboard"
-                className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
-              >
-                Dashboard
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="text-slate-600 hover:text-red-600 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer font-medium"
-              >
-                Logout
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="text-slate-700 hover:text-blue-700 px-3 py-1.5 rounded-lg hover:bg-slate-100 font-medium"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
-              >
-                Register
-              </Link>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Left Navigation Drawer */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-slate-900/40"
-            onClick={() => setMenuOpen(false)}
-          />
-          <aside className="relative w-72 max-w-[85vw] bg-white h-full shadow-xl border-r border-slate-200 p-5 flex flex-col justify-between z-10">
-            <div>
-              <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-200">
-                <span className="font-bold text-slate-900 flex items-center gap-2">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-cyan-600 text-white text-xs font-extrabold">
-                    Q
-                  </span>
-                  Menu
-                </span>
+          {/* Far Right Corner: Auth / Dashboard Quick Actions */}
+          <div className="flex items-center gap-2.5 text-sm">
+            {user ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
+                >
+                  Dashboard
+                </Link>
                 <button
                   type="button"
-                  onClick={() => setMenuOpen(false)}
-                  aria-label="Close Menu"
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+                  onClick={handleLogout}
+                  className="text-slate-600 hover:text-red-600 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer font-medium"
                 >
-                  ✕
+                  Logout
                 </button>
-              </div>
-
-              <nav className="flex flex-col gap-1 text-sm">
-                {NAV_LINKS.map((item) => {
-                  const active = pathname === item.href;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={`px-3.5 py-2.5 rounded-lg font-medium ${
-                        active
-                          ? 'bg-cyan-50 text-cyan-700 font-semibold'
-                          : 'text-slate-700 hover:bg-cyan-50/50 hover:text-cyan-800'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
-
-            <div className="pt-4 border-t border-slate-200 flex flex-col gap-2 text-sm">
-              {user ? (
-                <>
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setMenuOpen(false)}
-                    className="bg-blue-700 text-white text-center py-2.5 rounded-lg font-medium hover:bg-blue-800"
-                  >
-                    Student Dashboard
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="text-red-600 text-center py-2 rounded-lg hover:bg-red-50 font-medium cursor-pointer"
-                  >
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/login"
-                    onClick={() => setMenuOpen(false)}
-                    className="border border-slate-300 text-center py-2 rounded-lg font-medium text-slate-800 hover:bg-slate-50"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/register"
-                    onClick={() => setMenuOpen(false)}
-                    className="bg-blue-700 text-white text-center py-2 rounded-lg font-medium hover:bg-blue-800"
-                  >
-                    Register
-                  </Link>
-                </>
-              )}
-            </div>
-          </aside>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="text-slate-700 hover:text-cyan-700 px-3 py-1.5 rounded-lg hover:bg-cyan-50 font-medium"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
+                >
+                  Register
+                </Link>
+              </>
+            )}
+          </div>
         </div>
+      </header>
+
+      {/* Persistent Left Corner Sidebar (stays open across page changes until closed) */}
+      {menuOpen && (
+        <aside className="fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-slate-200 shadow-lg p-4 flex flex-col justify-between z-30">
+          <div>
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Navigation
+              </span>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close Menu"
+                className="text-xs text-slate-500 hover:text-slate-900 px-2 py-1 rounded hover:bg-slate-100 cursor-pointer"
+              >
+                Close ✕
+              </button>
+            </div>
+
+            <nav className="flex flex-col gap-1 text-sm">
+              {NAV_LINKS.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={true}
+                    className={`px-3.5 py-2.5 rounded-lg font-medium ${
+                      active
+                        ? 'bg-cyan-50 text-cyan-700 font-semibold'
+                        : 'text-slate-700 hover:bg-cyan-50/60 hover:text-cyan-800'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="pt-4 border-t border-slate-100 flex flex-col gap-2 text-sm">
+            {user ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  prefetch={true}
+                  className="bg-cyan-600 text-white text-center py-2.5 rounded-lg font-medium hover:bg-cyan-700"
+                >
+                  Student Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="text-red-600 text-center py-2 rounded-lg hover:bg-red-50 font-medium cursor-pointer"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  prefetch={true}
+                  className="border border-slate-300 text-center py-2 rounded-lg font-medium text-slate-800 hover:bg-slate-50"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  prefetch={true}
+                  className="bg-cyan-600 text-white text-center py-2 rounded-lg font-medium hover:bg-cyan-700"
+                >
+                  Register
+                </Link>
+              </>
+            )}
+          </div>
+        </aside>
       )}
-    </header>
+    </>
   );
 }

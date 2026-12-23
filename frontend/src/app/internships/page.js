@@ -4,7 +4,7 @@ import { API_BASE } from '../../lib/api';
 import { buildMetadata } from '../../lib/seo';
 import InternshipsClient from './InternshipsClient';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 export async function generateMetadata() {
   return buildMetadata({
@@ -17,7 +17,7 @@ export async function generateMetadata() {
 
 async function getInitialInternships() {
   try {
-    const res = await fetch(`${API_BASE}/public/internships?limit=100`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE}/public/internships?limit=100`, { next: { revalidate: 30 } });
     if (!res.ok) return { internships: [], categories: [] };
     return await res.json();
   } catch {

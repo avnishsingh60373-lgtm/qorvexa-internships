@@ -14,8 +14,8 @@ export async function generateMetadata() {
 async function getInitialData() {
   try {
     const [internshipsRes, settingsRes] = await Promise.all([
-      fetch(`${API_BASE}/public/internships?limit=6`, { cache: 'no-store' }),
-      fetch(`${API_BASE}/public/settings`, { cache: 'no-store' }),
+      fetch(`${API_BASE}/public/internships?limit=6`, { next: { revalidate: 30 } }),
+      fetch(`${API_BASE}/public/settings`, { next: { revalidate: 30 } }),
     ]);
     const internshipsData = internshipsRes.ok
       ? await internshipsRes.json()

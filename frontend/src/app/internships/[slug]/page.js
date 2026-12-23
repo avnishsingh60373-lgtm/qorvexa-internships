@@ -5,12 +5,12 @@ import { API_BASE } from '../../../lib/api';
 import { buildMetadata, getSiteUrl } from '../../../lib/seo';
 import EnrollButton from './EnrollButton';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 async function fetchInternship(slug) {
   try {
     const res = await fetch(`${API_BASE}/public/internships/${encodeURIComponent(slug)}`, {
-      cache: 'no-store',
+      next: { revalidate: 30 },
     });
     if (!res.ok) return null;
     return await res.json();

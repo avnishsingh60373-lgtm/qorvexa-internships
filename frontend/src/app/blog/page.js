@@ -3,7 +3,7 @@ import Breadcrumbs from '../../components/Breadcrumbs';
 import { API_BASE } from '../../lib/api';
 import { buildMetadata } from '../../lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 export async function generateMetadata() {
   return buildMetadata({
@@ -16,7 +16,7 @@ export async function generateMetadata() {
 
 async function getPosts() {
   try {
-    const res = await fetch(`${API_BASE}/public/blogs`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE}/public/blogs`, { next: { revalidate: 30 } });
     if (!res.ok) return [];
     const data = await res.json();
     return data.posts || [];
