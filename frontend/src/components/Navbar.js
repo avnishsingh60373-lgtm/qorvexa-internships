@@ -8,6 +8,7 @@ import { apiFetch } from '../lib/api';
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/internships', label: 'Internships' },
+  { href: '/vault', label: 'Vault' },
   { href: '/blog', label: 'Blog' },
   { href: '/how-it-works', label: 'How It Works' },
   { href: '/verify', label: 'Verify Certificate' },
@@ -241,7 +242,7 @@ export default function Navbar() {
                         : 'text-slate-700 hover:bg-cyan-100/70 hover:text-cyan-950'
                     }`}
                   >
-                    {item.label}
+                    {item.href === '/vault' && user ? `Vault (${user.coins || 0} Coins)` : item.label}
                   </Link>
                 );
               })}
