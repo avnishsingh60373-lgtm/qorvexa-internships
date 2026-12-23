@@ -61,7 +61,7 @@ export default function StudentDashboardPage() {
   if (loading) return <p className="text-sm text-slate-600">Loading your dashboard...</p>;
   if (!data) return null;
 
-  const { user, enrollments, payments, certificates, notifications } = data;
+  const { user, enrollments, payments, certificates, notifications, bookmarks = [] } = data;
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   return (
@@ -171,6 +171,55 @@ export default function StudentDashboardPage() {
                 </div>
               );
             })}
+          </div>
+        )}
+      </section>
+
+      {/* Saved Internships / Wishlist */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-[#0e2a33]">Saved Internships (Wishlist)</h2>
+          <Link href="/internships" className="text-xs font-semibold bg-cyan-50 border border-cyan-200 text-cyan-800 px-3 py-1 rounded-lg hover:bg-cyan-100">
+            Browse More →
+          </Link>
+        </div>
+        {bookmarks.length === 0 ? (
+          <p className="bg-white border border-cyan-100 rounded-xl p-5 text-sm text-slate-600 shadow-xs">
+            No saved internships yet. Click <strong>☆ Save</strong> on any internship card to bookmark it here.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {bookmarks.map((bm) => (
+              <div key={bm._id} className="bg-white border border-cyan-100 rounded-xl p-4 shadow-xs flex flex-col justify-between gap-3">
+                <div>
+                  <span className="text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-0.5 rounded-full">
+                    {bm.category}
+                  </span>
+                  <h3 className="font-bold text-sm text-[#0e2a33] mt-2">{bm.title}</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {bm.level} • {bm.duration}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Link
+                    href={`/internships/${bm.slug}`}
+                    className="flex-1 text-center bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-700"
+                  >
+                    View &amp; Enroll →
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await apiFetch(`/student/bookmarks/${bm._id}`, { method: 'POST' });
+                      await loadDashboard();
+                    }}
+                    className="bg-slate-100 border border-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-200 cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </section>

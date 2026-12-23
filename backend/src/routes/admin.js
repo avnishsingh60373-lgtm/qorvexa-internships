@@ -23,6 +23,7 @@ const { issueCertificate } = require('../services/certificate');
 const { generateCertificatePdfBuffer } = require('../services/pdf');
 const { sendEmail } = require('../services/email');
 const { logAudit } = require('../services/audit');
+const { runPhase1Reminders } = require('../services/reminders');
 
 const router = express.Router();
 
@@ -250,6 +251,23 @@ router.patch('/messages/:id/resolve', async (req, res, next) => {
     });
 
     return res.json({ message: msg.isResolved ? 'Marked as resolved.' : 'Reopened.', contactMessage: msg });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/reminders/run', async (req, res, next) => {
+  try {
+    const result = await runPhase1Reminders();
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'RUN_PHASE1_REMINDERS',
+      targetType: 'System',
+      targetId: 'reminders',
+      details: result,
+      req,
+    });
+    return res.json({ message: `Checked ${result.checked} enrollment(s), sent ${result.sent} reminder(s).`, ...result });
   } catch (err) {
     return next(err);
   }

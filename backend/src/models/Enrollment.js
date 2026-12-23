@@ -34,6 +34,7 @@ const enrollmentSchema = new mongoose.Schema(
     status: { type: String, enum: ['In Progress', 'Completed'], default: 'In Progress' },
     enrolledAt: { type: Date, default: Date.now },
     completedAt: { type: Date, default: null },
+    phase1ReminderSentAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

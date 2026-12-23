@@ -13,6 +13,7 @@ const userSchema = new mongoose.Schema(
     otpAttempts: { type: Number, default: 0 },
     resetTokenHash: { type: String, default: null },
     resetTokenExpiresAt: { type: Date, default: null },
+    bookmarks: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Internship' }],
   },
   { timestamps: true }
 );

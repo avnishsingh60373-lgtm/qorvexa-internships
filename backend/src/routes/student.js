@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const { z } = require('zod');
 const Admin = require('../models/Admin');
 const Internship = require('../models/Internship');
+const User = require('../models/User');
 const Enrollment = require('../models/Enrollment');
 const Payment = require('../models/Payment');
 const Certificate = require('../models/Certificate');
@@ -46,7 +47,7 @@ router.use(verifyStudent);
 
 router.get('/dashboard', async (req, res, next) => {
   try {
-    const [enrollments, payments, certificates, notifications] = await Promise.all([
+    const [enrollments, payments, certificates, notifications, userWithBookmarks] = await Promise.all([
       Enrollment.find({ studentId: req.user._id })
         .populate('internshipId', 'title slug category duration level')
         .sort({ createdAt: -1 })
@@ -61,7 +62,13 @@ router.get('/dashboard', async (req, res, next) => {
         .sort({ issueDate: -1 })
         .lean(),
       Notification.find({ userId: req.user._id }).sort({ createdAt: -1 }).limit(30).lean(),
+      User.findById(req.user._id)
+        .populate('bookmarks', 'title slug category duration level isActive')
+        .select('bookmarks')
+        .lean(),
     ]);
+
+    const bookmarks = (userWithBookmarks?.bookmarks || []).filter((b) => b && b.isActive !== false);
 
     return res.json({
       user: req.user,
@@ -69,6 +76,46 @@ router.get('/dashboard', async (req, res, next) => {
       payments,
       certificates,
       notifications,
+      bookmarks,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/bookmarks', async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id).select('bookmarks').lean();
+    const bookmarkIds = (user?.bookmarks || []).map((id) => String(id));
+    return res.json({ bookmarkIds });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/bookmarks/:internshipId', async (req, res, next) => {
+  try {
+    const internship = await Internship.findOne({ _id: req.params.internshipId, isActive: true }).select('_id');
+    if (!internship) {
+      return res.status(404).json({ error: 'Internship not found.' });
+    }
+
+    const user = await User.findById(req.user._id);
+    const idStr = String(internship._id);
+    const current = (user.bookmarks || []).map((b) => String(b));
+    const exists = current.includes(idStr);
+
+    if (exists) {
+      user.bookmarks = user.bookmarks.filter((b) => String(b) !== idStr);
+    } else {
+      user.bookmarks = [...(user.bookmarks || []), internship._id];
+    }
+    await user.save();
+
+    return res.json({
+      bookmarked: !exists,
+      bookmarkIds: user.bookmarks.map((b) => String(b)),
+      message: !exists ? 'Saved to your wishlist.' : 'Removed from your wishlist.',
     });
   } catch (err) {
     return next(err);

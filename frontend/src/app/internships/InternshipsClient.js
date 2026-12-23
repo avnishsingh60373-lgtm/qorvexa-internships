@@ -1,16 +1,38 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { apiFetch } from '../../lib/api';
 import { getCategoryImage } from '../../lib/categoryImages';
 
 export default function InternshipsClient({ initialInternships, categories }) {
+  const router = useRouter();
   const [internships, setInternships] = useState(initialInternships || []);
+  const [bookmarkIds, setBookmarkIds] = useState([]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    apiFetch('/student/bookmarks')
+      .then((d) => setBookmarkIds(d.bookmarkIds || []))
+      .catch(() => {});
+  }, []);
+
+  async function toggleBookmark(internshipId) {
+    try {
+      const data = await apiFetch(`/student/bookmarks/${internshipId}`, { method: 'POST' });
+      setBookmarkIds(data.bookmarkIds || []);
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        router.push('/login?next=/internships');
+      } else {
+        setError(err.message);
+      }
+    }
+  }
 
   async function loadInternships(q = search, cat = category) {
     setLoading(true);
@@ -107,13 +129,25 @@ export default function InternshipsClient({ initialInternships, categories }) {
                   <h2 className="font-bold text-base text-slate-900">{item.title}</h2>
                 </div>
               </div>
-              <div className="px-5 pb-5">
+              <div className="px-5 pb-5 flex gap-2">
                 <Link
                   href={`/internships/${item.slug}`}
-                  className="inline-block w-full text-center bg-cyan-700 text-white text-sm font-medium py-2.5 px-4 rounded-lg hover:bg-cyan-800"
+                  className="flex-1 text-center bg-cyan-700 text-white text-sm font-medium py-2.5 px-4 rounded-lg hover:bg-cyan-800"
                 >
                   View Details &amp; Phases →
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => toggleBookmark(item._id)}
+                  title={bookmarkIds.includes(String(item._id)) ? 'Remove from Wishlist' : 'Save to Wishlist'}
+                  className={`px-3 py-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                    bookmarkIds.includes(String(item._id))
+                      ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
+                      : 'bg-cyan-50 border-cyan-200 text-cyan-800 hover:bg-cyan-100'
+                  }`}
+                >
+                  {bookmarkIds.includes(String(item._id)) ? '★ Saved' : '☆ Save'}
+                </button>
               </div>
             </div>
           ))}
