@@ -15,6 +15,7 @@ const ADMIN_LINKS = [
   { href: '/admin/certificates', label: 'Certificates' },
   { href: '/admin/free-certificate', label: 'Generate Free Certificate' },
   { href: '/admin/messages', label: 'Contact Inbox', badgeKey: 'pendingMessages' },
+  { href: '/admin/poster', label: 'QR Poster' },
   { href: '/admin/settings', label: 'Settings' },
   { href: '/admin/audit-logs', label: 'Audit Logs' },
 ];

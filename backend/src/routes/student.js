@@ -33,6 +33,8 @@ const {
   sanitizePaymentForStudent,
   sanitizeCertificateForStudent,
 } = require('../utils/sanitize');
+const { awardDailyLoginCoin } = require('../utils/coins');
+const { issueCertificate } = require('../services/certificate');
 
 const router = express.Router();
 
@@ -94,8 +96,13 @@ router.get('/dashboard', async (req, res, next) => {
       .limit(5)
       .lean();
 
+    const userDoc = await User.findById(req.user._id).select('-passwordHash -otpCodeHash -resetTokenHash');
+    const coinResult = await awardDailyLoginCoin(userDoc);
+    const activeUser = userDoc ? userDoc.toObject() : req.user;
+
     return res.json({
-      user: req.user,
+      user: activeUser,
+      coinAwardedToday: Boolean(coinResult.awarded),
       enrollments,
       payments: payments.map(sanitizePaymentForStudent),
       certificates: certificates.map(sanitizeCertificateForStudent),
@@ -569,6 +576,49 @@ router.post('/change-password', validateBody(changePasswordSchema), async (req, 
     await user.save();
 
     return res.json({ message: 'Password updated successfully.' });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/enrollments/:id/claim-streak-reward', async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user || !user.freeRewardUnlocked || user.freeRewardUsed) {
+      return res.status(403).json({
+        error: '365-day continuous login reward is not available or has already been claimed.',
+      });
+    }
+
+    const enrollment = await Enrollment.findOne({
+      _id: req.params.id,
+      studentId: req.user._id,
+    }).populate('internshipId');
+
+    if (!enrollment) return res.status(404).json({ error: 'Enrollment not found.' });
+    if (!enrollment.allPhasesPassed) {
+      return res.status(400).json({ error: 'Complete all 3 phases first before claiming your free certificate.' });
+    }
+
+    const cert = await issueCertificate({
+      type: 'Complimentary',
+      studentId: user._id,
+      studentName: user.name,
+      studentEmail: user.email,
+      internship: enrollment.internshipId,
+      enrollment,
+      startDate: enrollment.createdAt,
+      completionDate: new Date(),
+      reasonNote: '365-Day Continuous Login Coin Reward',
+    });
+
+    user.freeRewardUsed = true;
+    await user.save();
+
+    return res.json({
+      message: '365-Day Streak Reward claimed! Your free verified certificate is ready.',
+      certificate: sanitizeCertificateForStudent(cert),
+    });
   } catch (err) {
     return next(err);
   }

@@ -10,6 +10,7 @@ const { verifyStudent } = require('../middleware/auth');
 const { authLimiter, otpLimiter } = require('../middleware/rateLimit');
 const { validateBody } = require('../middleware/validate');
 const { sendEmail } = require('../services/email');
+const { awardDailyLoginCoin } = require('../utils/coins');
 
 const router = express.Router();
 
@@ -239,6 +240,7 @@ router.post('/login', authLimiter, validateBody(loginSchema), async (req, res, n
       });
     }
 
+    await awardDailyLoginCoin(user);
     setStudentCookie(res, user._id.toString());
     return res.json({
       message: 'Logged in successfully.',
@@ -248,6 +250,9 @@ router.post('/login', authLimiter, validateBody(loginSchema), async (req, res, n
         email: user.email,
         phone: user.phone,
         college: user.college,
+        coins: user.coins || 0,
+        loginStreak: user.loginStreak || 0,
+        freeRewardUnlocked: Boolean(user.freeRewardUnlocked),
       },
     });
   } catch (err) {

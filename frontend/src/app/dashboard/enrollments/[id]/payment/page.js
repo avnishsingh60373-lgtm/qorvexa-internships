@@ -27,13 +27,19 @@ export default function EnrollmentPaymentPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [rzpLoading, setRzpLoading] = useState(false);
+  const [streakEligible, setStreakEligible] = useState(false);
+  const [claimingStreak, setClaimingStreak] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
   async function loadData() {
     try {
-      const res = await apiFetch(`/student/enrollments/${id}`);
+      const [res, me] = await Promise.all([
+        apiFetch(`/student/enrollments/${id}`),
+        apiFetch('/auth/me').catch(() => ({ user: null })),
+      ]);
       setData(res);
+      setStreakEligible(Boolean(me?.user?.freeRewardUnlocked && !me?.user?.freeRewardUsed));
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         router.replace('/login');
@@ -179,6 +185,41 @@ export default function EnrollmentPaymentPage() {
             >
               Download PDF
             </a>
+          </div>
+        )}
+
+        {!certificate && streakEligible && (
+          <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-bold text-emerald-900 text-sm">
+                365-Day Continuous Login Reward Unlocked!
+              </p>
+              <p className="text-xs text-emerald-700">
+                You completed a 365-day login streak. Claim your verified certificate for free!
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={claimingStreak}
+              onClick={async () => {
+                setClaimingStreak(true);
+                setError('');
+                try {
+                  const res = await apiFetch(`/student/enrollments/${id}/claim-streak-reward`, {
+                    method: 'POST',
+                  });
+                  setMessage(res.message);
+                  await loadData();
+                } catch (e) {
+                  setError(e.message);
+                } finally {
+                  setClaimingStreak(false);
+                }
+              }}
+              className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+            >
+              {claimingStreak ? 'Claiming...' : 'Claim Free Certificate'}
+            </button>
           </div>
         )}
 

@@ -124,19 +124,20 @@ export default function AdminStudentsPage() {
                 <th className="p-3">Enrollments</th>
                 <th className="p-3">Certificates</th>
                 <th className="p-3">Referrals</th>
+                <th className="p-3">Coins / Streak</th>
                 <th className="p-3">Joined</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="p-0">
+                  <td colSpan={10} className="p-0">
                     <TableSkeleton rows={6} />
                   </td>
                 </tr>
               ) : students.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="p-6 text-center text-slate-500">
+                  <td colSpan={10} className="p-6 text-center text-slate-500">
                     No students found.
                   </td>
                 </tr>
@@ -166,6 +167,9 @@ export default function AdminStudentsPage() {
                     <td className="p-3 text-xs">
                       <span className="font-mono font-semibold text-cyan-900">{st.referralCode || '-'}</span>
                       <span className="ml-1.5 text-slate-500">({st.referralCount || 0})</span>
+                    </td>
+                    <td className="p-3 text-xs font-semibold text-amber-800">
+                      {st.coins || 0} coins • {st.loginStreak || 0}d
                     </td>
                     <td className="p-3 text-xs text-slate-500">
                       {new Date(st.createdAt).toLocaleDateString('en-IN')}

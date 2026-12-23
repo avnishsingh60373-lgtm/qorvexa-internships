@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const QRCode = require('qrcode');
 const { z } = require('zod');
 const { parse } = require('csv-parse/sync');
 const env = require('../config/env');
@@ -172,7 +173,7 @@ router.get('/students', async (req, res, next) => {
 
     const [users, enrollCounts, certCounts] = await Promise.all([
       User.find(filter)
-        .select('name email phone college isEmailVerified referralCode referralCount createdAt')
+        .select('name email phone college isEmailVerified referralCode referralCount coins loginStreak freeRewardUnlocked createdAt')
         .sort({ createdAt: -1 })
         .limit(300)
         .lean(),
@@ -1567,6 +1568,27 @@ router.post('/broadcast', validateBody(broadcastSchema), async (req, res, next) 
       message: `Broadcast processed for ${students.length} verified student(s) (${sentCount} emailed via SMTP).`,
       totalRecipients: students.length,
       sentCount,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- PRINTABLE QR POSTER ---
+router.get('/poster-qr', async (req, res, next) => {
+  try {
+    const targetUrl = String(req.query.url || env.frontendUrl || 'http://localhost:3000').trim();
+    const dataUrl = await QRCode.toDataURL(targetUrl, {
+      width: 320,
+      margin: 2,
+      color: { dark: '#0e2a33', light: '#ffffff' },
+    });
+    const settings = await Settings.getGlobal();
+    return res.json({
+      qrDataUrl: dataUrl,
+      targetUrl,
+      siteTitle: settings.siteTitle || 'Qorvexa',
+      feeInr: settings.feeInr ?? 59,
     });
   } catch (err) {
     return next(err);

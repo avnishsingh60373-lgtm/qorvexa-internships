@@ -17,6 +17,11 @@ const userSchema = new mongoose.Schema(
     referralCode: { type: String, unique: true, sparse: true, trim: true },
     referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     referralCount: { type: Number, default: 0 },
+    coins: { type: Number, default: 0 },
+    loginStreak: { type: Number, default: 0 },
+    lastCoinDate: { type: String, default: '' },
+    freeRewardUnlocked: { type: Boolean, default: false },
+    freeRewardUsed: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
