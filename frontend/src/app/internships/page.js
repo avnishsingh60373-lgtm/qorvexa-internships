@@ -4,7 +4,7 @@ import { API_BASE } from '../../lib/api';
 import { buildMetadata } from '../../lib/seo';
 import InternshipsClient from './InternshipsClient';
 
-export const revalidate = 30;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
   return buildMetadata({

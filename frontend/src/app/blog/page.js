@@ -3,7 +3,7 @@ import Breadcrumbs from '../../components/Breadcrumbs';
 import { API_BASE } from '../../lib/api';
 import { buildMetadata } from '../../lib/seo';
 
-export const revalidate = 30;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
   return buildMetadata({

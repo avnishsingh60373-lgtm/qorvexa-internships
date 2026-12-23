@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { apiFetch } from '../lib/api';
 
@@ -25,6 +25,9 @@ export default function AdminShell({ children }) {
   const [admin, setAdmin] = useState(cachedAdmin);
   const [loading, setLoading] = useState(!cachedAdmin);
   const [error, setError] = useState('');
+  const [menuOpen, setMenuOpen] = useState(true);
+  const sidebarRef = useRef(null);
+  const toggleBtnRef = useRef(null);
 
   useEffect(() => {
     apiFetch('/admin/me')
@@ -44,6 +47,24 @@ export default function AdminShell({ children }) {
       });
   }, [router]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handleOutsideClick(e) {
+      if (
+        typeof window !== 'undefined' &&
+        window.innerWidth < 768 &&
+        sidebarRef.current &&
+        !sidebarRef.current.contains(e.target) &&
+        toggleBtnRef.current &&
+        !toggleBtnRef.current.contains(e.target)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [menuOpen]);
+
   async function handleLogout() {
     cachedAdmin = null;
     await apiFetch('/admin/logout', { method: 'POST' });
@@ -59,7 +80,7 @@ export default function AdminShell({ children }) {
       <div className="bg-red-50 border border-red-200 text-red-800 p-6 rounded-xl">
         <h1 className="font-bold text-lg mb-2">Access Denied</h1>
         <p className="text-sm">{error}</p>
-        <Link href="/" className="inline-block mt-4 text-sm underline text-blue-700">
+        <Link href="/" className="inline-block mt-4 text-sm underline text-cyan-700">
           Return to Home
         </Link>
       </div>
@@ -69,44 +90,81 @@ export default function AdminShell({ children }) {
   if (!admin) return null;
 
   return (
-    <div className="flex flex-col md:flex-row gap-6">
-      <aside className="w-full md:w-64 shrink-0 bg-[#0e2a33] text-slate-200 rounded-2xl p-5 h-fit shadow-md border border-cyan-900">
-        <div className="pb-4 mb-4 border-b border-cyan-900 flex items-center gap-3">
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-cyan-500 text-white font-extrabold text-sm">
-            A
+    <div className="space-y-6">
+      {/* Top Bar matching Public Navbar */}
+      <div className="bg-white border border-cyan-200 rounded-xl px-4 h-14 flex items-center justify-between shadow-sm">
+        <div className="flex items-center gap-3">
+          <button
+            ref={toggleBtnRef}
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="Toggle Admin Menu"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <span className="font-bold text-base text-[#0e2a33] flex items-center gap-2">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-xs font-extrabold">
+              A
+            </span>
+            Qorvexa Admin Portal
           </span>
-          <div>
-            <p className="font-bold text-sm text-white">{admin.name}</p>
-            <p className="text-xs text-slate-400 font-mono">{admin.userId}</p>
-          </div>
         </div>
-        <nav className="flex flex-col gap-1 text-sm">
-          {ADMIN_LINKS.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`px-3.5 py-2.5 rounded-lg font-medium ${
-                  active
-                    ? 'bg-cyan-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-cyan-950 hover:text-white'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+
+        <div className="flex items-center gap-3 text-sm">
+          <Link href="/" className="text-cyan-700 hover:underline font-medium">
+            Public Site →
+          </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="mt-4 px-3.5 py-2.5 rounded-lg text-left text-red-400 hover:bg-red-950/50 hover:text-red-300 cursor-pointer font-medium"
+            className="bg-red-50 text-red-700 px-3 py-1.5 rounded-lg hover:bg-red-100 font-medium cursor-pointer"
           >
             Logout
           </button>
-        </nav>
-      </aside>
-      <div className="flex-1 min-w-0">{children}</div>
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-6">
+        {menuOpen && (
+          <aside
+            ref={sidebarRef}
+            className="w-full md:w-64 shrink-0 bg-gradient-to-b from-[#0e2a33] to-[#164e63] text-slate-100 rounded-2xl p-5 h-fit shadow-md border border-cyan-800"
+          >
+            <div className="pb-4 mb-4 border-b border-cyan-800/80 flex items-center gap-3">
+              <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-cyan-500 text-white font-extrabold text-sm">
+                A
+              </span>
+              <div>
+                <p className="font-bold text-sm text-white">{admin.name}</p>
+                <p className="text-xs text-cyan-200 font-mono">{admin.userId}</p>
+              </div>
+            </div>
+            <nav className="flex flex-col gap-1.5 text-sm">
+              {ADMIN_LINKS.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={true}
+                    className={`px-3.5 py-2.5 rounded-lg font-medium ${
+                      active
+                        ? 'bg-cyan-500 text-white font-semibold shadow-sm'
+                        : 'text-cyan-100 hover:bg-cyan-800/60 hover:text-white'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </aside>
+        )}
+        <div className="flex-1 min-w-0">{children}</div>
+      </div>
     </div>
   );
 }

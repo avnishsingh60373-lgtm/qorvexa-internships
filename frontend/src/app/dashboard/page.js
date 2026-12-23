@@ -74,7 +74,7 @@ export default function StudentDashboardPage() {
         </div>
         <Link
           href="/internships"
-          className="bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-800 w-fit"
+          className="bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-cyan-700 w-fit shadow-sm"
         >
           + Enroll in New Internship
         </Link>
@@ -136,9 +136,9 @@ export default function StudentDashboardPage() {
                     </span>
                     <Link
                       href={`/dashboard/enrollments/${enr._id}`}
-                      className="bg-slate-900 text-white px-3 py-1.5 rounded text-xs font-medium hover:bg-slate-800"
+                      className="bg-cyan-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-800 shadow-sm"
                     >
-                      Open Workspace
+                      Open Workspace →
                     </Link>
                   </div>
                 </div>

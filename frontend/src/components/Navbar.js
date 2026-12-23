@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { apiFetch } from '../lib/api';
 
@@ -21,6 +21,8 @@ export default function Navbar() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const sidebarRef = useRef(null);
+  const toggleBtnRef = useRef(null);
 
   const isAdminRoute = pathname?.startsWith('/admin');
 
@@ -31,6 +33,22 @@ export default function Navbar() {
       .catch(() => setUser(null));
   }, [isAdminRoute]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handleOutsideClick(e) {
+      if (
+        sidebarRef.current &&
+        !sidebarRef.current.contains(e.target) &&
+        toggleBtnRef.current &&
+        !toggleBtnRef.current.contains(e.target)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [menuOpen]);
+
   async function handleLogout() {
     await apiFetch('/auth/logout', { method: 'POST' });
     setUser(null);
@@ -38,36 +56,21 @@ export default function Navbar() {
   }
 
   if (isAdminRoute) {
-    return (
-      <header className="bg-slate-900 text-white border-b border-slate-800 shadow-sm">
-        <div className="w-full px-4 h-14 flex items-center justify-between">
-          <Link href="/admin" className="font-bold text-lg tracking-tight flex items-center gap-2">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-cyan-600 text-white text-xs font-extrabold">
-              Q
-            </span>
-            <span>Qorvexa Admin Portal</span>
-          </Link>
-          <div className="flex items-center gap-4 text-sm">
-            <Link href="/" className="text-slate-300 hover:text-white">
-              Public Site →
-            </Link>
-          </div>
-        </div>
-      </header>
-    );
+    return null;
   }
 
   return (
     <>
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+      <header className="bg-white/95 backdrop-blur border-b border-cyan-200 sticky top-0 z-40 shadow-sm">
         <div className="w-full px-4 h-16 flex items-center justify-between gap-4">
           {/* Far Left Corner: 3-line Menu Button + Brand */}
           <div className="flex items-center gap-3">
             <button
+              ref={toggleBtnRef}
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
               aria-label="Toggle Navigation Menu"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 text-slate-700 hover:bg-cyan-50 hover:text-cyan-800 cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
             >
               {menuOpen ? (
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -80,8 +83,8 @@ export default function Navbar() {
               )}
             </button>
 
-            <Link href="/" className="font-bold text-lg text-[#0f172a] tracking-tight flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-cyan-600 text-white text-sm font-extrabold shadow-sm">
+            <Link href="/" className="font-bold text-lg text-[#0e2a33] tracking-tight flex items-center gap-2.5">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-sm font-extrabold shadow-sm">
                 Q
               </span>
               <span>Qorvexa Internships</span>
@@ -101,7 +104,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="text-slate-600 hover:text-red-600 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 cursor-pointer font-medium"
+                  className="text-slate-600 hover:text-red-600 px-2.5 py-1.5 rounded-lg hover:bg-red-50 cursor-pointer font-medium"
                 >
                   Logout
                 </button>
@@ -110,7 +113,7 @@ export default function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="text-slate-700 hover:text-cyan-700 px-3 py-1.5 rounded-lg hover:bg-cyan-50 font-medium"
+                  className="text-cyan-800 hover:text-cyan-950 px-3 py-1.5 rounded-lg hover:bg-cyan-50 font-medium"
                 >
                   Login
                 </Link>
@@ -126,25 +129,28 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Persistent Left Corner Sidebar (stays open across page changes until closed) */}
+      {/* Persistent Left Corner Sidebar (stays open across page changes; click outside to close) */}
       {menuOpen && (
-        <aside className="fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-slate-200 shadow-lg p-4 flex flex-col justify-between z-30">
+        <aside
+          ref={sidebarRef}
+          className="fixed top-16 left-0 bottom-0 w-64 bg-gradient-to-b from-white to-cyan-50/70 border-r border-cyan-200 shadow-xl p-4 flex flex-col justify-between z-30"
+        >
           <div>
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-cyan-100">
+              <span className="text-xs font-bold uppercase tracking-wider text-cyan-800">
                 Navigation
               </span>
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Close Menu"
-                className="text-xs text-slate-500 hover:text-slate-900 px-2 py-1 rounded hover:bg-slate-100 cursor-pointer"
+                className="text-xs text-cyan-800 hover:bg-cyan-100 px-2 py-1 rounded cursor-pointer font-medium"
               >
                 Close ✕
               </button>
             </div>
 
-            <nav className="flex flex-col gap-1 text-sm">
+            <nav className="flex flex-col gap-1.5 text-sm">
               {NAV_LINKS.map((item) => {
                 const active = pathname === item.href;
                 return (
@@ -154,8 +160,8 @@ export default function Navbar() {
                     prefetch={true}
                     className={`px-3.5 py-2.5 rounded-lg font-medium ${
                       active
-                        ? 'bg-cyan-50 text-cyan-700 font-semibold'
-                        : 'text-slate-700 hover:bg-cyan-50/60 hover:text-cyan-800'
+                        ? 'bg-cyan-600 text-white font-semibold shadow-sm'
+                        : 'text-slate-700 hover:bg-cyan-100/70 hover:text-cyan-950'
                     }`}
                   >
                     {item.label}
@@ -165,13 +171,13 @@ export default function Navbar() {
             </nav>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex flex-col gap-2 text-sm">
+          <div className="pt-4 border-t border-cyan-100 flex flex-col gap-2 text-sm">
             {user ? (
               <>
                 <Link
                   href="/dashboard"
                   prefetch={true}
-                  className="bg-cyan-600 text-white text-center py-2.5 rounded-lg font-medium hover:bg-cyan-700"
+                  className="bg-cyan-600 text-white text-center py-2.5 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
                 >
                   Student Dashboard
                 </Link>
@@ -188,14 +194,14 @@ export default function Navbar() {
                 <Link
                   href="/login"
                   prefetch={true}
-                  className="border border-slate-300 text-center py-2 rounded-lg font-medium text-slate-800 hover:bg-slate-50"
+                  className="border border-cyan-300 bg-white text-center py-2 rounded-lg font-medium text-cyan-900 hover:bg-cyan-50"
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
                   prefetch={true}
-                  className="bg-cyan-600 text-white text-center py-2 rounded-lg font-medium hover:bg-cyan-700"
+                  className="bg-cyan-600 text-white text-center py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
                 >
                   Register
                 </Link>

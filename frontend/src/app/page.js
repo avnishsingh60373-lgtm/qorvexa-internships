@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { API_BASE } from '../lib/api';
 import { buildMetadata, getSiteUrl } from '../lib/seo';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata() {
   return buildMetadata({
     title: 'Qorvexa Internships | Project-Based Virtual Internships',
