@@ -60,63 +60,177 @@ export default async function HomePage() {
 
       {/* Hero Section */}
       <section
-        className="text-white rounded-2xl p-8 md:p-12 shadow-md border border-cyan-500/40 qrx-fade-up"
-        style={{ background: 'linear-gradient(135deg, #0e7490 0%, #0891b2 55%, #06b6d4 100%)' }}
+        className="relative overflow-hidden text-white rounded-2xl p-8 md:p-10 shadow-lg border border-cyan-500/40 qrx-fade-up"
+        style={{ background: 'linear-gradient(135deg, #083344 0%, #0e7490 50%, #06b6d4 100%)' }}
       >
-        <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/20 text-white border border-white/30 px-3 py-1 rounded-full mb-4">
-          Project-Based Virtual Internships
-        </span>
-        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-3">
-          Qorvexa Internships
-        </h1>
-        <p className="text-cyan-50 max-w-xl text-base md:text-lg mb-7">
-          Complete 3 real project phases across {internshipsData.total || '50+'} tech domains and earn
-          a QR &amp; barcode-verified certificate.
-        </p>
+        <div className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -bottom-20 right-24 w-48 h-48 rounded-full bg-teal-300/15" />
 
-        <div className="flex flex-wrap gap-3 mb-8">
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7">
+            <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 text-cyan-50 border border-white/30 px-3 py-1 rounded-full mb-4">
+              Project-Based Virtual Internships
+            </span>
+            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-3">
+              Qorvexa Internships
+            </h1>
+            <p className="text-cyan-50 max-w-xl text-base md:text-lg mb-7 leading-relaxed">
+              Complete 3 real project phases across {internshipsData.total || '50+'} tech domains and earn
+              a QR &amp; barcode-verified certificate.
+            </p>
+
+            <div className="flex flex-wrap gap-3 mb-8">
+              <Link
+                href="/internships"
+                className="bg-[#083344] text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-[#0c4a6e] shadow-md border border-cyan-400/30"
+              >
+                Browse Internships →
+              </Link>
+              <Link
+                href="/register"
+                className="bg-white text-cyan-900 px-6 py-3 rounded-xl font-semibold text-sm hover:bg-cyan-50 shadow-md"
+              >
+                Student Register
+              </Link>
+              <Link
+                href="/verify"
+                className="border border-white/40 bg-white/15 text-white px-5 py-3 rounded-xl font-medium text-sm hover:bg-white/25"
+              >
+                Verify Certificate
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-white/20 text-sm">
+              <div>
+                <p className="text-2xl md:text-3xl font-extrabold text-white">{internshipsData.total || '50+'}</p>
+                <p className="text-xs text-cyan-100 mt-0.5">Active Tracks</p>
+              </div>
+              <div>
+                <p className="text-2xl md:text-3xl font-extrabold text-white">3 Phases</p>
+                <p className="text-xs text-cyan-100 mt-0.5">Sequential Milestones</p>
+              </div>
+              <div>
+                <p className="text-2xl md:text-3xl font-extrabold text-white">Rs {settingsData.feeInr ?? 59}</p>
+                <p className="text-xs text-cyan-100 mt-0.5">Fee After Completion</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="bg-white/95 text-[#0e2a33] rounded-2xl p-6 shadow-xl border border-cyan-200 space-y-4">
+              <div className="flex items-center justify-between border-b border-cyan-100 pb-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-700">
+                    Verified Credentials
+                  </p>
+                  <p className="text-base font-extrabold text-[#0e2a33]">What You Earn</p>
+                </div>
+                <span className="text-xs font-mono font-bold bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-1 rounded-full">
+                  QRX-2026
+                </span>
+              </div>
+
+              <ul className="space-y-2.5 text-sm">
+                {[
+                  { title: 'Instant Offer Letter PDF', desc: 'Download right after enrolling in any track' },
+                  { title: 'Hindi & English Video Guides', desc: 'Guided tutorials for every single phase' },
+                  { title: 'GitHub Portfolio Projects', desc: '3 real-world milestones verified by repo URL' },
+                  { title: 'QR & Barcode Certificate', desc: 'Publicly verifiable authenticity & signature' },
+                ].map((feat) => (
+                  <li key={feat.title} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-cyan-600 text-white text-xs font-bold flex items-center justify-center">
+                      ✓
+                    </span>
+                    <div>
+                      <p className="font-semibold text-xs text-[#0e2a33]">{feat.title}</p>
+                      <p className="text-[11px] text-slate-500">{feat.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Popular Domains */}
+      <section className="bg-white border border-cyan-100 rounded-2xl p-6 shadow-xs space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-[#0e2a33]">Explore Tech Domains</h2>
           <Link
             href="/internships"
-            className="bg-[#083344] text-white px-6 py-3 rounded-lg font-semibold text-sm hover:bg-[#0c4a6e] shadow"
+            className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-3 py-1 rounded-full text-xs font-semibold hover:bg-cyan-100"
           >
-            Browse Internships
-          </Link>
-          <Link
-            href="/register"
-            className="bg-white text-cyan-900 px-6 py-3 rounded-lg font-semibold text-sm hover:bg-cyan-50 shadow"
-          >
-            Student Register
-          </Link>
-          <Link
-            href="/verify"
-            className="border border-white/40 bg-white/15 text-white px-5 py-3 rounded-lg font-medium text-sm hover:bg-white/25"
-          >
-            Verify Certificate
+            All Categories →
           </Link>
         </div>
+        <div className="flex flex-wrap gap-2">
+          {[
+            'Web Dev',
+            'Python',
+            'Java',
+            'C/DSA',
+            'Data Science',
+            'ML',
+            'Flutter',
+            'Android',
+            'AWS/Cloud',
+            'Cyber Security',
+            'UI/UX',
+            'Digital Marketing',
+          ].map((cat) => (
+            <Link
+              key={cat}
+              href={`/internships?category=${encodeURIComponent(cat)}`}
+              className="px-3.5 py-1.5 rounded-full bg-cyan-50/70 border border-cyan-200 text-cyan-900 text-xs font-semibold hover:bg-cyan-600 hover:text-white hover:border-cyan-600"
+            >
+              {cat}
+            </Link>
+          ))}
+        </div>
+      </section>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-white/25 text-sm">
-          <div>
-            <p className="text-2xl font-bold text-white">{internshipsData.total || '50+'}</p>
-            <p className="text-cyan-100">Active Internship Tracks</p>
+      {/* Quick 3-Step Workflow */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          {
+            step: '01',
+            title: 'Enroll & Get Offer Letter',
+            desc: 'Pick any of the 62 tracks for free and download your official Offer Letter PDF immediately.',
+          },
+          {
+            step: '02',
+            title: 'Build 3 Project Phases',
+            desc: 'Watch the Hindi or English tutorial videos and submit your public GitHub repository for each phase.',
+          },
+          {
+            step: '03',
+            title: 'Earn Verified Certificate',
+            desc: 'After passing all 3 phases, verify payment and download your QR & barcode-verified PDF certificate.',
+          },
+        ].map((item) => (
+          <div
+            key={item.step}
+            className="bg-white border border-cyan-100 border-l-4 border-l-cyan-600 rounded-xl p-5 shadow-xs space-y-1.5"
+          >
+            <span className="inline-block text-xs font-bold bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-0.5 rounded-full">
+              Step {item.step}
+            </span>
+            <h3 className="font-bold text-base text-[#0e2a33]">{item.title}</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
           </div>
-          <div>
-            <p className="text-2xl font-bold text-white">3 Phases</p>
-            <p className="text-cyan-100">Sequential GitHub &amp; Video Milestones</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-white">Rs {settingsData.feeInr ?? 59}</p>
-            <p className="text-cyan-100">Certification Fee (After Completion)</p>
-          </div>
-        </div>
+        ))}
       </section>
 
       {/* Featured Internships */}
       {internshipsData.internships?.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-slate-900">Featured Internships</h2>
-            <Link href="/internships" className="text-sm font-semibold text-cyan-700 hover:underline">
+            <h2 className="text-2xl font-bold text-[#0e2a33]">Featured Internships</h2>
+            <Link
+              href="/internships"
+              className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-3.5 py-1.5 rounded-lg text-sm font-semibold hover:bg-cyan-100"
+            >
               View all ({internshipsData.total}) →
             </Link>
           </div>

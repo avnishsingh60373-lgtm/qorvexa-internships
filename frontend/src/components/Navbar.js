@@ -16,13 +16,23 @@ const NAV_LINKS = [
   { href: '/faq', label: 'FAQ' },
 ];
 
+let cachedPublicMenuOpen = false;
+
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(cachedPublicMenuOpen);
   const sidebarRef = useRef(null);
   const toggleBtnRef = useRef(null);
+
+  function updateMenuOpen(val) {
+    setMenuOpen((prev) => {
+      const next = typeof val === 'function' ? val(prev) : val;
+      cachedPublicMenuOpen = next;
+      return next;
+    });
+  }
 
   const isAdminRoute = pathname?.startsWith('/admin');
 
@@ -42,7 +52,7 @@ export default function Navbar() {
         toggleBtnRef.current &&
         !toggleBtnRef.current.contains(e.target)
       ) {
-        setMenuOpen(false);
+        updateMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleOutsideClick);
@@ -61,14 +71,14 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="bg-white/95 backdrop-blur border-b border-cyan-200 sticky top-0 z-40 shadow-sm">
+      <header className="bg-white/95 backdrop-blur border-b border-cyan-200 fixed top-0 left-0 right-0 z-40 shadow-sm">
         <div className="w-full px-4 h-16 flex items-center justify-between gap-4">
           {/* Far Left Corner: 3-line Menu Button + Brand */}
           <div className="flex items-center gap-3">
             <button
               ref={toggleBtnRef}
               type="button"
-              onClick={() => setMenuOpen((v) => !v)}
+              onClick={() => updateMenuOpen((v) => !v)}
               aria-label="Toggle Navigation Menu"
               className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
             >
@@ -128,6 +138,9 @@ export default function Navbar() {
           </div>
         </div>
       </header>
+
+      {/* Spacer for fixed top header */}
+      <div className="h-16" />
 
       {/* Persistent Left Corner Sidebar (stays open across page changes; click outside to close) */}
       {menuOpen && (
