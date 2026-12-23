@@ -10,6 +10,8 @@ export default function AdminDashboardPage() {
   const [dailyTrend, setDailyTrend] = useState([]);
   const [funnel, setFunnel] = useState([]);
   const [backups, setBackups] = useState([]);
+  const [alerts, setAlerts] = useState(null);
+  const [health, setHealth] = useState(null);
   const [backingUp, setBackingUp] = useState(false);
   const [error, setError] = useState('');
 
@@ -22,6 +24,8 @@ export default function AdminDashboardPage() {
       setStats(d.stats);
       setDailyTrend(d.dailyTrend || []);
       setFunnel(d.funnel || []);
+      setAlerts(d.alerts || null);
+      setHealth(d.health || null);
       setBackups(b.backups || []);
     } catch (err) {
       setError(err.message);
@@ -232,6 +236,61 @@ export default function AdminDashboardPage() {
                   </a>
                 </div>
               ))}
+            </div>
+          )}
+        </div>
+
+        {/* Live System Health & Security Alerts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {health && (
+            <div className="bg-white border border-cyan-100 rounded-2xl p-6 shadow-sm space-y-3">
+              <h2 className="text-lg font-bold text-[#0e2a33]">System Health Status</h2>
+              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                {[
+                  { label: 'MongoDB Database', ok: health.mongoConnected, okText: 'Connected', failText: 'Offline' },
+                  { label: 'SMTP Email', ok: health.smtpConfigured, okText: 'Configured', failText: 'Dev Console Mode' },
+                  { label: 'Razorpay Gateway', ok: health.razorpayConfigured, okText: 'Configured', failText: 'Keys Missing' },
+                  { label: 'Git Auto-Inspect', ok: health.autoInspect, okText: 'Enabled (Link Only)', failText: 'Manual' },
+                ].map((item) => (
+                  <div key={item.label} className="border border-slate-200 rounded-lg p-3">
+                    <p className="text-slate-500 font-medium">{item.label}</p>
+                    <p className={`font-bold mt-1 ${item.ok ? 'text-emerald-700' : 'text-amber-600'}`}>
+                      {item.ok ? item.okText : item.failText}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Last Backup: {health.lastBackupAt ? new Date(health.lastBackupAt).toLocaleString('en-IN') : 'None yet'}
+              </p>
+            </div>
+          )}
+
+          {alerts && (
+            <div className="bg-white border border-cyan-100 rounded-2xl p-6 shadow-sm space-y-3">
+              <h2 className="text-lg font-bold text-[#0e2a33]">Payment &amp; Security Alerts</h2>
+              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                <div className="border border-amber-200 bg-amber-50/70 rounded-lg p-3">
+                  <p className="text-amber-800 font-medium">Pending Manual Payments</p>
+                  <p className="text-xl font-extrabold text-amber-700 mt-0.5">{alerts.pendingPayments}</p>
+                </div>
+                <div className="border border-red-200 bg-red-50/70 rounded-lg p-3">
+                  <p className="text-red-800 font-medium">Rejected Payments (24h)</p>
+                  <p className="text-xl font-extrabold text-red-700 mt-0.5">{alerts.rejectedPayments24h}</p>
+                </div>
+              </div>
+              {alerts.recentSecurityEvents?.length > 0 ? (
+                <ul className="space-y-1.5 text-xs">
+                  {alerts.recentSecurityEvents.map((ev) => (
+                    <li key={ev._id} className="flex justify-between border-b border-slate-100 py-1">
+                      <span className="font-semibold text-slate-700">{ev.action}</span>
+                      <span className="text-slate-500">{new Date(ev.createdAt).toLocaleDateString('en-IN')}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-slate-500">No security lockouts or revocations logged.</p>
+              )}
             </div>
           )}
         </div>

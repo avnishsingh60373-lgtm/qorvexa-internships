@@ -19,6 +19,8 @@ export default function AdminSettingsPage() {
     googleSiteVerification: '',
     announcementEnabled: false,
     announcementText: '',
+    signatoryName: 'AS . Rathore',
+    signatoryTitle: 'Founder & Program Head, Qorvexa Internships',
   });
   const [razorpayKeysConfigured, setRazorpayKeysConfigured] = useState(false);
   const [upiQrPath, setUpiQrPath] = useState('');
@@ -46,6 +48,8 @@ export default function AdminSettingsPage() {
         googleSiteVerification: s.googleSiteVerification || '',
         announcementEnabled: Boolean(s.announcementEnabled),
         announcementText: s.announcementText || '',
+        signatoryName: s.signatoryName || 'AS . Rathore',
+        signatoryTitle: s.signatoryTitle || 'Founder & Program Head, Qorvexa Internships',
       });
       setRazorpayKeysConfigured(Boolean(d.razorpayKeysConfigured));
       setUpiQrPath(s.upiQrPath || '');
@@ -198,6 +202,31 @@ export default function AdminSettingsPage() {
                 value={form.googleSiteVerification}
                 onChange={(e) => setForm({ ...form, googleSiteVerification: e.target.value })}
                 className="w-full border border-slate-300 rounded px-3 py-2 font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-medium mb-1">Certificate Signatory Name</label>
+              <input
+                type="text"
+                required
+                maxLength={80}
+                value={form.signatoryName}
+                onChange={(e) => setForm({ ...form, signatoryName: e.target.value })}
+                className="w-full border border-slate-300 rounded px-3 py-2"
+              />
+            </div>
+            <div>
+              <label className="block font-medium mb-1">Certificate Signatory Title</label>
+              <input
+                type="text"
+                required
+                maxLength={120}
+                value={form.signatoryTitle}
+                onChange={(e) => setForm({ ...form, signatoryTitle: e.target.value })}
+                className="w-full border border-slate-300 rounded px-3 py-2"
               />
             </div>
           </div>

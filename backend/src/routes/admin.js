@@ -311,6 +311,9 @@ router.get('/dashboard', async (_req, res, next) => {
       revenueAgg,
       dailyEnrollAgg,
       dailyRevAgg,
+      settingsDoc,
+      rejectedPayments24h,
+      lockoutEvents,
     ] = await Promise.all([
       User.countDocuments(),
       User.countDocuments({ isEmailVerified: true }),
@@ -349,6 +352,17 @@ router.get('/dashboard', async (_req, res, next) => {
           },
         },
       ]),
+      Settings.getGlobal(),
+      Payment.countDocuments({
+        status: 'Rejected',
+        createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      }),
+      AuditLog.find({
+        action: { $in: ['ADMIN_LOCKED_OUT', 'REVOKE_CERTIFICATE', 'REJECT_PAYMENT'] },
+      })
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .lean(),
     ]);
 
     const enrollByDay = new Map(dailyEnrollAgg.map((d) => [d._id, d.count]));
@@ -386,6 +400,18 @@ router.get('/dashboard', async (_req, res, next) => {
         { label: 'Certified', count: certifiedCount },
       ],
       dailyTrend,
+      alerts: {
+        pendingPayments,
+        rejectedPayments24h,
+        recentSecurityEvents: lockoutEvents,
+      },
+      health: {
+        mongoConnected: User.db.readyState === 1,
+        smtpConfigured: Boolean(env.smtp?.host && env.smtp?.user),
+        razorpayConfigured: Boolean(env.razorpay?.keyId && env.razorpay?.keySecret),
+        autoInspect: settingsDoc?.autoInspect !== false,
+        lastBackupAt: listBackups()[0]?.updatedAt || null,
+      },
     });
   } catch (err) {
     return next(err);
@@ -1200,6 +1226,8 @@ const settingsSchema = z.object({
   googleSiteVerification: z.string().max(150).optional().default(''),
   announcementEnabled: z.boolean().optional().default(false),
   announcementText: z.string().max(220).optional().default(''),
+  signatoryName: z.string().min(2).max(80).optional().default('AS . Rathore'),
+  signatoryTitle: z.string().min(2).max(120).optional().default('Founder & Program Head, Qorvexa Internships'),
 });
 
 router.put('/settings', validateBody(settingsSchema), async (req, res, next) => {
@@ -1430,6 +1458,72 @@ router.get('/audit-logs', async (_req, res, next) => {
   try {
     const logs = await AuditLog.find().sort({ createdAt: -1 }).limit(200).lean();
     return res.json({ logs });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- GLOBAL SEARCH ---
+router.get('/search', async (req, res, next) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    if (q.length < 2) return res.json({ students: [], certificates: [], payments: [], internships: [] });
+    const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const [students, certificates, payments, internships] = await Promise.all([
+      User.find({ $or: [{ name: regex }, { email: regex }, { referralCode: regex }] })
+        .select('name email college referralCode')
+        .limit(5)
+        .lean(),
+      Certificate.find({ $or: [{ certificateNumber: regex }, { studentName: regex }] })
+        .select('certificateNumber studentName internshipTitle status')
+        .limit(5)
+        .lean(),
+      Payment.find({ $or: [{ utr: regex }, { razorpayPaymentId: regex }] })
+        .select('utr razorpayPaymentId amount status')
+        .limit(5)
+        .lean(),
+      Internship.find({ $or: [{ title: regex }, { category: regex }] })
+        .select('title category slug')
+        .limit(5)
+        .lean(),
+    ]);
+    return res.json({ students, certificates, payments, internships });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- EMAIL BROADCAST ---
+const broadcastSchema = z.object({
+  subject: z.string().min(3).max(150),
+  message: z.string().min(10).max(4000),
+});
+
+router.post('/broadcast', validateBody(broadcastSchema), async (req, res, next) => {
+  try {
+    const { subject, message } = req.validatedBody;
+    const students = await User.find({ isEmailVerified: true }).select('email name').lean();
+    let sentCount = 0;
+    for (const st of students) {
+      const result = await sendEmail({
+        to: st.email,
+        subject,
+        html: `<p>Hi ${st.name},</p><p>${message.replace(/\n/g, '<br/>')}</p><p>— Qorvexa Internships</p>`,
+      });
+      if (result.sent) sentCount += 1;
+    }
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'ADMIN_BROADCAST',
+      targetType: 'User',
+      details: { subject, totalRecipients: students.length, sentCount },
+      req,
+    });
+    return res.json({
+      message: `Broadcast processed for ${students.length} verified student(s) (${sentCount} emailed via SMTP).`,
+      totalRecipients: students.length,
+      sentCount,
+    });
   } catch (err) {
     return next(err);
   }

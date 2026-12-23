@@ -25,6 +25,7 @@ const {
 const {
   generateCertificatePdfBuffer,
   generateOfferLetterPdfBuffer,
+  generateReceiptPdfBuffer,
 } = require('../services/pdf');
 const { sendEmail } = require('../services/email');
 const {
@@ -74,6 +75,17 @@ router.get('/dashboard', async (req, res, next) => {
     ]);
 
     const bookmarks = (userWithBookmarks?.bookmarks || []).filter((b) => b && b.isActive !== false);
+    const enrolledIds = new Set(enrollments.map((e) => String(e.internshipId?._id || e.internshipId)));
+    const preferredCats = Array.from(new Set(enrollments.map((e) => e.internshipId?.category).filter(Boolean)));
+    const allActive = await Internship.find({ isActive: true })
+      .select('title slug category duration level')
+      .limit(40)
+      .lean();
+    const unEnrolled = allActive.filter((i) => !enrolledIds.has(String(i._id)));
+    const recommendations = [
+      ...unEnrolled.filter((i) => preferredCats.includes(i.category)),
+      ...unEnrolled.filter((i) => !preferredCats.includes(i.category)),
+    ].slice(0, 3);
 
     return res.json({
       user: req.user,
@@ -82,6 +94,7 @@ router.get('/dashboard', async (req, res, next) => {
       certificates: certificates.map(sanitizeCertificateForStudent),
       notifications,
       bookmarks,
+      recommendations,
     });
   } catch (err) {
     return next(err);
@@ -512,12 +525,50 @@ router.get('/enrollments/:id/offer-letter', async (req, res, next) => {
       duration: enrollment.internshipId?.duration || '4 Weeks',
       enrolledAt: enrollment.createdAt,
       signaturePath: settings.signaturePath,
+      signatoryName: settings.signatoryName,
+      signatoryTitle: settings.signatoryTitle,
     });
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(
       'Content-Disposition',
       `attachment; filename="Qorvexa-Offer-Letter-${enrollment._id}.pdf"`
+    );
+    return res.send(pdfBuffer);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/payments/:id/receipt', async (req, res, next) => {
+  try {
+    const payment = await Payment.findOne({
+      _id: req.params.id,
+      studentId: req.user._id,
+      status: { $in: ['Verified', 'Certificate Issued'] },
+    })
+      .populate('internshipId', 'title')
+      .lean();
+
+    if (!payment) {
+      return res.status(404).json({ error: 'Verified payment receipt not found.' });
+    }
+
+    const pdfBuffer = await generateReceiptPdfBuffer({
+      receiptId: `RCPT-${String(payment._id).slice(-8).toUpperCase()}`,
+      studentName: req.user.name,
+      studentEmail: req.user.email,
+      internshipTitle: payment.internshipId?.title || 'Virtual Internship',
+      amount: payment.amount,
+      gateway: payment.gateway || 'Manual UPI',
+      referenceId: payment.razorpayPaymentId || payment.utr || String(payment._id),
+      paidAt: payment.verifiedAt || payment.createdAt,
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="Qorvexa-Receipt-${String(payment._id).slice(-6)}.pdf"`
     );
     return res.send(pdfBuffer);
   } catch (err) {

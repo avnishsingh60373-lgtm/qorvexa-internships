@@ -10,6 +10,27 @@ export default function AdminMessagesPage() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
+  const [broadcast, setBroadcast] = useState({ subject: '', message: '' });
+  const [sendingBroadcast, setSendingBroadcast] = useState(false);
+
+  async function handleBroadcast(e) {
+    e.preventDefault();
+    setSendingBroadcast(true);
+    setErr('');
+    setMsg('');
+    try {
+      const res = await apiFetch('/admin/broadcast', {
+        method: 'POST',
+        body: JSON.stringify(broadcast),
+      });
+      setMsg(res.message);
+      setBroadcast({ subject: '', message: '' });
+    } catch (e2) {
+      setErr(e2.message);
+    } finally {
+      setSendingBroadcast(false);
+    }
+  }
 
   async function loadMessages(filter = statusFilter) {
     setLoading(true);
@@ -77,6 +98,39 @@ export default function AdminMessagesPage() {
 
         {err && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded-lg">{err}</p>}
         {msg && <p className="text-sm text-green-700 bg-green-50 border border-green-200 p-3 rounded-lg">{msg}</p>}
+
+        {/* One-Click Email Broadcast */}
+        <form onSubmit={handleBroadcast} className="bg-white border border-cyan-100 rounded-2xl p-6 shadow-xs space-y-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#0e2a33]">One-Click Email Broadcast</h2>
+            <p className="text-xs text-slate-500">Send an announcement email to all OTP-verified students.</p>
+          </div>
+          <input
+            type="text"
+            required
+            minLength={3}
+            placeholder="Email Subject (e.g. New Cohort & Internship Tips)"
+            value={broadcast.subject}
+            onChange={(e) => setBroadcast({ ...broadcast, subject: e.target.value })}
+            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+          />
+          <textarea
+            rows={3}
+            required
+            minLength={10}
+            placeholder="Write your announcement message..."
+            value={broadcast.message}
+            onChange={(e) => setBroadcast({ ...broadcast, message: e.target.value })}
+            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={sendingBroadcast}
+            className="bg-cyan-600 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer"
+          >
+            {sendingBroadcast ? 'Sending...' : 'Send Broadcast to All Students'}
+          </button>
+        </form>
 
         {loading ? (
           <p className="text-sm text-slate-600">Loading messages...</p>

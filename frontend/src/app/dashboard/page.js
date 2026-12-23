@@ -63,7 +63,7 @@ export default function StudentDashboardPage() {
   if (loading) return <DashboardSkeleton />;
   if (!data) return null;
 
-  const { user, enrollments, payments, certificates, notifications, bookmarks = [] } = data;
+  const { user, enrollments, payments, certificates, notifications, bookmarks = [], recommendations = [] } = data;
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const passedPhasesCount = enrollments.reduce(
@@ -152,14 +152,24 @@ export default function StudentDashboardPage() {
               <p className="text-sm font-bold text-emerald-700">{user.referralCount || 0}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={copyReferralLink}
-            disabled={!user.referralCode}
-            className="w-full bg-cyan-600 text-white py-2 rounded-lg text-xs font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer"
-          >
-            Copy Referral Link
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={copyReferralLink}
+              disabled={!user.referralCode}
+              className="flex-1 bg-cyan-600 text-white py-2 rounded-lg text-xs font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer"
+            >
+              Copy Referral
+            </button>
+            {user.referralCode && (
+              <Link
+                href={`/portfolio/${encodeURIComponent(user.referralCode)}`}
+                className="flex-1 text-center bg-white border border-cyan-300 text-cyan-900 py-2 rounded-lg text-xs font-semibold hover:bg-cyan-50"
+              >
+                My Portfolio ↗
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 
@@ -242,6 +252,14 @@ export default function StudentDashboardPage() {
                       >
                         Offer Letter PDF
                       </a>
+                      {payment && ['Verified', 'Certificate Issued'].includes(payment.status) && (
+                        <a
+                          href={`${API_BASE}/student/payments/${payment._id}/receipt`}
+                          className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-emerald-100"
+                        >
+                          Receipt PDF
+                        </a>
+                      )}
                       <Link
                         href={`/dashboard/enrollments/${enr._id}`}
                         className="bg-cyan-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-800 shadow-sm"
@@ -256,6 +274,51 @@ export default function StudentDashboardPage() {
           </div>
         )}
       </section>
+
+      {/* Recommended Next Tracks */}
+      {recommendations.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-[#0e2a33]">Recommended Next Tracks</h2>
+            <Link href="/internships" className="text-xs font-semibold text-cyan-700 hover:underline">
+              See All →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {recommendations.map((rec) => (
+              <div key={rec._id} className="bg-white border border-cyan-100 rounded-xl p-4 shadow-xs flex flex-col justify-between gap-3">
+                <div>
+                  <span className="text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-0.5 rounded-full">
+                    {rec.category}
+                  </span>
+                  <h3 className="font-bold text-sm text-[#0e2a33] mt-2">{rec.title}</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {rec.level} • {rec.duration}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const res = await apiFetch('/student/enroll', {
+                        method: 'POST',
+                        body: JSON.stringify({ internshipId: rec._id }),
+                      });
+                      showToast('Enrolled successfully!');
+                      router.push(`/dashboard/enrollments/${res.enrollment._id}`);
+                    } catch (e) {
+                      showToast(e.message || 'Could not enroll.');
+                    }
+                  }}
+                  className="w-full bg-cyan-600 text-white py-1.5 rounded-lg text-xs font-semibold hover:bg-cyan-700 cursor-pointer"
+                >
+                  Enroll Now →
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Saved Internships / Wishlist */}
       <section className="space-y-3">
@@ -318,6 +381,51 @@ export default function StudentDashboardPage() {
           </div>
         )}
       </section>
+
+      {/* Recommended Next Tracks */}
+      {recommendations.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-[#0e2a33]">Recommended Next Tracks</h2>
+            <Link href="/internships" className="text-xs font-semibold text-cyan-700 hover:underline">
+              See All →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {recommendations.map((rec) => (
+              <div key={rec._id} className="bg-white border border-cyan-100 rounded-xl p-4 shadow-xs flex flex-col justify-between gap-3">
+                <div>
+                  <span className="text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-0.5 rounded-full">
+                    {rec.category}
+                  </span>
+                  <h3 className="font-bold text-sm text-[#0e2a33] mt-2">{rec.title}</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {rec.level} • {rec.duration}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const res = await apiFetch('/student/enroll', {
+                        method: 'POST',
+                        body: JSON.stringify({ internshipId: rec._id }),
+                      });
+                      showToast('Enrolled successfully!');
+                      router.push(`/dashboard/enrollments/${res.enrollment._id}`);
+                    } catch (e) {
+                      showToast(e.message || 'Could not enroll.');
+                    }
+                  }}
+                  className="w-full bg-cyan-600 text-white py-1.5 rounded-lg text-xs font-semibold hover:bg-cyan-700 cursor-pointer"
+                >
+                  Enroll Now →
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Certificates */}
       <section className="space-y-3">
@@ -400,6 +508,51 @@ export default function StudentDashboardPage() {
           </div>
         )}
       </section>
+
+      {/* Recommended Next Tracks */}
+      {recommendations.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-[#0e2a33]">Recommended Next Tracks</h2>
+            <Link href="/internships" className="text-xs font-semibold text-cyan-700 hover:underline">
+              See All →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {recommendations.map((rec) => (
+              <div key={rec._id} className="bg-white border border-cyan-100 rounded-xl p-4 shadow-xs flex flex-col justify-between gap-3">
+                <div>
+                  <span className="text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-0.5 rounded-full">
+                    {rec.category}
+                  </span>
+                  <h3 className="font-bold text-sm text-[#0e2a33] mt-2">{rec.title}</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {rec.level} • {rec.duration}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const res = await apiFetch('/student/enroll', {
+                        method: 'POST',
+                        body: JSON.stringify({ internshipId: rec._id }),
+                      });
+                      showToast('Enrolled successfully!');
+                      router.push(`/dashboard/enrollments/${res.enrollment._id}`);
+                    } catch (e) {
+                      showToast(e.message || 'Could not enroll.');
+                    }
+                  }}
+                  className="w-full bg-cyan-600 text-white py-1.5 rounded-lg text-xs font-semibold hover:bg-cyan-700 cursor-pointer"
+                >
+                  Enroll Now →
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Notifications & Profile */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

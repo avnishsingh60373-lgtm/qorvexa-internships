@@ -31,9 +31,25 @@ export default function AdminShell({ children }) {
   const [loading, setLoading] = useState(!cachedAdmin);
   const [error, setError] = useState('');
   const [menuOpen, setMenuOpen] = useState(cachedMenuOpen);
+  const [globalQuery, setGlobalQuery] = useState('');
+  const [searchResults, setSearchResults] = useState(null);
   const sidebarRef = useRef(null);
   const toggleBtnRef = useRef(null);
   const hoverTimerRef = useRef(null);
+
+  useEffect(() => {
+    const q = globalQuery.trim();
+    if (q.length < 2) {
+      setSearchResults(null);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      apiFetch(`/admin/search?q=${encodeURIComponent(q)}`)
+        .then((res) => setSearchResults(res))
+        .catch(() => setSearchResults(null));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [globalQuery]);
 
   function updateMenuOpen(val) {
     setMenuOpen((prev) => {
@@ -151,6 +167,66 @@ export default function AdminShell({ children }) {
             </span>
             <span className="truncate">Qorvexa Admin</span>
           </span>
+        </div>
+
+        <div className="relative hidden md:block w-72">
+          <input
+            type="search"
+            value={globalQuery}
+            onChange={(e) => setGlobalQuery(e.target.value)}
+            placeholder="Search students, QRX certs, UTR..."
+            className="w-full border border-cyan-200 bg-cyan-50/50 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-cyan-500"
+          />
+          {searchResults && (
+            <div className="absolute top-10 left-0 right-0 bg-white border border-cyan-200 rounded-xl shadow-xl p-3 space-y-2 text-xs z-50 max-h-80 overflow-y-auto">
+              {searchResults.students?.length > 0 && (
+                <div>
+                  <p className="font-bold text-cyan-800 uppercase text-[10px]">Students</p>
+                  {searchResults.students.map((s) => (
+                    <Link key={s._id} href="/admin/students" onClick={() => setGlobalQuery('')} className="block py-1 hover:bg-cyan-50 rounded px-1">
+                      {s.name} ({s.email})
+                    </Link>
+                  ))}
+                </div>
+              )}
+              {searchResults.certificates?.length > 0 && (
+                <div>
+                  <p className="font-bold text-cyan-800 uppercase text-[10px]">Certificates</p>
+                  {searchResults.certificates.map((c) => (
+                    <Link key={c._id} href="/admin/certificates" onClick={() => setGlobalQuery('')} className="block py-1 hover:bg-cyan-50 rounded px-1 font-mono">
+                      {c.certificateNumber} — {c.studentName}
+                    </Link>
+                  ))}
+                </div>
+              )}
+              {searchResults.payments?.length > 0 && (
+                <div>
+                  <p className="font-bold text-cyan-800 uppercase text-[10px]">Payments</p>
+                  {searchResults.payments.map((p) => (
+                    <Link key={p._id} href="/admin/payments" onClick={() => setGlobalQuery('')} className="block py-1 hover:bg-cyan-50 rounded px-1">
+                      {p.utr || p.razorpayPaymentId} • Rs {p.amount} ({p.status})
+                    </Link>
+                  ))}
+                </div>
+              )}
+              {searchResults.internships?.length > 0 && (
+                <div>
+                  <p className="font-bold text-cyan-800 uppercase text-[10px]">Internships</p>
+                  {searchResults.internships.map((i) => (
+                    <Link key={i._id} href="/admin/internships" onClick={() => setGlobalQuery('')} className="block py-1 hover:bg-cyan-50 rounded px-1">
+                      {i.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
+              {!searchResults.students?.length &&
+                !searchResults.certificates?.length &&
+                !searchResults.payments?.length &&
+                !searchResults.internships?.length && (
+                  <p className="text-slate-500">No matches found.</p>
+                )}
+            </div>
+          )}
         </div>
 
         <div className="shrink-0 flex items-center gap-1.5 sm:gap-3 text-xs sm:text-sm">

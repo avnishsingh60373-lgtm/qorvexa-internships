@@ -260,12 +260,12 @@ async function generateCertificatePdfBuffer(certificate, settings) {
       .fillColor(NAVY)
       .font('Helvetica-Bold')
       .fontSize(10.5)
-      .text('AS . Rathore', sigX, bottomY + 71, { width: 174, align: 'center' });
+      .text(settings?.signatoryName || 'AS . Rathore', sigX, bottomY + 71, { width: 174, align: 'center' });
     doc
       .fillColor('#475569')
       .font('Helvetica')
       .fontSize(8)
-      .text('Founder & Program Head, Qorvexa Internships', sigX - 12, bottomY + 86, {
+      .text(settings?.signatoryTitle || 'Founder & Program Head, Qorvexa Internships', sigX - 12, bottomY + 86, {
         width: 198,
         align: 'center',
       });
@@ -283,6 +283,8 @@ async function generateOfferLetterPdfBuffer({
   duration,
   enrolledAt,
   signaturePath,
+  signatoryName,
+  signatoryTitle,
 }) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
@@ -387,15 +389,68 @@ async function generateOfferLetterPdfBuffer({
       }
     }
     doc.moveTo(56, sigY + 58).lineTo(240, sigY + 58).lineWidth(1.2).stroke(NAVY);
-    doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(10.5).text('AS . Rathore', 56, sigY + 64);
+    doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(10.5).text(signatoryName || 'AS . Rathore', 56, sigY + 64);
     doc
       .fillColor('#475569')
       .font('Helvetica')
       .fontSize(9)
-      .text('Founder & Program Head, Qorvexa Internships', 56, sigY + 79);
+      .text(signatoryTitle || 'Founder & Program Head, Qorvexa Internships', 56, sigY + 79);
 
     doc.end();
   });
 }
 
-module.exports = { generateCertificatePdfBuffer, generateOfferLetterPdfBuffer };
+async function generateReceiptPdfBuffer({
+  receiptId,
+  studentName,
+  studentEmail,
+  internshipTitle,
+  amount,
+  gateway,
+  referenceId,
+  paidAt,
+}) {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 50 });
+    const chunks = [];
+    doc.on('data', (c) => chunks.push(c));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    doc.rect(0, 0, doc.page.width, 96).fill('#0e2a33');
+    doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(22).text('QORVEXA INTERNSHIPS', 50, 30);
+    doc.fillColor('#a5f3fc').font('Helvetica').fontSize(10).text('Official Certification Payment Receipt', 50, 58);
+
+    doc.fillColor('#0e2a33').font('Helvetica-Bold').fontSize(14).text('Payment Receipt', 50, 125);
+    doc.fillColor('#475569').font('Helvetica').fontSize(10).text(`Receipt ID: ${receiptId}`, 50, 146);
+    doc.text(`Date: ${new Date(paidAt || Date.now()).toLocaleDateString('en-IN')}`, 50, 162);
+
+    let y = 200;
+    const rows = [
+      ['Student Name', studentName],
+      ['Student Email', studentEmail],
+      ['Internship Track', internshipTitle],
+      ['Payment Gateway', gateway || 'Online'],
+      ['Transaction / Reference ID', referenceId || '-'],
+      ['Amount Paid', `INR ${amount}`],
+      ['Status', 'Verified & Paid'],
+    ];
+
+    rows.forEach(([label, val]) => {
+      doc.rect(50, y, doc.page.width - 100, 32).stroke('#cbd5e1');
+      doc.fillColor('#475569').font('Helvetica-Bold').fontSize(10).text(label, 62, y + 10);
+      doc.fillColor('#0f172a').font('Helvetica').fontSize(10).text(String(val), 240, y + 10);
+      y += 32;
+    });
+
+    doc
+      .fillColor('#64748b')
+      .font('Helvetica')
+      .fontSize(9)
+      .text('This is a system-generated receipt from Qorvexa Internships.', 50, y + 36);
+
+    doc.end();
+  });
+}
+
+module.exports = { generateCertificatePdfBuffer, generateOfferLetterPdfBuffer, generateReceiptPdfBuffer };

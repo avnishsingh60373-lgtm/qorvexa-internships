@@ -203,8 +203,21 @@ export default function EnrollmentWorkspacePage() {
               <p className="text-sm font-bold text-slate-900">
                 Tutorial Video
               </p>
-              {(hindiId || englishId) && (
-                <div className="flex gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const key = `qrx_watched_${id}_p${activePhase}`;
+                    const next = localStorage.getItem(key) !== '1';
+                    localStorage.setItem(key, next ? '1' : '0');
+                    setMessage(next ? `Phase ${activePhase} video marked as watched.` : '');
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 font-medium hover:bg-emerald-100 cursor-pointer"
+                >
+                  ✓ Mark Video Watched
+                </button>
+                {(hindiId || englishId) && (
+                  <>
                   {hindiId && (
                     <button
                       type="button"
@@ -231,8 +244,9 @@ export default function EnrollmentWorkspacePage() {
                       English
                     </button>
                   )}
-                </div>
-              )}
+                  </>
+                )}
+              </div>
             </div>
             {activeVideoId ? (
               <div className="aspect-video w-full max-w-3xl mx-auto bg-black rounded-lg overflow-hidden border border-cyan-200 shadow-sm">
@@ -279,6 +293,23 @@ export default function EnrollmentWorkspacePage() {
           {message && <p className="text-sm text-green-700 bg-green-50 border border-green-200 p-3 rounded">{message}</p>}
 
           <form onSubmit={handleSubmitPhase} className="space-y-4">
+            {currentProgress?.status !== 'Passed' && (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs text-slate-700">
+                <p className="font-bold text-[#0e2a33]">Pre-Submission Checklist</p>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" required />
+                  <span>My project code is pushed to GitHub</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" required />
+                  <span>I added a README.md explaining my solution</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" required />
+                  <span>The repository visibility is set to Public</span>
+                </label>
+              </div>
+            )}
             <div>
               <label className="block text-sm font-medium mb-1">
                 GitHub Repository URL

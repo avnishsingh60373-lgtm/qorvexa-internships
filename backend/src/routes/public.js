@@ -4,6 +4,8 @@ const Internship = require('../models/Internship');
 const Certificate = require('../models/Certificate');
 const Settings = require('../models/Settings');
 const ContactMessage = require('../models/ContactMessage');
+const User = require('../models/User');
+const Enrollment = require('../models/Enrollment');
 const BlogPost = require('../models/BlogPost');
 const { sanitizePublicSettings } = require('../utils/sanitize');
 const { contactLimiter } = require('../middleware/rateLimit');
@@ -187,6 +189,53 @@ router.post('/contact', contactLimiter, validateBody(contactSchema), async (req,
 
     return res.status(201).json({
       message: 'Thank you for contacting us. Your message has been saved and sent to the admin.',
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/portfolio/:code', async (req, res, next) => {
+  try {
+    const code = String(req.params.code || '').trim().toUpperCase();
+    if (!code) return res.status(400).json({ error: 'Portfolio code is required.' });
+
+    const user = await User.findOne({ referralCode: code, isEmailVerified: true })
+      .select('name college referralCode referralCount createdAt')
+      .lean();
+    if (!user) return res.status(404).json({ error: 'Student portfolio not found.' });
+
+    const [certificates, enrollments] = await Promise.all([
+      Certificate.find({ studentId: user._id, status: 'Valid' })
+        .select('certificateNumber internshipTitle issueDate verificationCount')
+        .sort({ issueDate: -1 })
+        .lean(),
+      Enrollment.find({ studentId: user._id })
+        .populate('internshipId', 'title slug category level')
+        .sort({ createdAt: -1 })
+        .lean(),
+    ]);
+
+    const projects = enrollments
+      .map((e) => ({
+        internshipTitle: e.internshipId?.title || 'Internship',
+        category: e.internshipId?.category || '',
+        slug: e.internshipId?.slug || '',
+        allPhasesPassed: Boolean(e.allPhasesPassed),
+        githubUrls: [e.phase1?.githubUrl, e.phase2?.githubUrl, e.phase3?.githubUrl].filter(Boolean),
+      }))
+      .filter((p) => p.githubUrls.length > 0 || p.allPhasesPassed);
+
+    return res.json({
+      student: {
+        name: user.name,
+        college: user.college,
+        referralCode: user.referralCode,
+        referralCount: user.referralCount || 0,
+        joinedAt: user.createdAt,
+      },
+      certificates,
+      projects,
     });
   } catch (err) {
     return next(err);
