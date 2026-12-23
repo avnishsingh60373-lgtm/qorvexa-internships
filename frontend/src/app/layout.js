@@ -15,6 +15,7 @@ const spaceGrotesk = Space_Grotesk({
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ToastContainer from '../components/Toast';
+import ServiceWorkerRegister from '../components/ServiceWorkerRegister';
 import { API_BASE } from '../lib/api';
 import { clampDescription, clampTitle, getSiteUrl } from '../lib/seo';
 
@@ -75,6 +76,7 @@ export default function RootLayout({ children }) {
         <main className="flex-1 min-h-[calc(100dvh-4rem)] w-full max-w-6xl mx-auto px-4 py-8">{children}</main>
         <Footer />
         <ToastContainer />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

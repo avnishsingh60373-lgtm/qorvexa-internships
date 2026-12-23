@@ -27,6 +27,8 @@ const certificateSchema = new mongoose.Schema(
     revokedAt: { type: Date, default: null },
     revokeReason: { type: String, default: '' },
     reissuedFrom: { type: mongoose.Schema.Types.ObjectId, ref: 'Certificate', default: null },
+    verificationCount: { type: Number, default: 0 },
+    lastVerifiedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

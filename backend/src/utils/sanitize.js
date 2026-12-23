@@ -28,6 +28,7 @@ function sanitizeCertificateForStudent(cert) {
     completedPhases: c.completedPhases,
     issueDate: c.issueDate,
     status: c.status,
+    verificationCount: c.verificationCount || 0,
     createdAt: c.createdAt,
   };
 }
@@ -40,6 +41,8 @@ function sanitizePublicSettings(settings) {
     feeInr: settings.feeInr,
     manualReview: settings.manualReview,
     accreditationText: settings.accreditationText || '',
+    announcementEnabled: Boolean(settings.announcementEnabled),
+    announcementText: settings.announcementText || '',
     siteTitle: settings.siteTitle || 'Qorvexa Internships',
     defaultMetaDescription:
       settings.defaultMetaDescription ||

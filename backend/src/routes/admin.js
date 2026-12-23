@@ -24,6 +24,7 @@ const { generateCertificatePdfBuffer } = require('../services/pdf');
 const { sendEmail } = require('../services/email');
 const { logAudit } = require('../services/audit');
 const { runPhase1Reminders } = require('../services/reminders');
+const { runDatabaseBackup, listBackups, getBackupFilePath } = require('../utils/backup');
 
 const router = express.Router();
 
@@ -297,19 +298,29 @@ router.get('/dashboard', async (_req, res, next) => {
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
 
     const [
+      registeredTotal,
       students,
       enrollments,
+      phase1Passed,
+      phase2Passed,
       completions,
       pendingPayments,
+      paidCount,
+      certifiedCount,
       freeCertificates,
       revenueAgg,
       dailyEnrollAgg,
       dailyRevAgg,
     ] = await Promise.all([
+      User.countDocuments(),
       User.countDocuments({ isEmailVerified: true }),
       Enrollment.countDocuments(),
+      Enrollment.countDocuments({ 'phase1.status': 'passed' }),
+      Enrollment.countDocuments({ 'phase2.status': 'passed' }),
       Enrollment.countDocuments({ allPhasesPassed: true }),
       Payment.countDocuments({ status: 'Pending' }),
+      Payment.countDocuments({ status: { $in: ['Verified', 'Certificate Issued'] } }),
+      Certificate.countDocuments({ status: 'Valid' }),
       Certificate.countDocuments({ type: 'Complimentary' }),
       Payment.aggregate([
         { $match: { status: { $in: ['Verified', 'Certificate Issued'] } } },
@@ -364,6 +375,16 @@ router.get('/dashboard', async (_req, res, next) => {
         freeCertificates,
         totalRevenue: revenueAgg[0]?.total || 0,
       },
+      funnel: [
+        { label: 'Registered', count: registeredTotal },
+        { label: 'OTP Verified', count: students },
+        { label: 'Enrolled', count: enrollments },
+        { label: 'Phase 1 Passed', count: phase1Passed },
+        { label: 'Phase 2 Passed', count: phase2Passed },
+        { label: 'All 3 Phases', count: completions },
+        { label: 'Paid', count: paidCount },
+        { label: 'Certified', count: certifiedCount },
+      ],
       dailyTrend,
     });
   } catch (err) {
@@ -528,6 +549,36 @@ router.delete('/internships/:id', async (req, res, next) => {
   }
 });
 
+router.get('/internships/export-csv', async (_req, res, next) => {
+  try {
+    const items = await Internship.find().sort({ category: 1, title: 1 }).lean();
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const header = [
+      'slug', 'title', 'category', 'duration', 'level', 'isActive', 'description',
+      'phase1Title', 'phase1Question', 'phase1Task', 'phase1YoutubeHindi', 'phase1YoutubeEnglish',
+      'phase2Title', 'phase2Question', 'phase2Task', 'phase2YoutubeHindi', 'phase2YoutubeEnglish',
+      'phase3Title', 'phase3Question', 'phase3Task', 'phase3YoutubeHindi', 'phase3YoutubeEnglish',
+    ];
+    const rows = items.map((item) => {
+      const p1 = item.phases?.find((p) => p.phaseNumber === 1) || {};
+      const p2 = item.phases?.find((p) => p.phaseNumber === 2) || {};
+      const p3 = item.phases?.find((p) => p.phaseNumber === 3) || {};
+      return [
+        esc(item.slug), esc(item.title), esc(item.category), esc(item.duration), esc(item.level),
+        esc(item.isActive !== false), esc(item.description),
+        esc(p1.title), esc(p1.question), esc(p1.taskDescription), esc(p1.youtubeUrlHindi), esc(p1.youtubeUrlEnglish),
+        esc(p2.title), esc(p2.question), esc(p2.taskDescription), esc(p2.youtubeUrlHindi), esc(p2.youtubeUrlEnglish),
+        esc(p3.title), esc(p3.question), esc(p3.taskDescription), esc(p3.youtubeUrlHindi), esc(p3.youtubeUrlEnglish),
+      ].join(',');
+    });
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="qorvexa-internships.csv"');
+    return res.send([header.join(','), ...rows].join('\n'));
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.post('/internships/import-csv', uploadCsv.single('file'), async (req, res, next) => {
   try {
     if (!req.file) {
@@ -544,11 +595,34 @@ router.post('/internships/import-csv', uploadCsv.single('file'), async (req, res
     }
 
     let createdCount = 0;
+    let updatedCount = 0;
     const errors = [];
 
     for (let i = 0; i < records.length; i += 1) {
       const row = records[i];
       try {
+        const existing = row.slug ? await Internship.findOne({ slug: row.slug.trim() }) : null;
+        if (existing) {
+          if (row.title) existing.title = row.title;
+          if (row.category && Internship.CATEGORIES.includes(row.category)) existing.category = row.category;
+          if (row.description) existing.description = row.description;
+          if (row.duration) existing.duration = row.duration;
+          if (['Beginner', 'Intermediate', 'Advanced'].includes(row.level)) existing.level = row.level;
+          if (row.isActive !== undefined && row.isActive !== '') existing.isActive = row.isActive !== 'false';
+          [1, 2, 3].forEach((num) => {
+            const p = existing.phases.find((ph) => ph.phaseNumber === num);
+            if (!p) return;
+            if (row[`phase${num}Title`]) p.title = row[`phase${num}Title`];
+            if (row[`phase${num}Question`] !== undefined) p.question = row[`phase${num}Question`];
+            if (row[`phase${num}Task`]) p.taskDescription = row[`phase${num}Task`];
+            if (row[`phase${num}YoutubeHindi`] !== undefined) p.youtubeUrlHindi = row[`phase${num}YoutubeHindi`];
+            if (row[`phase${num}YoutubeEnglish`] !== undefined) p.youtubeUrlEnglish = row[`phase${num}YoutubeEnglish`];
+          });
+          await existing.save();
+          updatedCount += 1;
+          continue;
+        }
+
         if (!Internship.CATEGORIES.includes(row.category)) {
           throw new Error(`Invalid category "${row.category}"`);
         }
@@ -570,20 +644,29 @@ router.post('/internships/import-csv', uploadCsv.single('file'), async (req, res
             {
               phaseNumber: 1,
               title: row.phase1Title,
+              question: row.phase1Question || '',
               taskDescription: row.phase1Task,
               deliverables: row.phase1Deliverables || 'GitHub Repository & YouTube Demo',
+              youtubeUrlHindi: row.phase1YoutubeHindi || '',
+              youtubeUrlEnglish: row.phase1YoutubeEnglish || '',
             },
             {
               phaseNumber: 2,
               title: row.phase2Title,
+              question: row.phase2Question || '',
               taskDescription: row.phase2Task,
               deliverables: row.phase2Deliverables || 'GitHub Repository & YouTube Demo',
+              youtubeUrlHindi: row.phase2YoutubeHindi || '',
+              youtubeUrlEnglish: row.phase2YoutubeEnglish || '',
             },
             {
               phaseNumber: 3,
               title: row.phase3Title,
+              question: row.phase3Question || '',
               taskDescription: row.phase3Task,
               deliverables: row.phase3Deliverables || 'GitHub Repository & YouTube Demo',
+              youtubeUrlHindi: row.phase3YoutubeHindi || '',
+              youtubeUrlEnglish: row.phase3YoutubeEnglish || '',
             },
           ],
         });
@@ -597,13 +680,14 @@ router.post('/internships/import-csv', uploadCsv.single('file'), async (req, res
       actorId: req.admin.userId,
       action: 'CSV_IMPORT_INTERNSHIPS',
       targetType: 'Internship',
-      details: { createdCount, errorCount: errors.length },
+      details: { createdCount, updatedCount, errorCount: errors.length },
       req,
     });
 
     return res.json({
-      message: `Imported ${createdCount} internship(s).`,
+      message: `Created ${createdCount}, updated ${updatedCount} internship(s).`,
       createdCount,
+      updatedCount,
       errors,
     });
   } catch (err) {
@@ -1114,6 +1198,8 @@ const settingsSchema = z.object({
     .optional()
     .default('Project-based virtual internships with 3 GitHub & YouTube phases and QR-verified certificates.'),
   googleSiteVerification: z.string().max(150).optional().default(''),
+  announcementEnabled: z.boolean().optional().default(false),
+  announcementText: z.string().max(220).optional().default(''),
 });
 
 router.put('/settings', validateBody(settingsSchema), async (req, res, next) => {
@@ -1344,6 +1430,41 @@ router.get('/audit-logs', async (_req, res, next) => {
   try {
     const logs = await AuditLog.find().sort({ createdAt: -1 }).limit(200).lean();
     return res.json({ logs });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- BACKUPS ---
+router.get('/backups', async (_req, res, next) => {
+  try {
+    return res.json({ backups: listBackups() });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/backups/run', async (req, res, next) => {
+  try {
+    const result = await runDatabaseBackup({ manual: true });
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'RUN_BACKUP',
+      targetType: 'Backup',
+      details: result,
+      req,
+    });
+    return res.json({ message: `Backup created: ${result.filename}`, backup: result });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/backups/:filename', async (req, res, next) => {
+  try {
+    const filePath = getBackupFilePath(req.params.filename);
+    if (!filePath) return res.status(404).json({ error: 'Backup file not found.' });
+    return res.download(filePath);
   } catch (err) {
     return next(err);
   }

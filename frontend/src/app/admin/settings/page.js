@@ -17,6 +17,8 @@ export default function AdminSettingsPage() {
     siteTitle: 'Qorvexa Internships',
     defaultMetaDescription: '',
     googleSiteVerification: '',
+    announcementEnabled: false,
+    announcementText: '',
   });
   const [razorpayKeysConfigured, setRazorpayKeysConfigured] = useState(false);
   const [upiQrPath, setUpiQrPath] = useState('');
@@ -42,6 +44,8 @@ export default function AdminSettingsPage() {
         siteTitle: s.siteTitle || 'Qorvexa Internships',
         defaultMetaDescription: s.defaultMetaDescription || '',
         googleSiteVerification: s.googleSiteVerification || '',
+        announcementEnabled: Boolean(s.announcementEnabled),
+        announcementText: s.announcementText || '',
       });
       setRazorpayKeysConfigured(Boolean(d.razorpayKeysConfigured));
       setUpiQrPath(s.upiQrPath || '');
@@ -196,6 +200,26 @@ export default function AdminSettingsPage() {
                 className="w-full border border-slate-300 rounded px-3 py-2 font-mono"
               />
             </div>
+          </div>
+
+          <div className="bg-cyan-50/70 border border-cyan-200 rounded p-4 space-y-3">
+            <h3 className="font-bold text-[#0e2a33]">Student Portal Announcement Bar</h3>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.announcementEnabled}
+                onChange={(e) => setForm({ ...form, announcementEnabled: e.target.checked })}
+              />
+              <span>Show live announcement banner at the top of the Student Portal</span>
+            </label>
+            <input
+              type="text"
+              maxLength={220}
+              placeholder="e.g. New Batch Open! Complete 3 phases & get verified certificates for Rs 59."
+              value={form.announcementText}
+              onChange={(e) => setForm({ ...form, announcementText: e.target.value })}
+              className="w-full border border-slate-300 rounded px-3 py-2"
+            />
           </div>
 
           <label className="flex items-center gap-2 cursor-pointer">

@@ -21,6 +21,8 @@ const settingsSchema = new mongoose.Schema(
       maxlength: 160,
     },
     googleSiteVerification: { type: String, default: '', trim: true },
+    announcementEnabled: { type: Boolean, default: false },
+    announcementText: { type: String, default: '', trim: true, maxlength: 220 },
   },
   { timestamps: true }
 );

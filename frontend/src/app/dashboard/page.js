@@ -283,12 +283,24 @@ export default function StudentDashboardPage() {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <Link
-                    href={`/internships/${bm.slug}`}
-                    className="flex-1 text-center bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-700"
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const res = await apiFetch('/student/enroll', {
+                          method: 'POST',
+                          body: JSON.stringify({ internshipId: bm._id }),
+                        });
+                        showToast('Enrolled successfully!');
+                        router.push(`/dashboard/enrollments/${res.enrollment._id}`);
+                      } catch (e) {
+                        showToast(e.message || 'Could not enroll.');
+                      }
+                    }}
+                    className="flex-1 text-center bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-700 cursor-pointer"
                   >
-                    View &amp; Enroll →
-                  </Link>
+                    Enroll Now →
+                  </button>
                   <button
                     type="button"
                     onClick={async () => {
@@ -342,6 +354,9 @@ export default function StudentDashboardPage() {
                       >
                         {cert.status}
                       </span>
+                      <p className="text-[11px] text-slate-500 mt-1">
+                        Verified {cert.verificationCount || 0} time{(cert.verificationCount || 0) === 1 ? '' : 's'}
+                      </p>
                     </td>
                     <td className="p-3">
                       {cert.status === 'Valid' ? (

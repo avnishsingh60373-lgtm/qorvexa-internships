@@ -267,11 +267,19 @@ export default function AdminInternshipsPage() {
           </div>
         </form>
 
-        {/* CSV Import */}
+        {/* CSV Bulk Editor */}
         <form onSubmit={handleCsvImport} className="bg-white border border-slate-200 rounded p-5 space-y-3">
-          <h2 className="font-bold text-base">CSV Bulk Import</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-bold text-base">CSV Bulk Export &amp; Import</h2>
+            <a
+              href={`${API_BASE}/admin/internships/export-csv`}
+              className="bg-cyan-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-cyan-700"
+            >
+              Export All Internships CSV
+            </a>
+          </div>
           <p className="text-xs text-slate-500">
-            Columns: title, category, description, duration, level, phase1Title, phase1Task, phase2Title, phase2Task, phase3Title, phase3Task
+            Export to edit phase questions and Hindi/English YouTube links in Excel/Sheets, then re-import by matching <code className="bg-slate-100 px-1 rounded">slug</code> (or omit slug to create new tracks).
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <input
@@ -285,7 +293,7 @@ export default function AdminInternshipsPage() {
               disabled={!csvFile}
               className="bg-slate-900 text-white px-4 py-2 rounded text-sm disabled:opacity-50 cursor-pointer"
             >
-              Import CSV
+              Import / Update CSV
             </button>
           </div>
         </form>

@@ -117,7 +117,11 @@ router.get('/verify/:certificateNumber', async (req, res, next) => {
       return res.status(400).json({ error: 'Certificate number is required.' });
     }
 
-    const cert = await Certificate.findOne({ certificateNumber: certNumber }).lean();
+    const cert = await Certificate.findOneAndUpdate(
+      { certificateNumber: certNumber },
+      { $inc: { verificationCount: 1 }, $set: { lastVerifiedAt: new Date() } },
+      { new: true }
+    ).lean();
     if (!cert) {
       return res.status(404).json({ error: 'Certificate not found. Please check the number.' });
     }
@@ -134,6 +138,7 @@ router.get('/verify/:certificateNumber', async (req, res, next) => {
       completionDate: cert.completionDate,
       issueDate: cert.issueDate,
       status: cert.status,
+      verificationCount: cert.verificationCount || 1,
       revokedAt: cert.revokedAt,
       revokeReason: cert.status === 'Revoked' ? cert.revokeReason : '',
     };

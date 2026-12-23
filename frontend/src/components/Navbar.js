@@ -25,6 +25,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(cachedPublicMenuOpen);
   const [showMobileBar, setShowMobileBar] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
   const sidebarRef = useRef(null);
   const toggleBtnRef = useRef(null);
   const hoverTimerRef = useRef(null);
@@ -87,6 +88,15 @@ export default function Navbar() {
     apiFetch('/auth/me')
       .then((d) => setUser(d.user))
       .catch(() => setUser(null));
+    apiFetch('/public/settings')
+      .then((s) => {
+        if (s?.announcementEnabled && s?.announcementText) {
+          setAnnouncement(s.announcementText);
+        } else {
+          setAnnouncement('');
+        }
+      })
+      .catch(() => {});
   }, [isAdminRoute]);
 
   useEffect(() => {
@@ -197,7 +207,13 @@ export default function Navbar() {
       </header>
 
       {/* Spacer for fixed top header */}
-      <div className="h-16" />
+      <div className={announcement ? 'h-[98px]' : 'h-16'} />
+
+      {announcement && (
+        <div className="fixed top-16 left-0 right-0 z-30 bg-gradient-to-r from-cyan-700 via-teal-600 to-cyan-700 text-white text-xs font-medium text-center py-1.5 px-4 shadow-xs">
+          📢 {announcement}
+        </div>
+      )}
 
       {/* Persistent Left Corner Sidebar (stays open across page changes; click outside to close) */}
       {menuOpen && (

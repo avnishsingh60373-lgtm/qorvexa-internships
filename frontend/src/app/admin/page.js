@@ -3,21 +3,46 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AdminShell from '../../components/AdminShell';
-import { apiFetch } from '../../lib/api';
+import { apiFetch, API_BASE } from '../../lib/api';
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
   const [dailyTrend, setDailyTrend] = useState([]);
+  const [funnel, setFunnel] = useState([]);
+  const [backups, setBackups] = useState([]);
+  const [backingUp, setBackingUp] = useState(false);
   const [error, setError] = useState('');
 
+  async function loadDashboard() {
+    try {
+      const [d, b] = await Promise.all([
+        apiFetch('/admin/dashboard'),
+        apiFetch('/admin/backups').catch(() => ({ backups: [] })),
+      ]);
+      setStats(d.stats);
+      setDailyTrend(d.dailyTrend || []);
+      setFunnel(d.funnel || []);
+      setBackups(b.backups || []);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   useEffect(() => {
-    apiFetch('/admin/dashboard')
-      .then((d) => {
-        setStats(d.stats);
-        setDailyTrend(d.dailyTrend || []);
-      })
-      .catch((err) => setError(err.message));
+    loadDashboard();
   }, []);
+
+  async function handleRunBackup() {
+    setBackingUp(true);
+    try {
+      await apiFetch('/admin/backups/run', { method: 'POST' });
+      await loadDashboard();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBackingUp(false);
+    }
+  }
 
   const cards = stats
     ? [
@@ -134,6 +159,82 @@ export default function AdminDashboardPage() {
             })()}
           </div>
         )}
+
+        {/* Conversion Funnel Chart */}
+        {funnel.length > 0 && (
+          <div className="bg-white border border-cyan-100 rounded-2xl p-6 shadow-sm space-y-4">
+            <div>
+              <h2 className="text-lg font-bold text-[#0e2a33]">Student Conversion Funnel</h2>
+              <p className="text-xs text-slate-500">Drop-off from registration through certification</p>
+            </div>
+            <div className="space-y-2.5">
+              {(() => {
+                const maxCount = Math.max(1, ...funnel.map((f) => f.count));
+                return funnel.map((step) => {
+                  const pct = Math.round((step.count / maxCount) * 100);
+                  return (
+                    <div key={step.label} className="grid grid-cols-12 items-center gap-3 text-xs">
+                      <span className="col-span-4 sm:col-span-3 font-medium text-slate-700 truncate">
+                        {step.label}
+                      </span>
+                      <div className="col-span-6 sm:col-span-7 bg-cyan-50 rounded-full h-3 overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-cyan-600 to-teal-500 rounded-full"
+                          style={{ width: `${Math.max(step.count > 0 ? 4 : 0, pct)}%` }}
+                        />
+                      </div>
+                      <span className="col-span-2 text-right font-bold text-[#0e2a33]">
+                        {step.count} ({pct}%)
+                      </span>
+                    </div>
+                  );
+                });
+              })()}
+            </div>
+          </div>
+        )}
+
+        {/* Daily Automated Database Backups */}
+        <div className="bg-white border border-cyan-100 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-[#0e2a33]">Database Backups</h2>
+              <p className="text-xs text-slate-500">
+                Daily automatic snapshots saved to <code className="bg-slate-100 px-1 rounded">backups/</code>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleRunBackup}
+              disabled={backingUp}
+              className="bg-cyan-600 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer"
+            >
+              {backingUp ? 'Creating Backup...' : '+ Run Backup Now'}
+            </button>
+          </div>
+          {backups.length === 0 ? (
+            <p className="text-xs text-slate-500">No backup files found yet.</p>
+          ) : (
+            <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
+              {backups.slice(0, 6).map((b) => (
+                <div key={b.filename} className="flex items-center justify-between px-4 py-2.5 text-xs bg-white">
+                  <div>
+                    <p className="font-mono font-semibold text-[#0e2a33]">{b.filename}</p>
+                    <p className="text-slate-500">
+                      {(b.sizeBytes / 1024).toFixed(1)} KB • {new Date(b.updatedAt).toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                  <a
+                    href={`${API_BASE}/admin/backups/${encodeURIComponent(b.filename)}`}
+                    className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-3 py-1 rounded font-semibold hover:bg-cyan-100"
+                  >
+                    Download JSON
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </AdminShell>
   );
