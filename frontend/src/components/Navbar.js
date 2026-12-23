@@ -63,11 +63,13 @@ export default function Navbar() {
   }
 
   function handleHoverOpen() {
+    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     updateMenuOpen(true);
   }
 
   function handleHoverLeave() {
+    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     hoverTimerRef.current = setTimeout(() => updateMenuOpen(false), 180);
   }
@@ -221,7 +223,7 @@ export default function Navbar() {
           ref={sidebarRef}
           onMouseEnter={handleHoverOpen}
           onMouseLeave={handleHoverLeave}
-          className="fixed top-16 left-0 bottom-0 w-64 bg-gradient-to-b from-white to-cyan-50/70 border-r border-cyan-200 shadow-xl p-4 flex flex-col justify-between z-30"
+          className="fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-cyan-200 shadow-xl p-4 flex flex-col justify-between z-50 overflow-y-auto"
         >
           <div>
             <nav className="flex flex-col gap-1.5 text-sm pt-1">

@@ -111,6 +111,7 @@ html.dark .bg-white,
 html.dark .bg-white\/95,
 html.dark .bg-white\/90,
 html.dark .bg-white\/80 {
+  background-image: none !important;
   background-color: #0f242c !important;
   color: #e2e8f0 !important;
 }
