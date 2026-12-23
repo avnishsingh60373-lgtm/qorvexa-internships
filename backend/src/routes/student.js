@@ -610,32 +610,6 @@ router.get('/payments/:id/receipt', async (req, res, next) => {
   }
 });
 
-const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, 'Current password is required'),
-  newPassword: z.string().min(6, 'New password must be at least 6 characters'),
-});
-
-router.post('/change-password', validateBody(changePasswordSchema), async (req, res, next) => {
-  try {
-    const { currentPassword, newPassword } = req.validatedBody;
-    const user = await User.findById(req.user._id);
-    if (!user) return res.status(404).json({ error: 'Student not found.' });
-
-    const ok = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!ok) {
-      return res.status(401).json({ error: 'Current password is incorrect.' });
-    }
-
-    user.passwordHash = await bcrypt.hash(newPassword, 12);
-    user.tokenVersion = (user.tokenVersion || 0) + 1;
-    await user.save();
-
-    return res.json({ message: 'Password updated successfully.' });
-  } catch (err) {
-    return next(err);
-  }
-});
-
 router.get('/certificates/:id/download', async (req, res, next) => {
   try {
     const cert = await Certificate.findOne({
@@ -657,32 +631,6 @@ router.get('/certificates/:id/download', async (req, res, next) => {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${cert.certificateNumber}.pdf"`);
     return res.send(pdfBuffer);
-  } catch (err) {
-    return next(err);
-  }
-});
-
-const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, 'Current password is required'),
-  newPassword: z.string().min(6, 'New password must be at least 6 characters'),
-});
-
-router.post('/change-password', validateBody(changePasswordSchema), async (req, res, next) => {
-  try {
-    const { currentPassword, newPassword } = req.validatedBody;
-    const user = await User.findById(req.user._id);
-    if (!user) return res.status(404).json({ error: 'Student not found.' });
-
-    const ok = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!ok) {
-      return res.status(401).json({ error: 'Current password is incorrect.' });
-    }
-
-    user.passwordHash = await bcrypt.hash(newPassword, 12);
-    user.tokenVersion = (user.tokenVersion || 0) + 1;
-    await user.save();
-
-    return res.json({ message: 'Password updated successfully.' });
   } catch (err) {
     return next(err);
   }
