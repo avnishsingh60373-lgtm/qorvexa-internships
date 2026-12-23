@@ -7,5 +7,5 @@
   <text x="76" y="39" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#ffffff">3 PHASES</text>
   <circle cx="300" cy="132" r="70" fill="#ffffff" fill-opacity="0.13"/>
   <circle cx="276" cy="132" r="42" fill="#0f172a" stroke="#fff" stroke-width="6"/><text x="276" y="146" text-anchor="middle" font-family="system-ui,sans-serif" font-size="40" font-weight="900" fill="#fff">N</text><circle cx="344" cy="144" r="24" fill="none" stroke="#fde047" stroke-width="8" stroke-dasharray="10 6"/><circle cx="344" cy="144" r="9" fill="#fde047"/>
-  <text x="300" y="232" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#ffffff" fill-opacity="0.95" letter-spacing="2.2">NEXT.JS & EXPRESS</text>
+  <text x="300" y="232" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#ffffff" fill-opacity="0.95" letter-spacing="2.2">NEXT.JS &amp; EXPRESS</text>
 </svg>
