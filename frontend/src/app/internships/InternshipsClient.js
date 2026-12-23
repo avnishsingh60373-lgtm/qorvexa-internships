@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '../../lib/api';
 import { getCategoryImage } from '../../lib/categoryImages';
@@ -55,6 +55,20 @@ export default function InternshipsClient({ initialInternships, categories }) {
       setLoading(false);
     }
   }
+
+  const isFirstSearch = useRef(true);
+
+  useEffect(() => {
+    if (isFirstSearch.current) {
+      isFirstSearch.current = false;
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      loadInternships(search, category, level);
+    }, 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
 
   function handleSearchSubmit(e) {
     e.preventDefault();

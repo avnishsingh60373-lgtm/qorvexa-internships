@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AdminShell from '../../../components/AdminShell';
 import { apiFetch, API_BASE } from '../../../lib/api';
 import { showToast } from '../../../components/Toast';
@@ -38,9 +38,19 @@ export default function AdminStudentsPage() {
     }
   }
 
+  const isFirstLoad = useRef(true);
+
   useEffect(() => {
-    loadStudents();
-  }, []);
+    if (isFirstLoad.current) {
+      isFirstLoad.current = false;
+      loadStudents('');
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      loadStudents(search);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   return (
     <AdminShell>
