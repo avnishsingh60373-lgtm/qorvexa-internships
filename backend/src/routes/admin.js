@@ -14,6 +14,7 @@ const Settings = require('../models/Settings');
 const Notification = require('../models/Notification');
 const AuditLog = require('../models/AuditLog');
 const BlogPost = require('../models/BlogPost');
+const ContactMessage = require('../models/ContactMessage');
 const { verifyAdmin } = require('../middleware/auth');
 const { adminLoginLimiter } = require('../middleware/rateLimit');
 const { validateBody, extractYouTubeVideoId } = require('../middleware/validate');
@@ -126,13 +127,14 @@ router.post('/logout', (req, res) => {
 
 router.get('/me', async (req, res, next) => {
   try {
-    const [pendingSubmissions, pendingPayments] = await Promise.all([
+    const [pendingSubmissions, pendingPayments, pendingMessages] = await Promise.all([
       Enrollment.countDocuments({ 'phases.status': 'Pending Review' }),
       Payment.countDocuments({ status: 'Pending' }),
+      ContactMessage.countDocuments({ isResolved: { $ne: true } }),
     ]);
     return res.json({
       admin: req.admin,
-      counts: { pendingSubmissions, pendingPayments },
+      counts: { pendingSubmissions, pendingPayments, pendingMessages },
     });
   } catch (err) {
     return next(err);
@@ -177,8 +179,88 @@ router.get('/students', async (req, res, next) => {
   }
 });
 
+router.get('/students/export', async (_req, res, next) => {
+  try {
+    const [users, enrollCounts, certCounts] = await Promise.all([
+      User.find()
+        .select('name email phone college isEmailVerified createdAt')
+        .sort({ createdAt: -1 })
+        .lean(),
+      Enrollment.aggregate([{ $group: { _id: '$studentId', count: { $sum: 1 } } }]),
+      Certificate.aggregate([
+        { $match: { status: 'Valid', studentId: { $ne: null } } },
+        { $group: { _id: '$studentId', count: { $sum: 1 } } },
+      ]),
+    ]);
+    const enrollMap = new Map(enrollCounts.map((e) => [String(e._id), e.count]));
+    const certMap = new Map(certCounts.map((c) => [String(c._id), c.count]));
+
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const header = ['Name', 'Email', 'Phone', 'College', 'Verified', 'Enrollments', 'Certificates', 'Joined'];
+    const rows = users.map((u) =>
+      [
+        esc(u.name),
+        esc(u.email),
+        esc(u.phone),
+        esc(u.college),
+        esc(u.isEmailVerified ? 'Yes' : 'No'),
+        esc(enrollMap.get(String(u._id)) || 0),
+        esc(certMap.get(String(u._id)) || 0),
+        esc(new Date(u.createdAt).toISOString().slice(0, 10)),
+      ].join(',')
+    );
+    const csv = [header.join(','), ...rows].join('\n');
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="qorvexa-students.csv"');
+    return res.send(csv);
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- CONTACT MESSAGES INBOX ---
+router.get('/messages', async (req, res, next) => {
+  try {
+    const status = String(req.query.status || 'all');
+    const filter = {};
+    if (status === 'open') filter.isResolved = { $ne: true };
+    if (status === 'resolved') filter.isResolved = true;
+    const messages = await ContactMessage.find(filter).sort({ createdAt: -1 }).limit(200).lean();
+    return res.json({ messages });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.patch('/messages/:id/resolve', async (req, res, next) => {
+  try {
+    const msg = await ContactMessage.findById(req.params.id);
+    if (!msg) return res.status(404).json({ error: 'Message not found.' });
+    msg.isResolved = !msg.isResolved;
+    msg.resolvedAt = msg.isResolved ? new Date() : null;
+    await msg.save();
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: msg.isResolved ? 'RESOLVE_CONTACT_MESSAGE' : 'REOPEN_CONTACT_MESSAGE',
+      targetType: 'ContactMessage',
+      targetId: msg._id.toString(),
+      details: { email: msg.email, subject: msg.subject },
+      req,
+    });
+
+    return res.json({ message: msg.isResolved ? 'Marked as resolved.' : 'Reopened.', contactMessage: msg });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.get('/dashboard', async (_req, res, next) => {
   try {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+
     const [
       students,
       enrollments,
@@ -186,6 +268,8 @@ router.get('/dashboard', async (_req, res, next) => {
       pendingPayments,
       freeCertificates,
       revenueAgg,
+      dailyEnrollAgg,
+      dailyRevAgg,
     ] = await Promise.all([
       User.countDocuments({ isEmailVerified: true }),
       Enrollment.countDocuments(),
@@ -196,7 +280,45 @@ router.get('/dashboard', async (_req, res, next) => {
         { $match: { status: { $in: ['Verified', 'Certificate Issued'] } } },
         { $group: { _id: null, total: { $sum: '$amount' } } },
       ]),
+      Enrollment.aggregate([
+        { $match: { createdAt: { $gte: sevenDaysAgo } } },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+      Payment.aggregate([
+        {
+          $match: {
+            status: { $in: ['Verified', 'Certificate Issued'] },
+            createdAt: { $gte: sevenDaysAgo },
+          },
+        },
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+            amount: { $sum: '$amount' },
+          },
+        },
+      ]),
     ]);
+
+    const enrollByDay = new Map(dailyEnrollAgg.map((d) => [d._id, d.count]));
+    const revByDay = new Map(dailyRevAgg.map((d) => [d._id, d.amount]));
+    const dailyTrend = [];
+    for (let i = 0; i < 7; i += 1) {
+      const dt = new Date(sevenDaysAgo);
+      dt.setDate(sevenDaysAgo.getDate() + i);
+      const key = dt.toISOString().slice(0, 10);
+      dailyTrend.push({
+        date: key,
+        label: dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
+        enrollments: enrollByDay.get(key) || 0,
+        revenue: revByDay.get(key) || 0,
+      });
+    }
 
     return res.json({
       stats: {
@@ -207,6 +329,7 @@ router.get('/dashboard', async (_req, res, next) => {
         freeCertificates,
         totalRevenue: revenueAgg[0]?.total || 0,
       },
+      dailyTrend,
     });
   } catch (err) {
     return next(err);

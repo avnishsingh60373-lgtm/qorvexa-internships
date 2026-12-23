@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import AdminShell from '../../../components/AdminShell';
-import { apiFetch } from '../../../lib/api';
+import { apiFetch, API_BASE } from '../../../lib/api';
 
 export default function AdminStudentsPage() {
   const [students, setStudents] = useState([]);
@@ -31,11 +31,19 @@ export default function AdminStudentsPage() {
   return (
     <AdminShell>
       <div className="space-y-6">
-        <div className="bg-white border border-cyan-100 rounded-2xl p-6 shadow-xs">
-          <h1 className="text-2xl font-bold text-[#0e2a33]">Registered Students ({students.length})</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Directory of student accounts, email verification status, enrollments, and issued certificates.
-          </p>
+        <div className="bg-white border border-cyan-100 rounded-2xl p-6 shadow-xs flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-[#0e2a33]">Registered Students ({students.length})</h1>
+            <p className="text-sm text-slate-600 mt-1">
+              Directory of student accounts, email verification status, enrollments, and issued certificates.
+            </p>
+          </div>
+          <a
+            href={`${API_BASE}/admin/students/export`}
+            className="bg-[#0e2a33] text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-[#164e63]"
+          >
+            Export Students CSV
+          </a>
         </div>
 
         <form

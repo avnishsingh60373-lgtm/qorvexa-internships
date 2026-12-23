@@ -143,6 +143,18 @@ export default function AdminPaymentsPage() {
                         >
                           Approve &amp; Issue Cert
                         </button>
+                        <div className="flex flex-wrap gap-1">
+                          {['UTR not found in bank statement', 'Incorrect amount paid', 'Invalid / duplicate UTR'].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setRejectReasons({ ...rejectReasons, [p._id]: preset })}
+                              className="bg-slate-100 hover:bg-cyan-50 text-slate-700 border border-slate-200 px-1.5 py-0.5 rounded text-[10px] cursor-pointer"
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
                         <div className="flex gap-1">
                           <input
                             type="text"

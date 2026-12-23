@@ -170,6 +170,16 @@ export default function AdminSubmissionsPage() {
                             onChange={(e) => setComments({ ...comments, [key]: e.target.value })}
                             className="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs"
                           />
+                          {['Repository is private', 'Empty / starter repo only', 'Missing README'].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setComments({ ...comments, [key]: preset })}
+                              className="bg-slate-100 hover:bg-cyan-50 text-slate-700 border border-slate-200 px-2 py-1 rounded text-[11px] cursor-pointer"
+                            >
+                              {preset}
+                            </button>
+                          ))}
                           {p.status === 'Locked' && (
                             <button
                               type="button"

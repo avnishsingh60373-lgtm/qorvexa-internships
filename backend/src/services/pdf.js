@@ -271,4 +271,124 @@ async function generateCertificatePdfBuffer(certificate, settings) {
   });
 }
 
-module.exports = { generateCertificatePdfBuffer };
+async function generateOfferLetterPdfBuffer({
+  studentName,
+  studentEmail,
+  college,
+  internshipTitle,
+  category,
+  duration,
+  enrolledAt,
+  signaturePath,
+}) {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({
+      size: 'A4',
+      margins: { top: 52, bottom: 52, left: 56, right: 56 },
+    });
+    const chunks = [];
+    doc.on('data', (c) => chunks.push(c));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    const TEAL = '#0e7490';
+    const NAVY = '#0e2a33';
+    const pageW = doc.page.width;
+
+    // Header band
+    doc.rect(0, 0, pageW, 92).fill(TEAL);
+    doc
+      .fillColor('#ffffff')
+      .font('Helvetica-Bold')
+      .fontSize(22)
+      .text('QORVEXA INTERNSHIPS', 56, 26);
+    doc
+      .fillColor('#cffafe')
+      .font('Helvetica')
+      .fontSize(10)
+      .text('Project-Based Virtual Internship Program • Official Offer Letter', 56, 54);
+
+    doc.moveDown(3);
+    const bodyTop = 122;
+    doc
+      .fillColor('#475569')
+      .font('Helvetica')
+      .fontSize(10)
+      .text(`Date: ${formatDate(enrolledAt || new Date())}`, 56, bodyTop);
+
+    doc
+      .fillColor(NAVY)
+      .font('Helvetica-Bold')
+      .fontSize(18)
+      .text('INTERNSHIP OFFER LETTER', 56, bodyTop + 28);
+
+    doc
+      .moveTo(56, bodyTop + 54)
+      .lineTo(pageW - 56, bodyTop + 54)
+      .lineWidth(1.5)
+      .stroke('#06b6d4');
+
+    doc
+      .fillColor('#0f172a')
+      .font('Helvetica')
+      .fontSize(11)
+      .text(`Dear ${studentName},`, 56, bodyTop + 74);
+
+    doc.text(
+      `We are pleased to offer you a virtual project-based internship with Qorvexa Internships in the "${internshipTitle}" (${category}) track.`,
+      56,
+      bodyTop + 98,
+      { width: pageW - 112, lineGap: 4 }
+    );
+
+    // Details box
+    const boxY = bodyTop + 152;
+    doc.roundedRect(56, boxY, pageW - 112, 118, 6).fillAndStroke('#ecfeff', '#a5f3fc');
+    doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(10.5);
+    doc.text('Intern Name:', 74, boxY + 16);
+    doc.text('Email / College:', 74, boxY + 38);
+    doc.text('Internship Track:', 74, boxY + 60);
+    doc.text('Duration & Mode:', 74, boxY + 82);
+
+    doc.fillColor('#0f172a').font('Helvetica').fontSize(10.5);
+    doc.text(studentName, 195, boxY + 16);
+    doc.text(`${studentEmail}${college ? ` • ${college}` : ''}`, 195, boxY + 38, {
+      width: pageW - 265,
+      ellipsis: true,
+    });
+    doc.text(internshipTitle, 195, boxY + 60, { width: pageW - 265, ellipsis: true });
+    doc.text(`${duration || '4 Weeks'} • Virtual (3 Sequential Project Phases)`, 195, boxY + 82);
+
+    doc
+      .fillColor('#334155')
+      .font('Helvetica')
+      .fontSize(10.5)
+      .text(
+        'During this internship, you will complete 3 structured project milestones by watching the provided tutorial resources and submitting your public GitHub repositories for each phase. Upon successful completion of all 3 phases, you will be eligible to receive your verified Qorvexa Certificate of Completion.',
+        56,
+        boxY + 140,
+        { width: pageW - 112, lineGap: 4 }
+      );
+
+    // Signature block
+    const sigY = boxY + 235;
+    if (signaturePath) {
+      const safeName = path.basename(signaturePath);
+      const sigFull = path.join(uploadsDir, safeName);
+      if (fs.existsSync(sigFull)) {
+        try {
+          doc.image(sigFull, 56, sigY, { fit: [150, 52] });
+        } catch (err) {
+          console.warn('Could not embed signature in offer letter:', err.message);
+        }
+      }
+    }
+    doc.moveTo(56, sigY + 58).lineTo(220, sigY + 58).lineWidth(1.2).stroke(NAVY);
+    doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(10).text('Authorized Signatory', 56, sigY + 64);
+    doc.fillColor('#64748b').font('Helvetica').fontSize(9).text('Qorvexa Internships', 56, sigY + 78);
+
+    doc.end();
+  });
+}
+
+module.exports = { generateCertificatePdfBuffer, generateOfferLetterPdfBuffer };

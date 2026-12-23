@@ -7,6 +7,8 @@ const contactMessageSchema = new mongoose.Schema(
     subject: { type: String, required: true, trim: true, maxlength: 200 },
     message: { type: String, required: true, trim: true, maxlength: 3000 },
     emailedAdmin: { type: Boolean, default: false },
+    isResolved: { type: Boolean, default: false },
+    resolvedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

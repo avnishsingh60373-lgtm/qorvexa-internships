@@ -14,12 +14,13 @@ const ADMIN_LINKS = [
   { href: '/admin/payments', label: 'Payments', badgeKey: 'pendingPayments' },
   { href: '/admin/certificates', label: 'Certificates' },
   { href: '/admin/free-certificate', label: 'Generate Free Certificate' },
+  { href: '/admin/messages', label: 'Contact Inbox', badgeKey: 'pendingMessages' },
   { href: '/admin/settings', label: 'Settings' },
   { href: '/admin/audit-logs', label: 'Audit Logs' },
 ];
 
 let cachedAdmin = null;
-let cachedCounts = { pendingSubmissions: 0, pendingPayments: 0 };
+let cachedCounts = { pendingSubmissions: 0, pendingPayments: 0, pendingMessages: 0 };
 let cachedMenuOpen = false;
 
 export default function AdminShell({ children }) {

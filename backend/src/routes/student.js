@@ -21,7 +21,10 @@ const {
   createRazorpayOrder,
   verifyRazorpayPayment,
 } = require('../services/paymentGateway');
-const { generateCertificatePdfBuffer } = require('../services/pdf');
+const {
+  generateCertificatePdfBuffer,
+  generateOfferLetterPdfBuffer,
+} = require('../services/pdf');
 const { sendEmail } = require('../services/email');
 
 const router = express.Router();
@@ -431,6 +434,42 @@ router.post(
     }
   }
 );
+
+router.get('/enrollments/:id/offer-letter', async (req, res, next) => {
+  try {
+    const enrollment = await Enrollment.findOne({
+      _id: req.params.id,
+      studentId: req.user._id,
+    })
+      .populate('internshipId', 'title category duration')
+      .lean();
+
+    if (!enrollment) {
+      return res.status(404).json({ error: 'Enrollment not found.' });
+    }
+
+    const settings = await Settings.getGlobal();
+    const pdfBuffer = await generateOfferLetterPdfBuffer({
+      studentName: req.user.name,
+      studentEmail: req.user.email,
+      college: req.user.college,
+      internshipTitle: enrollment.internshipId?.title || 'Virtual Internship',
+      category: enrollment.internshipId?.category || 'Technology',
+      duration: enrollment.internshipId?.duration || '4 Weeks',
+      enrolledAt: enrollment.createdAt,
+      signaturePath: settings.signaturePath,
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="Qorvexa-Offer-Letter-${enrollment._id}.pdf"`
+    );
+    return res.send(pdfBuffer);
+  } catch (err) {
+    return next(err);
+  }
+});
 
 router.get('/certificates/:id/download', async (req, res, next) => {
   try {
