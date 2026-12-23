@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const { z } = require('zod');
 const env = require('../config/env');
 const User = require('../models/User');
+const Notification = require('../models/Notification');
 const { verifyStudent } = require('../middleware/auth');
 const { authLimiter, otpLimiter } = require('../middleware/rateLimit');
 const { validateBody } = require('../middleware/validate');
@@ -240,8 +241,16 @@ router.post('/logout', (_req, res) => {
   return res.json({ message: 'Logged out successfully.' });
 });
 
-router.get('/me', verifyStudent, (req, res) => {
-  return res.json({ user: req.user });
+router.get('/me', verifyStudent, async (req, res, next) => {
+  try {
+    const unreadNotifications = await Notification.countDocuments({
+      userId: req.user._id,
+      isRead: false,
+    });
+    return res.json({ user: req.user, unreadNotifications });
+  } catch (err) {
+    return next(err);
+  }
 });
 
 const profileSchema = z.object({

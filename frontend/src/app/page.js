@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { API_BASE } from '../lib/api';
 import { buildMetadata, getSiteUrl } from '../lib/seo';
+import IntroSplash from '../components/IntroSplash';
 import { getCategoryImage } from '../lib/categoryImages';
 
 export const dynamic = 'force-dynamic';
@@ -55,9 +56,11 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
       />
 
+      <IntroSplash />
+
       {/* Hero Section */}
       <section
-        className="text-white rounded-2xl p-8 md:p-12 shadow-md border border-cyan-500/40"
+        className="text-white rounded-2xl p-8 md:p-12 shadow-md border border-cyan-500/40 qrx-fade-up"
         style={{ background: 'linear-gradient(135deg, #0e7490 0%, #0891b2 55%, #06b6d4 100%)' }}
       >
         <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/20 text-white border border-white/30 px-3 py-1 rounded-full mb-4">

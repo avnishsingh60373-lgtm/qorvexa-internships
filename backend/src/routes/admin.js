@@ -124,8 +124,57 @@ router.post('/logout', (req, res) => {
   return res.json({ message: 'Admin logged out.' });
 });
 
-router.get('/me', (req, res) => {
-  return res.json({ admin: req.admin });
+router.get('/me', async (req, res, next) => {
+  try {
+    const [pendingSubmissions, pendingPayments] = await Promise.all([
+      Enrollment.countDocuments({ 'phases.status': 'Pending Review' }),
+      Payment.countDocuments({ status: 'Pending' }),
+    ]);
+    return res.json({
+      admin: req.admin,
+      counts: { pendingSubmissions, pendingPayments },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- STUDENTS DIRECTORY ---
+router.get('/students', async (req, res, next) => {
+  try {
+    const search = String(req.query.search || '').trim();
+    const filter = {};
+    if (search) {
+      const regex = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ name: regex }, { email: regex }, { college: regex }, { phone: regex }];
+    }
+
+    const [users, enrollCounts, certCounts] = await Promise.all([
+      User.find(filter)
+        .select('name email phone college isEmailVerified createdAt')
+        .sort({ createdAt: -1 })
+        .limit(300)
+        .lean(),
+      Enrollment.aggregate([{ $group: { _id: '$studentId', count: { $sum: 1 } } }]),
+      Certificate.aggregate([
+        { $match: { status: 'Valid', studentId: { $ne: null } } },
+        { $group: { _id: '$studentId', count: { $sum: 1 } } },
+      ]),
+    ]);
+
+    const enrollMap = new Map(enrollCounts.map((e) => [String(e._id), e.count]));
+    const certMap = new Map(certCounts.map((c) => [String(c._id), c.count]));
+
+    const students = users.map((u) => ({
+      ...u,
+      enrollmentsCount: enrollMap.get(String(u._id)) || 0,
+      certificatesCount: certMap.get(String(u._id)) || 0,
+    }));
+
+    return res.json({ students });
+  } catch (err) {
+    return next(err);
+  }
 });
 
 router.get('/dashboard', async (_req, res, next) => {
@@ -975,6 +1024,34 @@ router.post('/settings/upload-signature', uploadImage.single('signature'), async
       signaturePath: s.signaturePath,
       signatureUrl: `/uploads/${s.signaturePath}`,
     });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/settings/sample-certificate', async (_req, res, next) => {
+  try {
+    const s = await Settings.getGlobal();
+    const pdfBuffer = await generateCertificatePdfBuffer({
+      certificateNumber: 'QRX-SAMPLE-000001',
+      studentName: 'Sample Student Name',
+      internshipTitle: 'Full-Stack Next.js & Express SaaS',
+      completedPhases: [
+        'Phase 1: Foundation & Architecture Setup',
+        'Phase 2: Core Feature Implementation & Validation',
+        'Phase 3: Production Polish, Testing & Deployment',
+      ],
+      issueDate: new Date(),
+      verifyUrl: `${env.siteUrl}/verify`,
+      signaturePath: s.signaturePath,
+      accreditationText: s.accreditationText,
+      showComplimentaryLabel: false,
+      type: 'Paid',
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'inline; filename="Qorvexa-Sample-Certificate.pdf"');
+    return res.send(pdfBuffer);
   } catch (err) {
     return next(err);
   }

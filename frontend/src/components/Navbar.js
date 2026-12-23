@@ -20,6 +20,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState(null);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const sidebarRef = useRef(null);
   const toggleBtnRef = useRef(null);
@@ -29,8 +30,14 @@ export default function Navbar() {
   useEffect(() => {
     if (isAdminRoute) return;
     apiFetch('/auth/me')
-      .then((d) => setUser(d.user))
-      .catch(() => setUser(null));
+      .then((d) => {
+        setUser(d.user);
+        setUnreadCount(d.unreadNotifications || 0);
+      })
+      .catch(() => {
+        setUser(null);
+        setUnreadCount(0);
+      });
   }, [isAdminRoute]);
 
   useEffect(() => {
@@ -97,9 +104,14 @@ export default function Navbar() {
               <>
                 <Link
                   href="/dashboard"
-                  className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
+                  className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm inline-flex items-center gap-2"
                 >
-                  Dashboard
+                  <span>Dashboard</span>
+                  {unreadCount > 0 && (
+                    <span className="bg-amber-400 text-slate-900 text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                      {unreadCount}
+                    </span>
+                  )}
                 </Link>
                 <button
                   type="button"

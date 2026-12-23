@@ -7,10 +7,11 @@ import { apiFetch } from '../lib/api';
 
 const ADMIN_LINKS = [
   { href: '/admin', label: 'Dashboard' },
+  { href: '/admin/students', label: 'Students' },
   { href: '/admin/internships', label: 'Internships' },
   { href: '/admin/blogs', label: 'Blog Posts' },
-  { href: '/admin/submissions', label: 'Submissions & Phases' },
-  { href: '/admin/payments', label: 'Payments' },
+  { href: '/admin/submissions', label: 'Submissions & Phases', badgeKey: 'pendingSubmissions' },
+  { href: '/admin/payments', label: 'Payments', badgeKey: 'pendingPayments' },
   { href: '/admin/certificates', label: 'Certificates' },
   { href: '/admin/free-certificate', label: 'Generate Free Certificate' },
   { href: '/admin/settings', label: 'Settings' },
@@ -18,12 +19,14 @@ const ADMIN_LINKS = [
 ];
 
 let cachedAdmin = null;
+let cachedCounts = { pendingSubmissions: 0, pendingPayments: 0 };
 let cachedMenuOpen = false;
 
 export default function AdminShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const [admin, setAdmin] = useState(cachedAdmin);
+  const [counts, setCounts] = useState(cachedCounts);
   const [loading, setLoading] = useState(!cachedAdmin);
   const [error, setError] = useState('');
   const [menuOpen, setMenuOpen] = useState(cachedMenuOpen);
@@ -42,6 +45,10 @@ export default function AdminShell({ children }) {
     apiFetch('/admin/me')
       .then((d) => {
         cachedAdmin = d.admin;
+        if (d.counts) {
+          cachedCounts = d.counts;
+          setCounts(d.counts);
+        }
         setAdmin(d.admin);
         setLoading(false);
       })
@@ -158,18 +165,28 @@ export default function AdminShell({ children }) {
           <nav className="flex flex-col gap-1.5 text-sm">
             {ADMIN_LINKS.map((item) => {
               const active = pathname === item.href;
+              const badgeVal = item.badgeKey ? counts[item.badgeKey] || 0 : 0;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   prefetch={true}
-                  className={`px-3.5 py-2.5 rounded-lg font-medium ${
+                  className={`px-3.5 py-2.5 rounded-lg font-medium flex items-center justify-between gap-2 ${
                     active
                       ? 'bg-cyan-500 text-white font-semibold shadow-sm'
                       : 'text-cyan-100 hover:bg-cyan-800/60 hover:text-white'
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {badgeVal > 0 && (
+                    <span
+                      className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                        active ? 'bg-white text-cyan-700' : 'bg-amber-400 text-slate-900'
+                      }`}
+                    >
+                      {badgeVal}
+                    </span>
+                  )}
                 </Link>
               );
             })}

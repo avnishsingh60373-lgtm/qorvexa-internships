@@ -12,6 +12,7 @@ export default function StudentDashboardPage() {
   const [profile, setProfile] = useState({ name: '', phone: '', college: '' });
   const [profileMsg, setProfileMsg] = useState('');
   const [profileErr, setProfileErr] = useState('');
+  const [copiedCert, setCopiedCert] = useState('');
 
   async function loadDashboard() {
     try {
@@ -129,6 +130,25 @@ export default function StudentDashboardPage() {
                     ))}
                   </div>
 
+                  {(() => {
+                    const passedCount = (enr.phases || []).filter((p) => p.status === 'Passed').length;
+                    const pct = Math.round((passedCount / 3) * 100);
+                    return (
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[11px] text-slate-500 font-medium">
+                          <span>Progress ({passedCount}/3 phases)</span>
+                          <span className="text-cyan-700 font-semibold">{pct}%</span>
+                        </div>
+                        <div className="w-full h-2 bg-cyan-50 rounded-full overflow-hidden border border-cyan-100">
+                          <div
+                            className="h-full bg-gradient-to-r from-cyan-500 to-teal-500 rounded-full"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-sm">
                     <span className="text-xs text-slate-500">
                       Payment: {payment ? `${payment.status} (UTR: ${payment.utr})` : enr.allPhasesPassed ? 'Unlocked' : 'Locked'}
@@ -185,12 +205,34 @@ export default function StudentDashboardPage() {
                     </td>
                     <td className="p-3">
                       {cert.status === 'Valid' ? (
-                        <a
-                          href={`${API_BASE}/student/certificates/${cert._id}/download`}
-                          className="inline-flex items-center bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-700"
-                        >
-                          Download PDF
-                        </a>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <a
+                            href={`${API_BASE}/student/certificates/${cert._id}/download`}
+                            className="inline-flex items-center bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-700"
+                          >
+                            Download PDF
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const url = `${window.location.origin}/verify?cert=${encodeURIComponent(cert.certificateNumber)}`;
+                              navigator.clipboard?.writeText(url);
+                              setCopiedCert(cert.certificateNumber);
+                              setTimeout(() => setCopiedCert(''), 2500);
+                            }}
+                            className="inline-flex items-center bg-cyan-50 border border-cyan-200 text-cyan-800 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-100 cursor-pointer"
+                          >
+                            {copiedCert === cert.certificateNumber ? 'Copied!' : 'Copy Verify Link'}
+                          </button>
+                          <a
+                            href={`https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(cert.internshipTitle)}&organizationName=${encodeURIComponent('Qorvexa Internships')}&issueYear=${new Date(cert.issueDate).getFullYear()}&issueMonth=${new Date(cert.issueDate).getMonth() + 1}&certId=${encodeURIComponent(cert.certificateNumber)}&certUrl=${encodeURIComponent(`${typeof window !== 'undefined' ? window.location.origin : ''}/verify?cert=${cert.certificateNumber}`)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center bg-[#0a66c2] text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-[#004182]"
+                          >
+                            Add to LinkedIn ↗
+                          </a>
+                        </div>
                       ) : (
                         <span className="text-slate-400 text-xs">Revoked</span>
                       )}

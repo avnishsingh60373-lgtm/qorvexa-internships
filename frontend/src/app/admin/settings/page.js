@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import AdminShell from '../../../components/AdminShell';
-import { apiFetch, UPLOADS_BASE } from '../../../lib/api';
+import { apiFetch, API_BASE, UPLOADS_BASE } from '../../../lib/api';
 
 export default function AdminSettingsPage() {
   const [form, setForm] = useState({
@@ -277,13 +277,23 @@ export default function AdminSettingsPage() {
               accept="image/png,image/jpeg,image/webp"
               onChange={(e) => setSigFile(e.target.files?.[0] || null)}
             />
-            <button
-              type="submit"
-              disabled={!sigFile}
-              className="bg-slate-900 text-white px-4 py-1.5 rounded text-xs disabled:opacity-50 cursor-pointer"
-            >
-              Upload Signature
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="submit"
+                disabled={!sigFile}
+                className="bg-[#0e2a33] text-white px-4 py-1.5 rounded-lg text-xs disabled:opacity-50 cursor-pointer"
+              >
+                Upload Signature
+              </button>
+              <a
+                href={`${API_BASE}/admin/settings/sample-certificate`}
+                target="_blank"
+                rel="noreferrer"
+                className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-100"
+              >
+                Preview Sample Certificate PDF ↗
+              </a>
+            </div>
           </form>
         </div>
       </div>
