@@ -69,7 +69,7 @@ export default async function InternshipDetailPage({ params }) {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-5xl mx-auto">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
@@ -83,30 +83,30 @@ export default async function InternshipDetailPage({ params }) {
       />
 
       <div className="bg-white border border-cyan-100 rounded-2xl overflow-hidden shadow-sm grid grid-cols-1 md:grid-cols-3">
-        <div className="md:col-span-2 p-6 space-y-4">
+        <div className="md:col-span-2 p-6 md:p-8 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold bg-cyan-50 text-cyan-800 px-2.5 py-1 rounded-md">
+            <span className="text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-1 rounded-full">
               {internship.category}
             </span>
-            <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">
+            <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">
               {internship.level}
             </span>
-            <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">
+            <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">
               {internship.duration}
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold text-slate-900">{internship.title}</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-[#0e2a33]">{internship.title}</h1>
           <p className="text-slate-600 text-sm leading-relaxed">{internship.description}</p>
 
           <EnrollButton internshipId={internship._id} slug={internship.slug} />
         </div>
-        <div className="hidden md:flex items-center justify-center bg-cyan-50/40 p-4">
+        <div className="hidden md:flex items-center justify-center bg-gradient-to-br from-cyan-50 to-teal-50 border-l border-cyan-100 p-6">
           <img
             src={getCategoryImage(internship.category)}
             alt={`${internship.title} - ${internship.category}`}
             loading="lazy"
-            className="w-full h-auto max-h-56 object-contain rounded-xl shadow-xs"
+            className="w-full max-w-[260px] h-auto object-contain rounded-xl shadow-md"
           />
         </div>
       </div>

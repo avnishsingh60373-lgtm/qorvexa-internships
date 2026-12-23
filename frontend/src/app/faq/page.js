@@ -49,19 +49,29 @@ export default function FaqPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4">
+    <div className="max-w-4xl mx-auto space-y-4">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <Breadcrumbs items={[{ label: 'FAQ' }]} />
       <h1 className="text-2xl font-bold text-[#0e2a33] mb-4">Frequently Asked Questions</h1>
-      {FAQS.map((item) => (
-        <div key={item.q} className="bg-white border border-cyan-100 rounded-xl p-5 shadow-xs">
-          <h2 className="font-bold text-base text-[#0e2a33] mb-1">{item.q}</h2>
-          <p className="text-sm text-slate-600">{item.a}</p>
-        </div>
-      ))}
+      <div className="space-y-3">
+        {FAQS.map((item, idx) => (
+          <div
+            key={item.q}
+            className="bg-white border border-cyan-100 border-l-4 border-l-cyan-600 rounded-xl p-5 shadow-xs flex items-start gap-4"
+          >
+            <span className="shrink-0 w-7 h-7 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-bold flex items-center justify-center mt-0.5">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <div>
+              <h2 className="font-bold text-base text-[#0e2a33] mb-1">{item.q}</h2>
+              <p className="text-sm text-slate-600 leading-relaxed">{item.a}</p>
+            </div>
+          </div>
+        ))}
+      </div>
       <div className="pt-4 flex flex-wrap gap-3 text-sm">
         <Link href="/internships" className="inline-flex items-center bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-xs">
           Browse Internships →
