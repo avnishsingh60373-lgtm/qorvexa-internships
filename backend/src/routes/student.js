@@ -184,14 +184,6 @@ router.get('/enrollments/:id/phases/:phaseNumber', async (req, res, next) => {
     }
 
     const isAdminSession = await hasValidAdminCookie(req);
-    if (isAdminSession && Array.isArray(enrollment.phases)) {
-      enrollment.phases = enrollment.phases.map((p) =>
-        p.status === 'Locked' ? { ...p, status: 'Unlocked' } : p
-      );
-      enrollment.adminUnlocked = true;
-    }
-
-    const isAdminSession = await hasValidAdminCookie(req);
     const phaseProgress = enrollment.phases.find((p) => p.phaseNumber === phaseNumber);
     if (!phaseProgress || (phaseProgress.status === 'Locked' && !isAdminSession)) {
       return res.status(403).json({
