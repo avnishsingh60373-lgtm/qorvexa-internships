@@ -83,9 +83,9 @@ export default function Navbar() {
   return (
     <>
       <header className="bg-white/95 backdrop-blur border-b border-cyan-200 fixed top-0 left-0 right-0 z-40 shadow-sm">
-        <div className="w-full px-4 h-16 flex items-center justify-between gap-4">
+        <div className="w-full px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Far Left Corner: 3-line Menu Button + Brand */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               ref={toggleBtnRef}
               type="button"
@@ -93,7 +93,7 @@ export default function Navbar() {
               onMouseEnter={handleHoverOpen}
               onMouseLeave={handleHoverLeave}
               aria-label="Toggle Navigation Menu"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
+              className="shrink-0 inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
             >
               {menuOpen ? (
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -106,28 +106,28 @@ export default function Navbar() {
               )}
             </button>
 
-            <Link href="/" className="font-bold text-lg text-[#0e2a33] tracking-tight flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-sm font-extrabold shadow-sm">
+            <Link href="/" className="font-bold text-[15px] sm:text-lg text-[#0e2a33] tracking-tight flex items-center gap-2 whitespace-nowrap truncate">
+              <span className="shrink-0 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-xs sm:text-sm font-extrabold shadow-sm">
                 Q
               </span>
-              <span>Qorvexa Internships</span>
+              <span className="truncate">Qorvexa Internships</span>
             </Link>
           </div>
 
           {/* Far Right Corner: Auth / Dashboard Quick Actions */}
-          <div className="flex items-center gap-2.5 text-sm">
+          <div className="shrink-0 flex items-center gap-1.5 sm:gap-2.5 text-xs sm:text-sm">
             {user ? (
               <>
                 <Link
                   href="/dashboard"
-                  className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
+                  className="bg-cyan-600 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
                 >
                   Dashboard
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="text-slate-600 hover:text-red-600 px-2.5 py-1.5 rounded-lg hover:bg-red-50 cursor-pointer font-medium"
+                  className="text-slate-600 hover:text-red-600 px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-red-50 cursor-pointer font-medium"
                 >
                   Logout
                 </button>
@@ -136,13 +136,13 @@ export default function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="text-cyan-800 hover:text-cyan-950 px-3 py-1.5 rounded-lg hover:bg-cyan-50 font-medium"
+                  className="text-cyan-800 hover:text-cyan-950 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-cyan-50 font-medium"
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
-                  className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
+                  className="bg-cyan-600 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-sm"
                 >
                   Register
                 </Link>
@@ -224,6 +224,32 @@ export default function Navbar() {
           </div>
         </aside>
       )}
+
+      {/* Fixed Mobile Bottom Bar */}
+      <nav
+        aria-label="Mobile Quick Navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur border-t border-cyan-200 shadow-[0_-4px_12px_rgba(14,116,144,0.08)] grid grid-cols-4 items-center px-1 text-[11px] font-semibold"
+      >
+        {[
+          { href: '/', label: 'Home' },
+          { href: '/internships', label: 'Internships' },
+          { href: '/verify', label: 'Verify' },
+          { href: user ? '/dashboard' : '/login', label: user ? 'Dashboard' : 'Login' },
+        ].map((tab) => {
+          const active = pathname === tab.href;
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={`flex flex-col items-center justify-center py-1.5 rounded-lg mx-0.5 ${
+                active ? 'bg-cyan-600 text-white shadow-xs' : 'text-cyan-900 hover:bg-cyan-50'
+              }`}
+            >
+              <span>{tab.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </>
   );
 }

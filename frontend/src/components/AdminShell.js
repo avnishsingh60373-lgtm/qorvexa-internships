@@ -124,8 +124,8 @@ export default function AdminShell({ children }) {
   return (
     <>
       {/* Fixed Top Bar flush to top-left & top-right corners */}
-      <header className="fixed top-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur border-b border-cyan-200 px-4 flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-3">
+      <header className="fixed top-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur border-b border-cyan-200 px-3 sm:px-4 flex items-center justify-between gap-2 shadow-sm">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             ref={toggleBtnRef}
             type="button"
@@ -133,7 +133,7 @@ export default function AdminShell({ children }) {
             onMouseEnter={handleHoverOpen}
             onMouseLeave={handleHoverLeave}
             aria-label="Toggle Admin Menu"
-            className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
+            className="shrink-0 inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
           >
             {menuOpen ? (
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -145,22 +145,22 @@ export default function AdminShell({ children }) {
               </svg>
             )}
           </button>
-          <span className="font-bold text-lg text-[#0e2a33] tracking-tight flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-sm font-extrabold shadow-sm">
+          <span className="font-bold text-[15px] sm:text-lg text-[#0e2a33] tracking-tight flex items-center gap-2 whitespace-nowrap truncate">
+            <span className="shrink-0 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-xs sm:text-sm font-extrabold shadow-sm">
               A
             </span>
-            Qorvexa Admin Portal
+            <span className="truncate">Qorvexa Admin</span>
           </span>
         </div>
 
-        <div className="flex items-center gap-3 text-sm">
-          <Link href="/" className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-3.5 py-1.5 rounded-lg hover:bg-cyan-100 font-medium">
+        <div className="shrink-0 flex items-center gap-1.5 sm:gap-3 text-xs sm:text-sm">
+          <Link href="/" className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-2.5 sm:px-3.5 py-1.5 rounded-lg hover:bg-cyan-100 font-medium whitespace-nowrap">
             Public Site →
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="bg-red-50 text-red-700 px-3.5 py-1.5 rounded-lg hover:bg-red-100 font-medium cursor-pointer"
+            className="bg-red-50 text-red-700 px-2.5 sm:px-3.5 py-1.5 rounded-lg hover:bg-red-100 font-medium cursor-pointer"
           >
             Logout
           </button>
