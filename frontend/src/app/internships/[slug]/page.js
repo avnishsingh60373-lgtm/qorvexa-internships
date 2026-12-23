@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import Breadcrumbs from '../../../components/Breadcrumbs';
 import { API_BASE } from '../../../lib/api';
 import { buildMetadata, getSiteUrl } from '../../../lib/seo';
+import { getCategoryImage } from '../../../lib/categoryImages';
 import EnrollButton from './EnrollButton';
 
 export const revalidate = 30;
@@ -68,7 +69,7 @@ export default async function InternshipDetailPage({ params }) {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-4xl mx-auto">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
@@ -81,54 +82,57 @@ export default async function InternshipDetailPage({ params }) {
         ]}
       />
 
-      <div className="bg-white border border-slate-200 rounded p-6 space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium bg-blue-50 text-blue-800 px-2.5 py-1 rounded">
-            {internship.category}
-          </span>
-          <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded">
-            {internship.level}
-          </span>
-          <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded">
-            {internship.duration}
-          </span>
+      <div className="bg-white border border-cyan-100 rounded-2xl overflow-hidden shadow-sm grid grid-cols-1 md:grid-cols-3">
+        <div className="md:col-span-2 p-6 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold bg-cyan-50 text-cyan-800 px-2.5 py-1 rounded-md">
+              {internship.category}
+            </span>
+            <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">
+              {internship.level}
+            </span>
+            <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">
+              {internship.duration}
+            </span>
+          </div>
+
+          <h1 className="text-2xl font-bold text-slate-900">{internship.title}</h1>
+          <p className="text-slate-600 text-sm leading-relaxed">{internship.description}</p>
+
+          <EnrollButton internshipId={internship._id} slug={internship.slug} />
         </div>
-
-        <h1 className="text-2xl font-bold">{internship.title}</h1>
-        <p className="text-slate-700 text-sm leading-relaxed">{internship.description}</p>
-
-        <EnrollButton internshipId={internship._id} slug={internship.slug} />
+        <div className="hidden md:block">
+          <img
+            src={getCategoryImage(internship.category)}
+            alt={`${internship.title} - ${internship.category}`}
+            loading="lazy"
+            className="w-full h-full object-cover"
+          />
+        </div>
       </div>
 
       <div className="space-y-3">
-        <h2 className="text-xl font-bold">3 Required Project Phases</h2>
-        <p className="text-sm text-slate-600">
-          Phases unlock in sequence. You must pass Phase 1 before Phase 2 unlocks, and Phase 2
-          before Phase 3 unlocks.
-        </p>
+        <h2 className="text-xl font-bold text-slate-900">3 Required Project Phases</h2>
 
         {internship.phases
           .slice()
           .sort((a, b) => a.phaseNumber - b.phaseNumber)
           .map((phase) => (
-            <div key={phase.phaseNumber} className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm border-l-4 border-l-blue-700">
-              <p className="text-xs font-bold text-blue-700 uppercase tracking-wide mb-1">
+            <div key={phase.phaseNumber} className="bg-white border border-cyan-100 rounded-xl p-5 shadow-sm border-l-4 border-l-cyan-600">
+              <p className="text-xs font-bold text-cyan-700 uppercase tracking-wide mb-1">
                 Phase 0{phase.phaseNumber}
               </p>
-              <h3 className="font-bold text-base text-slate-900 mb-2">{phase.title}</h3>
-              <p className="text-sm text-slate-700 mb-2 leading-relaxed">{phase.taskDescription}</p>
-              <p className="text-xs text-slate-500">
-                <strong>Deliverables:</strong> {phase.deliverables}
-              </p>
+              <h3 className="font-bold text-base text-slate-900 mb-1.5">{phase.title}</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">{phase.taskDescription}</p>
             </div>
           ))}
       </div>
 
       <div className="flex flex-wrap gap-4 text-sm pt-2">
-        <Link href="/internships" className="text-blue-700 hover:underline">
+        <Link href="/internships" className="text-cyan-700 font-medium hover:underline">
           ← Browse More Internships
         </Link>
-        <Link href="/faq" className="text-blue-700 hover:underline">
+        <Link href="/faq" className="text-cyan-700 font-medium hover:underline">
           Read Internship FAQ →
         </Link>
       </div>

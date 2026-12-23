@@ -102,33 +102,33 @@ export default function EnrollmentWorkspacePage() {
     videoLang === 'hindi' ? hindiId || englishId : englishId || hindiId;
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-4xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Link href="/dashboard" className="text-sm text-blue-700 hover:underline">
+          <Link href="/dashboard" className="text-sm text-cyan-700 font-medium hover:underline">
             ← Back to Dashboard
           </Link>
-          <h1 className="text-2xl font-bold mt-1">{internship.title}</h1>
+          <h1 className="text-2xl font-bold text-slate-900 mt-1">{internship.title}</h1>
         </div>
 
         {enrollment.allPhasesPassed ? (
           certificate ? (
             <a
               href={`${API_BASE}/student/certificates/${certificate._id}/download`}
-              className="bg-green-700 text-white px-4 py-2 rounded text-sm font-medium hover:bg-green-800"
+              className="bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-800 shadow-sm"
             >
               Download Certificate PDF
             </a>
           ) : (
             <Link
               href={`/dashboard/enrollments/${id}/payment`}
-              className="bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-800"
+              className="bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-cyan-700 shadow-sm"
             >
               {payment ? `Payment (${payment.status})` : `Unlock Certificate (Rs ${feeInr})`}
             </Link>
           )
         ) : (
-          <span className="text-xs bg-slate-100 text-slate-600 px-3 py-1.5 rounded">
+          <span className="text-xs bg-cyan-50 border border-cyan-200 text-cyan-800 px-3 py-1.5 rounded-lg font-medium">
             Complete all 3 phases to unlock Payment
           </span>
         )}
@@ -145,12 +145,12 @@ export default function EnrollmentWorkspacePage() {
               type="button"
               disabled={isLocked}
               onClick={() => selectPhase(p.phaseNumber)}
-              className={`p-3 rounded-lg border text-left ${
-                isActive ? 'border-blue-700 bg-blue-50' : 'border-slate-200 bg-white'
-              } ${isLocked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-blue-400'}`}
+              className={`p-3.5 rounded-xl border text-left ${
+                isActive ? 'border-cyan-600 bg-cyan-50 shadow-sm' : 'border-cyan-100 bg-white'
+              } ${isLocked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-cyan-400'}`}
             >
-              <p className="text-xs font-bold">Phase {p.phaseNumber}</p>
-              <p className="text-xs text-slate-600">{p.status}</p>
+              <p className="text-xs font-bold text-slate-900">Phase {p.phaseNumber}</p>
+              <p className="text-xs text-cyan-700 font-medium">{p.status}</p>
             </button>
           );
         })}
@@ -158,27 +158,27 @@ export default function EnrollmentWorkspacePage() {
 
       {/* Active Phase Content */}
       {currentProgress?.status === 'Locked' ? (
-        <div className="bg-slate-100 border border-slate-200 rounded-xl p-6 text-sm text-slate-700">
+        <div className="bg-white border border-cyan-100 rounded-xl p-6 text-sm text-slate-700 shadow-sm">
           {activePhase === 1
             ? 'Phase 1 is locked. Please wait for the administrator to unlock Phase 1 for your enrollment.'
             : `Phase ${activePhase} is locked. Complete Phase ${activePhase - 1} first.`}
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-sm">
+        <div className="bg-white border border-cyan-100 rounded-2xl p-6 space-y-5 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
-              <p className="text-xs font-semibold text-blue-700 uppercase">
+              <p className="text-xs font-bold text-cyan-700 uppercase tracking-wide">
                 Phase {activePhase}
               </p>
-              <h2 className="text-lg font-bold">{currentDef?.title}</h2>
+              <h2 className="text-lg font-bold text-slate-900">{currentDef?.title}</h2>
             </div>
-            <span className="text-xs px-2.5 py-1 rounded font-medium bg-slate-100">
+            <span className="text-xs px-3 py-1 rounded-full font-semibold bg-cyan-50 text-cyan-800">
               {currentProgress?.status}
             </span>
           </div>
 
           {/* Admin-Provided Tutorial Video (Hindi / English) */}
-          <div className="space-y-3 bg-slate-50 border border-slate-200 rounded-lg p-4">
+          <div className="space-y-3 bg-cyan-50/50 border border-cyan-100 rounded-xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-bold text-slate-900">
                 Tutorial Video
@@ -189,9 +189,9 @@ export default function EnrollmentWorkspacePage() {
                     <button
                       type="button"
                       onClick={() => setVideoLang('hindi')}
-                      className={`px-3 py-1 rounded font-medium cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
                         videoLang === 'hindi' || !englishId
-                          ? 'bg-blue-700 text-white'
+                          ? 'bg-cyan-600 text-white shadow-sm'
                           : 'bg-white border border-slate-300 text-slate-700'
                       }`}
                     >
@@ -202,9 +202,9 @@ export default function EnrollmentWorkspacePage() {
                     <button
                       type="button"
                       onClick={() => setVideoLang('english')}
-                      className={`px-3 py-1 rounded font-medium cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
                         videoLang === 'english' || !hindiId
-                          ? 'bg-blue-700 text-white'
+                          ? 'bg-cyan-600 text-white shadow-sm'
                           : 'bg-white border border-slate-300 text-slate-700'
                       }`}
                     >
@@ -215,7 +215,7 @@ export default function EnrollmentWorkspacePage() {
               )}
             </div>
             {activeVideoId ? (
-              <div className="aspect-video w-full max-w-2xl bg-black rounded overflow-hidden border border-slate-200">
+              <div className="aspect-video w-full max-w-3xl mx-auto bg-black rounded-lg overflow-hidden border border-cyan-200 shadow-sm">
                 <iframe
                   src={`https://www.youtube.com/embed/${activeVideoId}`}
                   title={`Phase ${activePhase} Tutorial Video`}
@@ -226,8 +226,7 @@ export default function EnrollmentWorkspacePage() {
               </div>
             ) : (
               <p className="text-xs text-slate-600">
-                No Hindi or English YouTube tutorial has been added for this phase yet. Admin can
-                paste the YouTube links in <strong>Admin → Internships → Edit</strong>.
+                No Hindi or English YouTube tutorial has been added for this phase yet.
               </p>
             )}
           </div>
@@ -268,7 +267,7 @@ export default function EnrollmentWorkspacePage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-blue-700 text-white px-5 py-2.5 rounded text-sm font-medium hover:bg-blue-800 disabled:opacity-50 cursor-pointer"
+                className="bg-cyan-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-sm"
               >
                 {submitting
                   ? 'Submitting...'

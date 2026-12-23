@@ -42,7 +42,7 @@ export default function EnrollButton({ internshipId, slug }) {
         type="button"
         onClick={handleEnroll}
         disabled={enrolling}
-        className="bg-blue-700 text-white px-5 py-2.5 rounded font-medium hover:bg-blue-800 disabled:opacity-50 cursor-pointer"
+        className="bg-cyan-600 text-white px-6 py-2.5 rounded-lg font-semibold text-sm hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-sm"
       >
         {enrolling ? 'Enrolling...' : 'Enroll in This Internship'}
       </button>
