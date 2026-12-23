@@ -3,7 +3,7 @@ import { buildMetadata } from '../../lib/seo';
 
 export async function generateMetadata() {
   return buildMetadata({
-    title: 'Refund Policy | Qorvexa Internships',
+    title: 'Qorvexa Internships | Refund Policy',
     description:
       'Refund policy for Qorvexa Internships manual UPI certification fee and duplicate payment handling.',
     path: '/refund-policy',

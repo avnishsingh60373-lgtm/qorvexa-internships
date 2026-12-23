@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
   return buildMetadata({
-    title: 'Internship Blog & Guides | Qorvexa Internships',
+    title: 'Qorvexa Internships | Internship Blog & Guides',
     description:
       'Read guides, project tutorials, and career tips for Python, Web Dev, Machine Learning, and virtual internships.',
     path: '/blog',

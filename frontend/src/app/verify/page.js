@@ -9,7 +9,7 @@ export async function generateMetadata({ searchParams }) {
   const hasCertParam = Boolean(sp?.cert && String(sp.cert).trim());
 
   return buildMetadata({
-    title: 'Verify Certificate | Qorvexa Internships',
+    title: 'Qorvexa Internships | Verify Certificate',
     description:
       'Verify the authenticity of any Qorvexa Internships certificate using its unique QRX serial number or QR code.',
     path: '/verify',

@@ -4,7 +4,7 @@ import { buildMetadata } from '../../lib/seo';
 
 export async function generateMetadata() {
   return buildMetadata({
-    title: 'About Us | Qorvexa Internships',
+    title: 'Qorvexa Internships | About Us',
     description:
       'About Qorvexa Internships — project-based virtual internships with real GitHub deliverables and verifiable certificates.',
     path: '/about',

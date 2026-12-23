@@ -3,7 +3,7 @@ import { buildMetadata } from '../../lib/seo';
 
 export async function generateMetadata() {
   return buildMetadata({
-    title: 'Privacy Policy | Qorvexa Internships',
+    title: 'Qorvexa Internships | Privacy Policy',
     description:
       'Privacy policy for Qorvexa Internships covering student data, httpOnly cookies, and certificate verification privacy.',
     path: '/privacy',

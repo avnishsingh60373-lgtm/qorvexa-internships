@@ -24,13 +24,13 @@ export async function generateMetadata({ params }) {
   const post = await getPost(slug);
   if (!post) {
     return buildMetadata({
-      title: 'Blog Article | Qorvexa Internships',
+      title: 'Qorvexa Internships | Blog Article',
       description: 'Read internship guides and articles on Qorvexa Internships.',
       path: `/blog/${slug}`,
     });
   }
   return buildMetadata({
-    title: `${post.title} | Qorvexa`,
+    title: `Qorvexa Internships | ${post.title}`,
     description: post.metaDescription,
     path: `/blog/${post.slug}`,
     type: 'article',

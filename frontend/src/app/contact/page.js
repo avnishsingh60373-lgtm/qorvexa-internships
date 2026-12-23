@@ -5,7 +5,7 @@ import ContactClient from './ContactClient';
 
 export async function generateMetadata() {
   return buildMetadata({
-    title: 'Contact Us | Qorvexa Internships',
+    title: 'Qorvexa Internships | Contact Us',
     description:
       'Contact Qorvexa Internships for questions about virtual internships, payments, or certificates.',
     path: '/contact',

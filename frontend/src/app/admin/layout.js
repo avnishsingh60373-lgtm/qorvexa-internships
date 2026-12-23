@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Admin Portal | Qorvexa Internships',
+  title: 'Qorvexa Internships | Admin Portal',
   robots: { index: false, follow: false },
 };
 

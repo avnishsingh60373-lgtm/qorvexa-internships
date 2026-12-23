@@ -3,7 +3,7 @@ import { buildMetadata } from '../../lib/seo';
 
 export async function generateMetadata() {
   return buildMetadata({
-    title: 'Terms of Service | Qorvexa Internships',
+    title: 'Qorvexa Internships | Terms of Service',
     description:
       'Terms of Service for Qorvexa Internships covering project originality, UTR submissions, and certificate policies.',
     path: '/terms',

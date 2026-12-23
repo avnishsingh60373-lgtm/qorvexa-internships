@@ -25,14 +25,14 @@ export async function generateMetadata({ params }) {
   const data = await fetchInternship(slug);
   if (!data || !data.internship) {
     return buildMetadata({
-      title: 'Internship Details | Qorvexa Internships',
+      title: 'Qorvexa Internships | Internship Details',
       description: 'Explore 3-phase project internship details on Qorvexa Internships.',
       path: `/internships/${slug}`,
     });
   }
   const item = data.internship;
   return buildMetadata({
-    title: `${item.title} | Qorvexa`,
+    title: `Qorvexa Internships | ${item.title}`,
     description: item.description,
     path: `/internships/${item.slug}`,
   });

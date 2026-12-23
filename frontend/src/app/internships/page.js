@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
   return buildMetadata({
-    title: 'Browse 50+ Internships | Qorvexa Internships',
+    title: 'Qorvexa Internships | Browse 50+ Internships',
     description:
       'Explore 50+ project-based virtual internships in Web Dev, Python, Java, ML, Cloud, Cyber Security, and more.',
     path: '/internships',
