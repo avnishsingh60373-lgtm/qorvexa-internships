@@ -20,7 +20,7 @@ export default function AdminSettingsPage() {
     announcementEnabled: false,
     announcementText: '',
     signatoryName: 'AS . Rathore',
-    signatoryTitle: 'Founder & Program Head, Qorvexa Internships',
+    signatoryTitle: 'Founder & Program Head',
     certificateTheme: 'navy',
   });
   const [razorpayKeysConfigured, setRazorpayKeysConfigured] = useState(false);
@@ -50,7 +50,7 @@ export default function AdminSettingsPage() {
         announcementEnabled: Boolean(s.announcementEnabled),
         announcementText: s.announcementText || '',
         signatoryName: s.signatoryName || 'AS . Rathore',
-        signatoryTitle: s.signatoryTitle || 'Founder & Program Head, Qorvexa Internships',
+        signatoryTitle: s.signatoryTitle || 'Founder & Program Head',
         certificateTheme: s.certificateTheme || 'navy',
       });
       setRazorpayKeysConfigured(Boolean(d.razorpayKeysConfigured));
