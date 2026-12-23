@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiFetch, API_BASE } from '../../lib/api';
 import { showToast } from '../../components/Toast';
+import { DashboardSkeleton } from '../../components/Skeleton';
 
 export default function StudentDashboardPage() {
   const router = useRouter();
@@ -59,11 +60,35 @@ export default function StudentDashboardPage() {
     loadDashboard();
   }
 
-  if (loading) return <p className="text-sm text-slate-600">Loading your dashboard...</p>;
+  if (loading) return <DashboardSkeleton />;
   if (!data) return null;
 
   const { user, enrollments, payments, certificates, notifications, bookmarks = [] } = data;
   const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  const passedPhasesCount = enrollments.reduce(
+    (sum, e) =>
+      sum +
+      (e.phase1?.status === 'passed' ? 1 : 0) +
+      (e.phase2?.status === 'passed' ? 1 : 0) +
+      (e.phase3?.status === 'passed' ? 1 : 0),
+    0
+  );
+
+  const badges = [
+    { id: 'first-step', label: 'First Step', desc: 'Enrolled in a track', unlocked: enrollments.length >= 1, icon: '🚀' },
+    { id: 'phase-1', label: 'Phase 1 Finisher', desc: 'Passed Phase 1', unlocked: enrollments.some((e) => e.phase1?.status === 'passed'), icon: '⚡' },
+    { id: 'fast-builder', label: 'Fast Builder', desc: 'All 3 phases passed', unlocked: enrollments.some((e) => e.phase1?.status === 'passed' && e.phase2?.status === 'passed' && e.phase3?.status === 'passed'), icon: '🏆' },
+    { id: 'graduate', label: 'Verified Graduate', desc: 'Earned a certificate', unlocked: certificates.length >= 1, icon: '🎓' },
+    { id: 'ambassador', label: 'Campus Ambassador', desc: 'Referred 1+ student', unlocked: (user.referralCount || 0) >= 1, icon: '🌟' },
+  ];
+
+  function copyReferralLink() {
+    if (!user.referralCode) return;
+    const url = `${window.location.origin}/register?ref=${encodeURIComponent(user.referralCode)}`;
+    navigator.clipboard?.writeText(url);
+    showToast('Referral link copied to clipboard!');
+  }
 
   return (
     <div className="space-y-8">
@@ -80,6 +105,62 @@ export default function StudentDashboardPage() {
         >
           + Enroll in New Internship
         </Link>
+      </div>
+
+      {/* Milestone Badges & Campus Ambassador Referral Strip */}
+      <div className="grid lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2 bg-white border border-cyan-100 rounded-xl p-5 shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-[#0e2a33]">Milestone Badges &amp; Progress</h2>
+            <span className="text-xs font-semibold text-cyan-800 bg-cyan-50 border border-cyan-200 px-2.5 py-0.5 rounded-full">
+              {passedPhasesCount} Phase{passedPhasesCount === 1 ? '' : 's'} Completed
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {badges.map((b) => (
+              <div
+                key={b.id}
+                className={`rounded-lg border p-2.5 text-center transition ${
+                  b.unlocked
+                    ? 'bg-cyan-50/70 border-cyan-300 text-[#0e2a33]'
+                    : 'bg-slate-50 border-slate-200 text-slate-400 opacity-70'
+                }`}
+              >
+                <div className="text-xl mb-1">{b.icon}</div>
+                <p className="text-xs font-semibold leading-tight">{b.label}</p>
+                <p className="text-[10px] mt-0.5 leading-tight">{b.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-gradient-to-br from-cyan-50 to-white border border-cyan-200 rounded-xl p-5 shadow-xs flex flex-col justify-between space-y-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-cyan-800">Campus Ambassador</p>
+            <h2 className="text-base font-bold text-[#0e2a33] mt-0.5">Invite Classmates</h2>
+            <p className="text-xs text-slate-600 mt-1">
+              Share your referral code when classmates register.
+            </p>
+          </div>
+          <div className="flex items-center justify-between bg-white border border-cyan-200 rounded-lg px-3 py-2">
+            <div>
+              <p className="text-[10px] uppercase text-slate-500 font-semibold">Your Code</p>
+              <p className="font-mono text-sm font-bold text-cyan-900">{user.referralCode || 'QRX-PENDING'}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-[10px] uppercase text-slate-500 font-semibold">Referrals</p>
+              <p className="text-sm font-bold text-emerald-700">{user.referralCount || 0}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={copyReferralLink}
+            disabled={!user.referralCode}
+            className="w-full bg-cyan-600 text-white py-2 rounded-lg text-xs font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer"
+          >
+            Copy Referral Link
+          </button>
+        </div>
       </div>
 
       {/* Enrolled Internships */}

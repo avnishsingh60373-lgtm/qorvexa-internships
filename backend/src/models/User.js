@@ -14,6 +14,9 @@ const userSchema = new mongoose.Schema(
     resetTokenHash: { type: String, default: null },
     resetTokenExpiresAt: { type: Date, default: null },
     bookmarks: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Internship' }],
+    referralCode: { type: String, unique: true, sparse: true, trim: true },
+    referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    referralCount: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

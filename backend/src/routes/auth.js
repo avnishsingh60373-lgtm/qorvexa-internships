@@ -40,16 +40,29 @@ const registerSchema = z.object({
   phone: z.string().min(10, 'Phone number must be at least 10 digits').max(20),
   college: z.string().min(2, 'College/Institution name is required').max(150),
   password: z.string().min(6, 'Password must be at least 6 characters').max(100),
+  referralCode: z.string().max(32).optional().default(''),
 });
+
+function generateReferralCode() {
+  return `QRX-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+}
 
 router.post('/register', authLimiter, validateBody(registerSchema), async (req, res, next) => {
   try {
-    const { name, email, phone, college, password } = req.validatedBody;
+    const { name, email, phone, college, password, referralCode } = req.validatedBody;
     const normalizedEmail = email.toLowerCase().trim();
 
     let existing = await User.findOne({ email: normalizedEmail });
     if (existing && existing.isEmailVerified) {
       return res.status(409).json({ error: 'An account with this email already exists. Please log in.' });
+    }
+
+    let referrer = null;
+    if (referralCode && referralCode.trim()) {
+      referrer = await User.findOne({
+        referralCode: referralCode.trim().toUpperCase(),
+        isEmailVerified: true,
+      }).select('_id');
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
@@ -65,6 +78,8 @@ router.post('/register', authLimiter, validateBody(registerSchema), async (req, 
       existing.otpCodeHash = otpCodeHash;
       existing.otpExpiresAt = otpExpiresAt;
       existing.otpAttempts = 0;
+      if (!existing.referralCode) existing.referralCode = generateReferralCode();
+      if (referrer && !existing.referredBy) existing.referredBy = referrer._id;
       await existing.save();
     } else {
       existing = await User.create({
@@ -77,6 +92,8 @@ router.post('/register', authLimiter, validateBody(registerSchema), async (req, 
         otpCodeHash,
         otpExpiresAt,
         otpAttempts: 0,
+        referralCode: generateReferralCode(),
+        referredBy: referrer ? referrer._id : null,
       });
     }
 
@@ -140,6 +157,10 @@ router.post('/verify-otp', otpLimiter, validateBody(verifyOtpSchema), async (req
     user.otpExpiresAt = null;
     user.otpAttempts = 0;
     await user.save();
+
+    if (user.referredBy) {
+      await User.findByIdAndUpdate(user.referredBy, { $inc: { referralCount: 1 } });
+    }
 
     setStudentCookie(res, user._id.toString());
     return res.json({

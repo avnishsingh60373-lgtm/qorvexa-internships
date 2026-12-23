@@ -1,0 +1,17 @@
+{
+  "name": "Qorvexa Internships",
+  "short_name": "Qorvexa",
+  "description": "Project-based virtual internships with 3 GitHub & video phases and QR-verified certificates.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ecfeff",
+  "theme_color": "#0e7490",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -176,6 +176,7 @@ function buildPhases(title, category) {
     {
       phaseNumber: 1,
       title: `Foundation & Architecture Setup (${title})`,
+      question: `Q1: How do you initialize the core architecture and foundational modules for "${title}" (${category})? Answer by building the starter project in a public GitHub repo with a clean folder structure and README.`,
       taskDescription: `Set up the project repository, define the core architecture for "${title}" in ${category}, implement the foundational modules, and document setup instructions in README.md.`,
       deliverables: 'Public GitHub repository with clean commit history and README.md.',
       youtubeUrlHindi: v1.hindi,
@@ -184,6 +185,7 @@ function buildPhases(title, category) {
     {
       phaseNumber: 2,
       title: `Core Feature Implementation & Validation`,
+      question: `Q2: How do you implement the primary functional workflows, data validation, and edge-case handling for "${title}"? Answer by committing the working features and checks to your GitHub repo.`,
       taskDescription: `Build the primary functional workflows, data persistence/processing, and server-side or unit validation for "${title}". Include error handling and edge-case checks.`,
       deliverables: 'Updated GitHub repository with working core features.',
       youtubeUrlHindi: v2.hindi,
@@ -192,6 +194,7 @@ function buildPhases(title, category) {
     {
       phaseNumber: 3,
       title: `Testing, Optimization & Final Deployment`,
+      question: `Q3: How do you test, optimize, and prepare "${title}" for production deployment? Answer by pushing your final polished codebase, .env.example, and run guide to GitHub.`,
       taskDescription: `Add automated tests or verification scripts, optimize performance and security for "${title}", and prepare a complete end-to-end project.`,
       deliverables: 'Final GitHub release/branch with tests and documentation.',
       youtubeUrlHindi: v3.hindi,

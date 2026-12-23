@@ -282,11 +282,14 @@ router.post(
         });
       }
 
-      const repoCheck = await verifyGitHubRepoExists(parsedGithub.owner, parsedGithub.repo);
-      if (!repoCheck.ok) {
-        return res.status(400).json({
-          error: repoCheck.reason || 'GitHub repository not found or is private.',
-        });
+      const settings = await Settings.getGlobal();
+      if (!settings.autoInspect || settings.manualReview) {
+        const repoCheck = await verifyGitHubRepoExists(parsedGithub.owner, parsedGithub.repo);
+        if (!repoCheck.ok) {
+          return res.status(400).json({
+            error: repoCheck.reason || 'GitHub repository not found or is private.',
+          });
+        }
       }
       const cleanGithubUrl = parsedGithub.url;
 
@@ -312,8 +315,6 @@ router.post(
       if (phase.status === 'Passed') {
         return res.status(400).json({ error: `Phase ${phaseNumber} has already passed.` });
       }
-
-      const settings = await Settings.getGlobal();
 
       phase.githubUrl = cleanGithubUrl;
       phase.submittedAt = new Date();

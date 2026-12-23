@@ -171,7 +171,7 @@ router.get('/students', async (req, res, next) => {
 
     const [users, enrollCounts, certCounts] = await Promise.all([
       User.find(filter)
-        .select('name email phone college isEmailVerified createdAt')
+        .select('name email phone college isEmailVerified referralCode referralCount createdAt')
         .sort({ createdAt: -1 })
         .limit(300)
         .lean(),
@@ -395,6 +395,7 @@ const internshipSchema = z.object({
       z.object({
         phaseNumber: z.number().int().min(1).max(3),
         title: z.string().min(3),
+        question: z.string().optional().default(''),
         taskDescription: z.string().min(10),
         deliverables: z.string().min(3),
         youtubeUrlHindi: z.string().optional().default(''),
@@ -1100,6 +1101,7 @@ const settingsSchema = z.object({
   upiId: z.string().min(3, 'UPI ID is required').max(100),
   feeInr: z.coerce.number().min(0, 'Fee must be 0 or greater').max(100000),
   manualReview: z.boolean(),
+  autoInspect: z.boolean().optional().default(true),
   showComplimentaryPublicly: z.boolean(),
   razorpayEnabled: z.boolean().optional().default(false),
   contactEmail: z.string().email('Valid contact email is required'),

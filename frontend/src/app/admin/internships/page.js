@@ -14,9 +14,9 @@ const EMPTY_FORM = {
   feeInr: '',
   isActive: true,
   phases: [
-    { phaseNumber: 1, title: '', taskDescription: '', deliverables: 'Public GitHub Repository', youtubeUrlHindi: '', youtubeUrlEnglish: '' },
-    { phaseNumber: 2, title: '', taskDescription: '', deliverables: 'Public GitHub Repository', youtubeUrlHindi: '', youtubeUrlEnglish: '' },
-    { phaseNumber: 3, title: '', taskDescription: '', deliverables: 'Public GitHub Repository', youtubeUrlHindi: '', youtubeUrlEnglish: '' },
+    { phaseNumber: 1, title: '', question: '', taskDescription: '', deliverables: 'Public GitHub Repository', youtubeUrlHindi: '', youtubeUrlEnglish: '' },
+    { phaseNumber: 2, title: '', question: '', taskDescription: '', deliverables: 'Public GitHub Repository', youtubeUrlHindi: '', youtubeUrlEnglish: '' },
+    { phaseNumber: 3, title: '', question: '', taskDescription: '', deliverables: 'Public GitHub Repository', youtubeUrlHindi: '', youtubeUrlEnglish: '' },
   ],
 };
 
@@ -204,6 +204,13 @@ export default function AdminInternshipsPage() {
                   value={p.title}
                   onChange={(e) => updatePhase(idx, 'title', e.target.value)}
                   className="w-full border border-slate-300 rounded px-3 py-1.5"
+                />
+                <input
+                  type="text"
+                  placeholder={`Phase ${p.phaseNumber} Project Question (students answer with GitHub repo)`}
+                  value={p.question || ''}
+                  onChange={(e) => updatePhase(idx, 'question', e.target.value)}
+                  className="w-full border border-cyan-200 rounded px-3 py-1.5"
                 />
                 <textarea
                   rows={2}

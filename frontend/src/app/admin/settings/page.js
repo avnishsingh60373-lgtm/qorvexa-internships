@@ -9,6 +9,7 @@ export default function AdminSettingsPage() {
     upiId: '',
     feeInr: 59,
     manualReview: false,
+    autoInspect: true,
     showComplimentaryPublicly: false,
     razorpayEnabled: false,
     contactEmail: '',
@@ -33,6 +34,7 @@ export default function AdminSettingsPage() {
         upiId: s.upiId || '',
         feeInr: s.feeInr ?? 59,
         manualReview: Boolean(s.manualReview),
+        autoInspect: s.autoInspect !== false,
         showComplimentaryPublicly: Boolean(s.showComplimentaryPublicly),
         razorpayEnabled: Boolean(s.razorpayEnabled),
         contactEmail: s.contactEmail || '',
@@ -195,6 +197,15 @@ export default function AdminSettingsPage() {
               />
             </div>
           </div>
+
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.autoInspect}
+              onChange={(e) => setForm({ ...form, autoInspect: e.target.checked })}
+            />
+            <span>Auto-Inspect GitHub Links (auto-pass valid github.com/user/repo links directly to next phase)</span>
+          </label>
 
           <label className="flex items-center gap-2 cursor-pointer">
             <input

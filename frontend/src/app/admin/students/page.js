@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import AdminShell from '../../../components/AdminShell';
 import { apiFetch, API_BASE } from '../../../lib/api';
 import { showToast } from '../../../components/Toast';
+import { TableSkeleton } from '../../../components/Skeleton';
 
 export default function AdminStudentsPage() {
   const [allStudents, setAllStudents] = useState([]);
@@ -122,19 +123,20 @@ export default function AdminStudentsPage() {
                 <th className="p-3">Verified</th>
                 <th className="p-3">Enrollments</th>
                 <th className="p-3">Certificates</th>
+                <th className="p-3">Referrals</th>
                 <th className="p-3">Joined</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="p-6 text-center text-slate-500">
-                    Loading students...
+                  <td colSpan={9} className="p-0">
+                    <TableSkeleton rows={6} />
                   </td>
                 </tr>
               ) : students.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="p-6 text-center text-slate-500">
+                  <td colSpan={9} className="p-6 text-center text-slate-500">
                     No students found.
                   </td>
                 </tr>
@@ -161,6 +163,10 @@ export default function AdminStudentsPage() {
                     </td>
                     <td className="p-3 font-semibold text-cyan-800">{st.enrollmentsCount}</td>
                     <td className="p-3 font-semibold text-emerald-700">{st.certificatesCount}</td>
+                    <td className="p-3 text-xs">
+                      <span className="font-mono font-semibold text-cyan-900">{st.referralCode || '-'}</span>
+                      <span className="ml-1.5 text-slate-500">({st.referralCount || 0})</span>
+                    </td>
                     <td className="p-3 text-xs text-slate-500">
                       {new Date(st.createdAt).toLocaleDateString('en-IN')}
                     </td>

@@ -19,6 +19,7 @@ const phaseDefinitionSchema = new mongoose.Schema(
   {
     phaseNumber: { type: Number, required: true, enum: [1, 2, 3] },
     title: { type: String, required: true, trim: true },
+    question: { type: String, default: '', trim: true },
     taskDescription: { type: String, required: true, trim: true },
     deliverables: { type: String, required: true, trim: true },
     youtubeUrlHindi: { type: String, default: '', trim: true },

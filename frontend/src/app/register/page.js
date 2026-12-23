@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiFetch } from '../../lib/api';
@@ -15,7 +15,20 @@ export default function RegisterPage() {
     phone: '',
     college: '',
     password: '',
+    referralCode: '',
   });
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get('ref');
+      if (ref) {
+        setForm((prev) => ({ ...prev, referralCode: ref.trim().toUpperCase() }));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -141,6 +154,16 @@ export default function RegisterPage() {
               minLength={6}
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">Referral Code (Optional)</label>
+            <input
+              type="text"
+              placeholder="e.g. QRX-A1B2C3"
+              value={form.referralCode}
+              onChange={(e) => setForm({ ...form, referralCode: e.target.value.toUpperCase() })}
+              className="w-full border border-slate-300 rounded px-3 py-2 text-sm uppercase"
             />
           </div>
           <button

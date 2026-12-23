@@ -8,6 +8,7 @@ const settingsSchema = new mongoose.Schema(
     signaturePath: { type: String, default: '' },
     feeInr: { type: Number, default: 59, min: 0 },
     manualReview: { type: Boolean, default: false },
+    autoInspect: { type: Boolean, default: true },
     showComplimentaryPublicly: { type: Boolean, default: false },
     razorpayEnabled: { type: Boolean, default: false },
     contactEmail: { type: String, default: 'support@qorvexa.in', trim: true },

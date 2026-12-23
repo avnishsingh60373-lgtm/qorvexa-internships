@@ -41,6 +41,11 @@ export async function generateMetadata() {
     metadataBase: new URL(siteUrl),
     title: clampTitle(siteTitle),
     description: clampDescription(defaultDesc),
+    manifest: '/manifest.json',
+    icons: {
+      icon: '/icon.svg',
+      apple: '/icon.svg',
+    },
     openGraph: {
       title: clampTitle(siteTitle),
       description: clampDescription(defaultDesc),

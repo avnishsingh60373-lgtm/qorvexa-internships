@@ -251,6 +251,17 @@ export default function EnrollmentWorkspacePage() {
             )}
           </div>
 
+          {currentDef?.question && (
+            <div className="bg-cyan-50 border border-cyan-200 border-l-4 border-l-cyan-600 rounded-xl p-4 space-y-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-800">
+                Phase {activePhase} Project Question (Answer by building your GitHub project)
+              </p>
+              <p className="text-sm font-semibold text-[#0e2a33] leading-relaxed">
+                {currentDef.question}
+              </p>
+            </div>
+          )}
+
           <div className="space-y-2 text-sm text-slate-700">
             <p>{currentDef?.taskDescription}</p>
             <p className="text-xs text-slate-500">
