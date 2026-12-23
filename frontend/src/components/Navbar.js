@@ -251,8 +251,10 @@ export default function Navbar() {
               onClick={toggleTheme}
               className="flex items-center justify-between px-3 py-2 rounded-lg border border-cyan-200 text-slate-700 hover:bg-cyan-100/60 font-medium cursor-pointer"
             >
-              <span>{darkMode ? 'Light Mode' : 'Dark Mode'}</span>
-              <span>{darkMode ? '☀️' : '🌙'}</span>
+              <span>Dark Mode</span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-600 text-white">
+                {darkMode ? 'ON' : 'OFF'}
+              </span>
             </button>
             {user ? (
               <>
