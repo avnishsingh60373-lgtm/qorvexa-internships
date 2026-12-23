@@ -67,7 +67,7 @@ export default function RootLayout({ children }) {
     <html lang="en" className={`${plusJakarta.variable} ${spaceGrotesk.variable}`}>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
         <Navbar />
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">{children}</main>
+        <main className="flex-1 min-h-[calc(100dvh-4rem)] w-full max-w-6xl mx-auto px-4 py-8">{children}</main>
         <Footer />
         <ToastContainer />
       </body>
