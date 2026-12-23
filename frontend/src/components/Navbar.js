@@ -23,6 +23,7 @@ export default function Navbar() {
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(cachedPublicMenuOpen);
+  const [showMobileBar, setShowMobileBar] = useState(false);
   const sidebarRef = useRef(null);
   const toggleBtnRef = useRef(null);
   const hoverTimerRef = useRef(null);
@@ -48,11 +49,29 @@ export default function Navbar() {
   const isAdminRoute = pathname?.startsWith('/admin');
 
   useEffect(() => {
+    function onScroll() {
+      setShowMobileBar(window.scrollY > 40);
+    }
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
     if (isAdminRoute) return;
     apiFetch('/auth/me')
       .then((d) => setUser(d.user))
       .catch(() => setUser(null));
   }, [isAdminRoute]);
+
+  useEffect(() => {
+    function onScroll() {
+      setShowMobileBar(window.scrollY > 40);
+    }
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -225,10 +244,12 @@ export default function Navbar() {
         </aside>
       )}
 
-      {/* Fixed Mobile Bottom Bar */}
+      {/* Fixed Mobile Bottom Bar (appears when user scrolls) */}
       <nav
         aria-label="Mobile Quick Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur border-t border-cyan-200 shadow-[0_-4px_12px_rgba(14,116,144,0.08)] grid grid-cols-4 items-center px-1 text-[11px] font-semibold"
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 backdrop-blur border-t border-cyan-200 shadow-[0_-4px_12px_rgba(14,116,144,0.08)] grid grid-cols-4 items-center px-1 text-[11px] font-semibold transition-transform duration-200 ${
+          showMobileBar ? 'translate-y-0' : 'translate-y-full pointer-events-none'
+        }`}
       >
         {[
           { href: '/', label: 'Home' },

@@ -14,7 +14,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="bg-[#0e2a33] text-slate-300 text-sm mt-16 border-t-4 border-cyan-400 pb-14 md:pb-0">
+    <footer className="bg-[#0e2a33] text-slate-300 text-sm mt-16 border-t-4 border-cyan-400 pb-16 md:pb-0">
       <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10 grid grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
         <div className="col-span-2 md:col-span-1 space-y-3">
           <div className="flex items-center gap-2.5">
