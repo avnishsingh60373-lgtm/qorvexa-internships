@@ -24,34 +24,76 @@ export default function Navbar() {
   const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(cachedPublicMenuOpen);
   const [showMobileBar, setShowMobileBar] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [themeLevel, setThemeLevel] = useState(0);
   const [announcement, setAnnouncement] = useState('');
   const sidebarRef = useRef(null);
   const toggleBtnRef = useRef(null);
   const hoverTimerRef = useRef(null);
+  const pinnedOpenRef = useRef(cachedPublicMenuOpen);
+
+  function lerp(a, b, t) {
+    return Math.round(a + (b - a) * t);
+  }
+
+  function lerpRgb(c1, c2, t) {
+    return `rgb(${lerp(c1[0], c2[0], t)}, ${lerp(c1[1], c2[1], t)}, ${lerp(c1[2], c2[2], t)})`;
+  }
+
+  function applyThemeLevel(lvl) {
+    const level = Math.max(0, Math.min(100, Number(lvl) || 0));
+    const root = document.documentElement;
+    if (level === 0) {
+      root.classList.remove('dark', 'qrx-tinted');
+      ['--qrx-bg', '--qrx-surface', '--qrx-surface-alt', '--qrx-border', '--qrx-text', '--qrx-muted'].forEach((k) =>
+        root.style.removeProperty(k)
+      );
+      return;
+    }
+
+    if (level < 50) {
+      const t = level / 49;
+      root.classList.remove('dark');
+      root.classList.add('qrx-tinted');
+      root.style.setProperty('--qrx-bg', lerpRgb([242, 252, 253], [205, 228, 234], t));
+      root.style.setProperty('--qrx-surface', lerpRgb([255, 255, 255], [223, 239, 243], t));
+      root.style.setProperty('--qrx-surface-alt', lerpRgb([236, 254, 255], [206, 229, 236], t));
+      root.style.setProperty('--qrx-border', lerpRgb([207, 250, 254], [157, 200, 211], t));
+      root.style.setProperty('--qrx-text', '#0e2a33');
+      root.style.setProperty('--qrx-muted', '#475569');
+    } else {
+      const t = (level - 50) / 50;
+      root.classList.remove('qrx-tinted');
+      root.classList.add('dark');
+      root.style.setProperty('--qrx-bg', lerpRgb([27, 53, 64], [6, 19, 24], t));
+      root.style.setProperty('--qrx-surface', lerpRgb([36, 68, 82], [15, 36, 44], t));
+      root.style.setProperty('--qrx-surface-alt', lerpRgb([44, 80, 96], [19, 45, 55], t));
+      root.style.setProperty('--qrx-border', lerpRgb([55, 96, 114], [30, 66, 79], t));
+      root.style.setProperty('--qrx-text', '#e2e8f0');
+      root.style.setProperty('--qrx-muted', lerpRgb([203, 213, 225], [148, 163, 184], t));
+    }
+  }
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('qorvexa_theme');
-      const isDark = saved === 'dark';
-      setDarkMode(isDark);
-      document.documentElement.classList.toggle('dark', isDark);
+      const savedLvl = localStorage.getItem('qorvexa_theme_level');
+      const legacy = localStorage.getItem('qorvexa_theme');
+      const initial = savedLvl !== null ? Number(savedLvl) : legacy === 'dark' ? 100 : 0;
+      setThemeLevel(initial);
+      applyThemeLevel(initial);
     } catch {
       // ignore storage errors
     }
   }, []);
 
-  function toggleTheme() {
-    setDarkMode((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle('dark', next);
-      try {
-        localStorage.setItem('qorvexa_theme', next ? 'dark' : 'light');
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+  function updateThemeLevel(nextLevel) {
+    const clamped = Math.max(0, Math.min(100, Number(nextLevel) || 0));
+    setThemeLevel(clamped);
+    applyThemeLevel(clamped);
+    try {
+      localStorage.setItem('qorvexa_theme_level', String(clamped));
+    } catch {
+      // ignore
+    }
   }
 
   function updateMenuOpen(val) {
@@ -70,8 +112,11 @@ export default function Navbar() {
 
   function handleHoverLeave() {
     if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
+    if (pinnedOpenRef.current) return;
     if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    hoverTimerRef.current = setTimeout(() => updateMenuOpen(false), 180);
+    hoverTimerRef.current = setTimeout(() => {
+      if (!pinnedOpenRef.current) updateMenuOpen(false);
+    }, 450);
   }
 
   const isAdminRoute = pathname?.startsWith('/admin');
@@ -119,6 +164,7 @@ export default function Navbar() {
         toggleBtnRef.current &&
         !toggleBtnRef.current.contains(e.target)
       ) {
+        pinnedOpenRef.current = false;
         updateMenuOpen(false);
       }
     }
@@ -140,18 +186,29 @@ export default function Navbar() {
     <>
       <header
         className={`backdrop-blur border-b fixed top-0 left-0 right-0 z-40 shadow-sm ${
-          darkMode ? 'bg-[#0f242c]/95 border-[#1e424f] text-slate-100' : 'bg-white/95 border-cyan-200'
+          themeLevel >= 50
+            ? 'bg-[#0f242c]/95 border-[#1e424f] text-slate-100'
+            : 'bg-white/95 border-cyan-200'
         }`}
+        style={themeLevel > 0 ? { backgroundColor: 'var(--qrx-surface)', borderColor: 'var(--qrx-border)' } : undefined}
       >
         <div className="w-full px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Far Left Corner: 3-line Menu Button + Brand */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div
+            className="flex items-center gap-2 sm:gap-3 min-w-0 h-full"
+            onMouseEnter={handleHoverOpen}
+            onMouseLeave={handleHoverLeave}
+          >
             <button
               ref={toggleBtnRef}
               type="button"
-              onClick={() => updateMenuOpen((v) => !v)}
-              onMouseEnter={handleHoverOpen}
-              onMouseLeave={handleHoverLeave}
+              onClick={() => {
+                updateMenuOpen((v) => {
+                  const next = !v;
+                  pinnedOpenRef.current = next;
+                  return next;
+                });
+              }}
               aria-label="Toggle Navigation Menu"
               className="shrink-0 inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
             >
@@ -228,10 +285,11 @@ export default function Navbar() {
           onMouseEnter={handleHoverOpen}
           onMouseLeave={handleHoverLeave}
           className={`fixed top-16 left-0 bottom-0 w-64 border-r shadow-xl p-4 flex flex-col justify-between z-50 overflow-y-auto ${
-            darkMode
+            themeLevel >= 50
               ? 'bg-[#0f242c] border-[#1e424f] text-slate-100'
               : 'bg-white border-cyan-200 text-slate-700'
           }`}
+          style={themeLevel > 0 ? { backgroundColor: 'var(--qrx-surface)', borderColor: 'var(--qrx-border)' } : undefined}
         >
           <div>
             <nav className="flex flex-col gap-1.5 text-sm pt-1">
@@ -255,17 +313,30 @@ export default function Navbar() {
             </nav>
           </div>
 
-          <div className="pt-4 border-t border-cyan-100 flex flex-col gap-2 text-sm">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="flex items-center justify-between px-3 py-2 rounded-lg border border-cyan-200 text-slate-700 hover:bg-cyan-100/60 font-medium cursor-pointer"
-            >
-              <span>Dark Mode</span>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-600 text-white">
-                {darkMode ? 'ON' : 'OFF'}
-              </span>
-            </button>
+          <div className="pt-4 border-t border-cyan-100 flex flex-col gap-2.5 text-sm">
+            <div className="px-3 py-2.5 rounded-lg border border-cyan-200 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span>Eye Comfort</span>
+                <span className="px-2 py-0.5 rounded bg-cyan-600 text-white text-[10px]">
+                  {themeLevel === 0
+                    ? 'Light'
+                    : themeLevel < 50
+                      ? `Soft ${themeLevel}%`
+                      : themeLevel < 80
+                        ? `Dim ${themeLevel}%`
+                        : `Dark ${themeLevel}%`}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={themeLevel}
+                onChange={(e) => updateThemeLevel(e.target.value)}
+                aria-label="Adjust screen brightness and theme comfort"
+                className="w-full accent-cyan-600 cursor-pointer"
+              />
+            </div>
             {user ? (
               <>
                 <Link
