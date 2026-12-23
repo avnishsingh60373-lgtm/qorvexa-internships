@@ -63,7 +63,7 @@ async function generateCertificatePdfBuffer(certificate, settings) {
       margin: 40,
       info: {
         Title: `Certificate - ${certificate.certificateNumber}`,
-        Author: 'Qorvexa Internships',
+        Author: 'Qorvexa',
       },
     });
 
@@ -109,7 +109,7 @@ async function generateCertificatePdfBuffer(certificate, settings) {
 
     // Brand Header with Q Logo
     const logoSize = 24;
-    const brandStartX = W / 2 - 126;
+    const brandStartX = W / 2 - 68;
     doc.roundedRect(brandStartX, 40, logoSize, logoSize, 5).fill('#0891b2');
     doc
       .fillColor('#ffffff')
@@ -119,8 +119,8 @@ async function generateCertificatePdfBuffer(certificate, settings) {
     doc
       .fillColor(NAVY)
       .font('Helvetica-Bold')
-      .fontSize(14)
-      .text('QORVEXA INTERNSHIPS', brandStartX + logoSize + 10, 45, { characterSpacing: 2.2 });
+      .fontSize(15)
+      .text('QORVEXA', brandStartX + logoSize + 10, 45, { characterSpacing: 3 });
 
     if (settings?.accreditationText && settings.accreditationText.trim()) {
       doc
@@ -132,43 +132,43 @@ async function generateCertificatePdfBuffer(certificate, settings) {
 
     // Gold decorative rule under header
     doc
-      .moveTo(W / 2 - 100, 82)
-      .lineTo(W / 2 + 100, 82)
+      .moveTo(W / 2 - 90, 82)
+      .lineTo(W / 2 + 90, 82)
       .lineWidth(1.2)
       .stroke(GOLD);
 
-    // Main Title
+    // Main Title (Classic Serif)
     doc
       .fillColor(NAVY)
-      .font('Helvetica-Bold')
-      .fontSize(32)
-      .text('Certificate of Completion', 0, 102, { align: 'center' });
+      .font('Times-Bold')
+      .fontSize(36)
+      .text('Certificate of Completion', 0, 100, { align: 'center' });
 
     doc
       .fillColor('#64748b')
       .font('Helvetica-Bold')
-      .fontSize(10)
-      .text('PROUDLY PRESENTED TO', 0, 152, { align: 'center', characterSpacing: 1.5 });
+      .fontSize(9.5)
+      .text('PROUDLY PRESENTED TO', 0, 152, { align: 'center', characterSpacing: 2 });
 
-    // Student Name
+    // Student Name (Serif Bold Italic)
     doc
       .fillColor('#0f172a')
-      .font('Helvetica-Bold')
-      .fontSize(28)
-      .text(certificate.studentName, 70, 174, { align: 'center', width: W - 140 });
+      .font('Times-BoldItalic')
+      .fontSize(32)
+      .text(certificate.studentName, 70, 173, { align: 'center', width: W - 140 });
 
     // Subtle underline under student name
     doc
-      .moveTo(W / 2 - 150, 212)
-      .lineTo(W / 2 + 150, 212)
+      .moveTo(W / 2 - 150, 214)
+      .lineTo(W / 2 + 150, 214)
       .lineWidth(0.9)
       .stroke('#cbd5e1');
 
     doc
       .fillColor('#475569')
-      .font('Helvetica')
-      .fontSize(12)
-      .text('for successfully completing the virtual project internship in', 0, 224, {
+      .font('Times-Italic')
+      .fontSize(13.5)
+      .text('for successfully completing the virtual project internship in', 0, 226, {
         align: 'center',
       });
 
@@ -177,7 +177,7 @@ async function generateCertificatePdfBuffer(certificate, settings) {
       .fillColor(ROYAL)
       .font('Helvetica-Bold')
       .fontSize(20)
-      .text(certificate.internshipTitle, 60, 250, { align: 'center', width: W - 120 });
+      .text(certificate.internshipTitle, 60, 252, { align: 'center', width: W - 120 });
 
     // Duration & Issue Date (no starting date)
     const durationLabel = certificate.duration || '4 Weeks';
@@ -232,8 +232,8 @@ async function generateCertificatePdfBuffer(certificate, settings) {
       .stroke(NAVY);
     doc
       .fillColor(NAVY)
-      .font('Helvetica-Bold')
-      .fontSize(10.5)
+      .font('Times-Bold')
+      .fontSize(11.5)
       .text(settings?.signatoryName || 'AS . Rathore', sigX, bottomY + 71, { width: 174, align: 'center' });
     doc
       .fillColor('#475569')
@@ -392,7 +392,7 @@ async function generateReceiptPdfBuffer({
     doc.on('error', reject);
 
     doc.rect(0, 0, doc.page.width, 96).fill('#0e2a33');
-    doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(22).text('QORVEXA INTERNSHIPS', 50, 30);
+    doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(22).text('QORVEXA', 50, 30);
     doc.fillColor('#a5f3fc').font('Helvetica').fontSize(10).text('Official Certification Payment Receipt', 50, 58);
 
     doc.fillColor('#0e2a33').font('Helvetica-Bold').fontSize(14).text('Payment Receipt', 50, 125);

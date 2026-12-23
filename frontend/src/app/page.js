@@ -72,7 +72,7 @@ export default async function HomePage() {
               Project-Based Virtual Internships
             </span>
             <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-3">
-              Qorvexa Internships
+              Qorvexa
             </h1>
             <p className="text-cyan-50 max-w-xl text-base md:text-lg mb-7 leading-relaxed">
               Complete 3 real project phases across {internshipsData.total || '50+'} tech domains and earn

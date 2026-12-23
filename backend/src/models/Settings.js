@@ -13,7 +13,7 @@ const settingsSchema = new mongoose.Schema(
     razorpayEnabled: { type: Boolean, default: false },
     contactEmail: { type: String, default: 'support@qorvexa.in', trim: true },
     accreditationText: { type: String, default: '', trim: true },
-    siteTitle: { type: String, default: 'Qorvexa Internships', trim: true, maxlength: 60 },
+    siteTitle: { type: String, default: 'Qorvexa', trim: true, maxlength: 60 },
     defaultMetaDescription: {
       type: String,
       default: 'Project-based virtual internships with 3 GitHub & YouTube phases and QR-verified certificates.',

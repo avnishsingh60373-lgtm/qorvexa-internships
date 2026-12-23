@@ -69,7 +69,7 @@ export default function IntroSplash() {
             Welcome to
           </p>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
-            Qorvexa Internships
+            Qorvexa
           </h2>
           <p className="text-sm text-cyan-100">
             Project-Based Virtual Internships &amp; Verified Certification Portal

@@ -167,7 +167,7 @@ export default function Navbar() {
               <span className="shrink-0 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-xs sm:text-sm font-extrabold shadow-sm">
                 Q
               </span>
-              <span className="truncate">Qorvexa Internships</span>
+              <span className="truncate">Qorvexa</span>
             </Link>
           </div>
 

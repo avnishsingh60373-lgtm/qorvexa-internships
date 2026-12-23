@@ -21,7 +21,7 @@ import { clampDescription, clampTitle, getSiteUrl } from '../lib/seo';
 
 export async function generateMetadata() {
   const siteUrl = getSiteUrl();
-  let siteTitle = 'Qorvexa Internships';
+  let siteTitle = 'Qorvexa';
   let defaultDesc =
     'Project-based virtual internships with 3 GitHub & YouTube phases and QR-verified certificates.';
   let googleVerification = '';

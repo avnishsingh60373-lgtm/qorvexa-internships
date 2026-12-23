@@ -21,7 +21,7 @@ export default function Footer() {
             <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-cyan-500 text-white text-xs font-extrabold">
               Q
             </span>
-            <p className="font-bold text-white text-base">Qorvexa Internships</p>
+            <p className="font-bold text-white text-base">Qorvexa</p>
           </div>
           <p className="text-slate-400 text-xs leading-relaxed">
             3-phase project internships with GitHub repositories, Hindi &amp; English video guides,
