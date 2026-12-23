@@ -1190,22 +1190,26 @@ router.post('/settings/upload-signature', uploadImage.single('signature'), verif
 router.get('/settings/sample-certificate', async (_req, res, next) => {
   try {
     const s = await Settings.getGlobal();
-    const pdfBuffer = await generateCertificatePdfBuffer({
-      certificateNumber: 'QRX-SAMPLE-000001',
-      studentName: 'Sample Student Name',
-      internshipTitle: 'Full-Stack Next.js & Express SaaS',
-      completedPhases: [
-        'Phase 1: Foundation & Architecture Setup',
-        'Phase 2: Core Feature Implementation & Validation',
-        'Phase 3: Production Polish, Testing & Deployment',
-      ],
-      issueDate: new Date(),
-      verifyUrl: `${env.siteUrl}/verify`,
-      signaturePath: s.signaturePath,
-      accreditationText: s.accreditationText,
-      showComplimentaryLabel: false,
-      type: 'Paid',
-    });
+    const now = new Date();
+    const fourWeeksAgo = new Date(now.getTime() - 28 * 24 * 60 * 60 * 1000);
+    const pdfBuffer = await generateCertificatePdfBuffer(
+      {
+        certificateNumber: 'QRX-SAMPLE-000001',
+        studentName: 'Aarav Sharma',
+        internshipTitle: 'Full-Stack Next.js & Express SaaS',
+        phasesSnapshot: [
+          'Foundation & Architecture Setup',
+          'Core Feature Implementation & Validation',
+          'Production Polish, Testing & Deployment',
+        ],
+        startDate: fourWeeksAgo,
+        completionDate: now,
+        issueDate: now,
+        type: 'Paid',
+        status: 'Valid',
+      },
+      s
+    );
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'inline; filename="Qorvexa-Sample-Certificate.pdf"');
