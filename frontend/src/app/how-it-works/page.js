@@ -52,7 +52,7 @@ export default function HowItWorksPage() {
             Step-by-Step Guide
           </span>
           <h1 className="text-3xl font-extrabold tracking-tight">How Qorvexa Internships Works</h1>
-          <p className="text-slate-300 text-sm mt-2 max-w-xl">
+          <p className="text-cyan-50 text-sm mt-2 max-w-xl">
             From enrollment to a verifiable PDF certificate in 5 clear steps.
           </p>
         </div>
@@ -62,13 +62,13 @@ export default function HowItWorksPage() {
         {steps.map((s) => (
           <div
             key={s.num}
-            className="bg-white border border-cyan-100 rounded-xl p-6 shadow-sm flex items-start gap-5 border-l-4 border-l-cyan-600"
+            className="bg-gradient-to-r from-white to-cyan-50/40 border border-cyan-200 rounded-2xl p-6 shadow-sm flex items-start gap-5 border-l-4 border-l-cyan-600"
           >
-            <span className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-cyan-50 text-cyan-700 font-extrabold text-sm">
+            <span className="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-600 to-teal-500 text-white font-extrabold text-sm shadow-xs">
               {s.num}
             </span>
             <div>
-              <h2 className="font-bold text-lg text-slate-900 mb-1">{s.title}</h2>
+              <h2 className="font-bold text-lg text-[#0e2a33] mb-1">{s.title}</h2>
               <p className="text-sm text-slate-600 leading-relaxed">{s.desc}</p>
             </div>
           </div>

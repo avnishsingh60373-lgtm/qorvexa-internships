@@ -31,8 +31,12 @@ export default function ContactClient() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white border border-slate-200 rounded-2xl p-7 shadow-sm space-y-4"
+      className="bg-gradient-to-br from-white to-cyan-50/40 border border-cyan-200 rounded-2xl p-7 shadow-sm space-y-4"
     >
+      <div className="border-b border-cyan-100 pb-3">
+        <h2 className="text-lg font-bold text-[#0e2a33]">Send Us a Message</h2>
+        <p className="text-xs text-slate-500 mt-0.5">We usually respond within 24 hours.</p>
+      </div>
       {error && (
         <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded-lg">
           {error}

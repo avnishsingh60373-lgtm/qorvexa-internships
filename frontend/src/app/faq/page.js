@@ -49,20 +49,33 @@ export default function FaqPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-4">
+    <div className="max-w-4xl mx-auto space-y-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <Breadcrumbs items={[{ label: 'FAQ' }]} />
-      <h1 className="text-2xl font-bold text-[#0e2a33] mb-4">Frequently Asked Questions</h1>
-      <div className="space-y-3">
+
+      <div
+        className="text-white rounded-2xl p-8 shadow-md border border-cyan-500/40"
+        style={{ background: 'linear-gradient(135deg, #083344 0%, #0e7490 55%, #06b6d4 100%)' }}
+      >
+        <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 text-cyan-50 px-3 py-1 rounded-full mb-3">
+          Help Center
+        </span>
+        <h1 className="text-3xl font-extrabold">Frequently Asked Questions</h1>
+        <p className="text-sm text-cyan-50 mt-1.5">
+          Everything you need to know about phases, GitHub submissions, payments, and certificates.
+        </p>
+      </div>
+
+      <div className="space-y-3.5">
         {FAQS.map((item, idx) => (
           <div
             key={item.q}
-            className="bg-white border border-cyan-100 border-l-4 border-l-cyan-600 rounded-xl p-5 shadow-xs flex items-start gap-4"
+            className="bg-gradient-to-r from-white to-cyan-50/35 border border-cyan-200 border-l-4 border-l-cyan-600 rounded-2xl p-5 shadow-sm flex items-start gap-4"
           >
-            <span className="shrink-0 w-7 h-7 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 text-xs font-bold flex items-center justify-center mt-0.5">
+            <span className="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-xs font-extrabold flex items-center justify-center mt-0.5 shadow-xs">
               {String(idx + 1).padStart(2, '0')}
             </span>
             <div>

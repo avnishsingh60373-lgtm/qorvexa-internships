@@ -154,12 +154,15 @@ export default async function HomePage() {
       </section>
 
       {/* Popular Domains */}
-      <section className="bg-white border border-cyan-100 rounded-2xl p-6 shadow-xs space-y-3">
+      <section className="bg-gradient-to-r from-white via-cyan-50/60 to-teal-50/60 border border-cyan-200 rounded-2xl p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-[#0e2a33]">Explore Tech Domains</h2>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-700">12 Categories</p>
+            <h2 className="text-xl font-bold text-[#0e2a33]">Explore Tech Domains</h2>
+          </div>
           <Link
             href="/internships"
-            className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-3 py-1 rounded-full text-xs font-semibold hover:bg-cyan-100"
+            className="bg-cyan-600 text-white px-4 py-1.5 rounded-full text-xs font-semibold hover:bg-cyan-700 shadow-xs"
           >
             All Categories →
           </Link>
@@ -182,7 +185,7 @@ export default async function HomePage() {
             <Link
               key={cat}
               href={`/internships?category=${encodeURIComponent(cat)}`}
-              className="px-3.5 py-1.5 rounded-full bg-cyan-50/70 border border-cyan-200 text-cyan-900 text-xs font-semibold hover:bg-cyan-600 hover:text-white hover:border-cyan-600"
+              className="px-3.5 py-1.5 rounded-full bg-white border border-cyan-200 text-cyan-900 text-xs font-semibold hover:bg-cyan-600 hover:text-white hover:border-cyan-600 shadow-xs"
             >
               {cat}
             </Link>
@@ -191,7 +194,7 @@ export default async function HomePage() {
       </section>
 
       {/* Quick 3-Step Workflow */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {[
           {
             step: '01',
@@ -211,12 +214,17 @@ export default async function HomePage() {
         ].map((item) => (
           <div
             key={item.step}
-            className="bg-white border border-cyan-100 border-l-4 border-l-cyan-600 rounded-xl p-5 shadow-xs space-y-1.5"
+            className="bg-gradient-to-b from-white to-cyan-50/50 border border-cyan-200 border-t-4 border-t-cyan-600 rounded-2xl p-6 shadow-sm space-y-2.5"
           >
-            <span className="inline-block text-xs font-bold bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-0.5 rounded-full">
-              Step {item.step}
-            </span>
-            <h3 className="font-bold text-base text-[#0e2a33]">{item.title}</h3>
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-xs font-extrabold shadow-xs">
+                {item.step}
+              </span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-700">
+                Milestone
+              </span>
+            </div>
+            <h3 className="font-bold text-lg text-[#0e2a33]">{item.title}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
           </div>
         ))}
