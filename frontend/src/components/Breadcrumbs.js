@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function Breadcrumbs({ items = [] }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-xs mb-5 flex flex-wrap items-center gap-2">
+    <nav aria-label="Breadcrumb" className="text-xs mb-5 flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1">
       <Link
         href="/"
         className="inline-flex items-center px-3 py-1 rounded-full bg-white border border-cyan-200 text-cyan-800 hover:bg-cyan-50 hover:border-cyan-300 font-medium shadow-xs"
