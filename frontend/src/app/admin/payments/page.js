@@ -129,7 +129,15 @@ export default function AdminPaymentsPage() {
                     <p className="text-xs text-slate-500">{p.studentId?.email}</p>
                   </td>
                   <td className="p-3">{p.internshipId?.title}</td>
-                  <td className="p-3">Rs {p.amount}</td>
+                  <td className="p-3 font-semibold">
+                    {p.isFree || p.amount === 0 ? (
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-semibold">
+                        Free
+                      </span>
+                    ) : (
+                      <span className="text-emerald-700">Rs {p.amount}</span>
+                    )}
+                  </td>
                   <td className="p-3">
                     <span className="text-xs px-2 py-0.5 rounded bg-slate-100">{p.status}</span>
                   </td>

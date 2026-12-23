@@ -836,7 +836,38 @@ router.get('/payments', async (req, res, next) => {
       .sort({ createdAt: -1 })
       .lean();
 
-    return res.json({ payments });
+    const mappedPayments = payments.map((p) => ({
+      ...p,
+      isFree: Number(p.amount) === 0,
+    }));
+
+    if (!status || status === 'All' || status === 'Certificate Issued') {
+      const freeFilter = { type: 'Complimentary' };
+      if (utr && String(utr).trim()) {
+        const q = String(utr).trim();
+        freeFilter.$or = [
+          { certificateNumber: { $regex: q, $options: 'i' } },
+          { studentName: { $regex: q, $options: 'i' } },
+          { studentEmail: { $regex: q, $options: 'i' } },
+        ];
+      }
+      const freeCerts = await Certificate.find(freeFilter).sort({ issueDate: -1 }).lean();
+      freeCerts.forEach((c) => {
+        mappedPayments.push({
+          _id: `free-${c._id}`,
+          utr: c.certificateNumber,
+          studentId: { name: c.studentName, email: c.studentEmail },
+          internshipId: { title: c.internshipTitle },
+          amount: 0,
+          isFree: true,
+          status: 'Free Certificate',
+          createdAt: c.issueDate || c.createdAt,
+        });
+      });
+      mappedPayments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    return res.json({ payments: mappedPayments });
   } catch (err) {
     return next(err);
   }
@@ -1007,8 +1038,20 @@ router.get('/certificates', async (req, res, next) => {
       ];
     }
 
-    const certificates = await Certificate.find(filter).sort({ issueDate: -1 }).lean();
-    return res.json({ certificates });
+    const [certificates, settings] = await Promise.all([
+      Certificate.find(filter)
+        .populate('paymentId', 'amount gateway')
+        .sort({ issueDate: -1 })
+        .lean(),
+      Settings.getGlobal(),
+    ]);
+
+    const mapped = certificates.map((c) => ({
+      ...c,
+      amount: c.type === 'Complimentary' ? 0 : (c.paymentId?.amount ?? settings.feeInr ?? 59),
+    }));
+
+    return res.json({ certificates: mapped });
   } catch (err) {
     return next(err);
   }

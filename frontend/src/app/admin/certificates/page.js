@@ -197,6 +197,7 @@ export default function AdminCertificatesPage() {
                 <th className="p-3">Student</th>
                 <th className="p-3">Internship</th>
                 <th className="p-3">Type</th>
+                <th className="p-3">Price</th>
                 <th className="p-3">Status</th>
                 <th className="p-3">Actions</th>
               </tr>
@@ -221,6 +222,15 @@ export default function AdminCertificatesPage() {
                     >
                       {c.type}
                     </span>
+                  </td>
+                  <td className="p-3 font-semibold">
+                    {c.type === 'Complimentary' || c.amount === 0 ? (
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-semibold">
+                        Free
+                      </span>
+                    ) : (
+                      <span className="text-emerald-700">Rs {c.amount}</span>
+                    )}
                   </td>
                   <td className="p-3">
                     <span
