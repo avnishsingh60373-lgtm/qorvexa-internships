@@ -1,5 +1,7 @@
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const { z } = require('zod');
+const Admin = require('../models/Admin');
 const Internship = require('../models/Internship');
 const Enrollment = require('../models/Enrollment');
 const Payment = require('../models/Payment');
@@ -23,6 +25,19 @@ const { generateCertificatePdfBuffer } = require('../services/pdf');
 const { sendEmail } = require('../services/email');
 
 const router = express.Router();
+
+async function hasValidAdminCookie(req) {
+  try {
+    const token = req.cookies?.adminToken;
+    if (!token) return false;
+    const decoded = jwt.verify(token, env.jwtAdminSecret);
+    if (!decoded || decoded.role !== 'admin') return false;
+    const admin = await Admin.findById(decoded.id).select('_id').lean();
+    return Boolean(admin);
+  } catch {
+    return false;
+  }
+}
 
 router.use(verifyStudent);
 
@@ -119,6 +134,14 @@ router.get('/enrollments/:id', async (req, res, next) => {
       return res.status(404).json({ error: 'Enrollment not found.' });
     }
 
+    const isAdminSession = await hasValidAdminCookie(req);
+    if (isAdminSession && Array.isArray(enrollment.phases)) {
+      enrollment.phases = enrollment.phases.map((p) =>
+        p.status === 'Locked' ? { ...p, status: 'Unlocked' } : p
+      );
+      enrollment.adminUnlocked = true;
+    }
+
     const [payment, certificate, settings] = await Promise.all([
       Payment.findOne({ enrollmentId: enrollment._id }).sort({ createdAt: -1 }).lean(),
       Certificate.findOne({ enrollmentId: enrollment._id, status: 'Valid' }).lean(),
@@ -160,17 +183,30 @@ router.get('/enrollments/:id/phases/:phaseNumber', async (req, res, next) => {
       return res.status(404).json({ error: 'Enrollment not found.' });
     }
 
+    const isAdminSession = await hasValidAdminCookie(req);
+    if (isAdminSession && Array.isArray(enrollment.phases)) {
+      enrollment.phases = enrollment.phases.map((p) =>
+        p.status === 'Locked' ? { ...p, status: 'Unlocked' } : p
+      );
+      enrollment.adminUnlocked = true;
+    }
+
+    const isAdminSession = await hasValidAdminCookie(req);
     const phaseProgress = enrollment.phases.find((p) => p.phaseNumber === phaseNumber);
-    if (!phaseProgress || phaseProgress.status === 'Locked') {
+    if (!phaseProgress || (phaseProgress.status === 'Locked' && !isAdminSession)) {
       return res.status(403).json({
         error: `Phase ${phaseNumber} is locked. You must pass Phase ${phaseNumber - 1} first.`,
       });
     }
+    const effectiveProgress =
+      isAdminSession && phaseProgress.status === 'Locked'
+        ? { ...phaseProgress, status: 'Unlocked' }
+        : phaseProgress;
 
     const phaseDef = enrollment.internshipId.phases.find((p) => p.phaseNumber === phaseNumber);
     return res.json({
       phase: phaseDef,
-      progress: phaseProgress,
+      progress: effectiveProgress,
       allPhasesPassed: enrollment.allPhasesPassed,
     });
   } catch (err) {
@@ -216,10 +252,11 @@ router.post(
         return res.status(404).json({ error: 'Enrollment not found.' });
       }
 
+      const isAdminSession = await hasValidAdminCookie(req);
       const phaseIdx = enrollment.phases.findIndex((p) => p.phaseNumber === phaseNumber);
       const phase = enrollment.phases[phaseIdx];
 
-      if (!phase || phase.status === 'Locked') {
+      if (!phase || (phase.status === 'Locked' && !isAdminSession)) {
         return res.status(403).json({
           error: `Phase ${phaseNumber} is locked. Complete Phase ${phaseNumber - 1} first.`,
         });
@@ -340,6 +377,14 @@ router.post('/enrollments/:id/razorpay/order', async (req, res, next) => {
 
     if (!enrollment) {
       return res.status(404).json({ error: 'Enrollment not found.' });
+    }
+
+    const isAdminSession = await hasValidAdminCookie(req);
+    if (isAdminSession && Array.isArray(enrollment.phases)) {
+      enrollment.phases = enrollment.phases.map((p) =>
+        p.status === 'Locked' ? { ...p, status: 'Unlocked' } : p
+      );
+      enrollment.adminUnlocked = true;
     }
     if (!enrollment.allPhasesPassed) {
       return res.status(403).json({

@@ -18,6 +18,7 @@ const ADMIN_LINKS = [
 ];
 
 let cachedAdmin = null;
+let cachedMenuOpen = false;
 
 export default function AdminShell({ children }) {
   const pathname = usePathname();
@@ -25,9 +26,17 @@ export default function AdminShell({ children }) {
   const [admin, setAdmin] = useState(cachedAdmin);
   const [loading, setLoading] = useState(!cachedAdmin);
   const [error, setError] = useState('');
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(cachedMenuOpen);
   const sidebarRef = useRef(null);
   const toggleBtnRef = useRef(null);
+
+  function updateMenuOpen(val) {
+    setMenuOpen((prev) => {
+      const next = typeof val === 'function' ? val(prev) : val;
+      cachedMenuOpen = next;
+      return next;
+    });
+  }
 
   useEffect(() => {
     apiFetch('/admin/me')
@@ -56,7 +65,7 @@ export default function AdminShell({ children }) {
         toggleBtnRef.current &&
         !toggleBtnRef.current.contains(e.target)
       ) {
-        setMenuOpen(false);
+        updateMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleOutsideClick);
@@ -95,7 +104,7 @@ export default function AdminShell({ children }) {
           <button
             ref={toggleBtnRef}
             type="button"
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => updateMenuOpen((v) => !v)}
             aria-label="Toggle Admin Menu"
             className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
           >
