@@ -259,13 +259,16 @@ async function generateCertificatePdfBuffer(certificate, settings) {
     doc
       .fillColor(NAVY)
       .font('Helvetica-Bold')
-      .fontSize(10)
-      .text('Authorized Signatory', sigX, bottomY + 72, { width: 174, align: 'center' });
+      .fontSize(10.5)
+      .text('AS . Rathore', sigX, bottomY + 71, { width: 174, align: 'center' });
     doc
-      .fillColor('#64748b')
+      .fillColor('#475569')
       .font('Helvetica')
-      .fontSize(8.5)
-      .text('Qorvexa Internships', sigX, bottomY + 86, { width: 174, align: 'center' });
+      .fontSize(8)
+      .text('Founder & Program Head, Qorvexa Internships', sigX - 12, bottomY + 86, {
+        width: 198,
+        align: 'center',
+      });
 
     doc.end();
   });
@@ -314,7 +317,7 @@ async function generateOfferLetterPdfBuffer({
       .fillColor('#475569')
       .font('Helvetica')
       .fontSize(10)
-      .text(`Date: ${formatDate(enrolledAt || new Date())}`, 56, bodyTop);
+      .text(`Issue Date: ${formatDate(enrolledAt || new Date())}`, 56, bodyTop);
 
     doc
       .fillColor(NAVY)
@@ -383,9 +386,13 @@ async function generateOfferLetterPdfBuffer({
         }
       }
     }
-    doc.moveTo(56, sigY + 58).lineTo(220, sigY + 58).lineWidth(1.2).stroke(NAVY);
-    doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(10).text('Authorized Signatory', 56, sigY + 64);
-    doc.fillColor('#64748b').font('Helvetica').fontSize(9).text('Qorvexa Internships', 56, sigY + 78);
+    doc.moveTo(56, sigY + 58).lineTo(240, sigY + 58).lineWidth(1.2).stroke(NAVY);
+    doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(10.5).text('AS . Rathore', 56, sigY + 64);
+    doc
+      .fillColor('#475569')
+      .font('Helvetica')
+      .fontSize(9)
+      .text('Founder & Program Head, Qorvexa Internships', 56, sigY + 79);
 
     doc.end();
   });
