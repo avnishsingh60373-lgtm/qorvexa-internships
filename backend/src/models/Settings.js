@@ -25,6 +25,7 @@ const settingsSchema = new mongoose.Schema(
     announcementText: { type: String, default: '', trim: true, maxlength: 220 },
     signatoryName: { type: String, default: 'AS . Rathore', trim: true, maxlength: 80 },
     signatoryTitle: { type: String, default: 'Founder & Program Head, Qorvexa Internships', trim: true, maxlength: 120 },
+    certificateTheme: { type: String, enum: ['navy', 'teal', 'gold'], default: 'navy' },
   },
   { timestamps: true }
 );

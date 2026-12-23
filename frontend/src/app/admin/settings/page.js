@@ -21,6 +21,7 @@ export default function AdminSettingsPage() {
     announcementText: '',
     signatoryName: 'AS . Rathore',
     signatoryTitle: 'Founder & Program Head, Qorvexa Internships',
+    certificateTheme: 'navy',
   });
   const [razorpayKeysConfigured, setRazorpayKeysConfigured] = useState(false);
   const [upiQrPath, setUpiQrPath] = useState('');
@@ -50,6 +51,7 @@ export default function AdminSettingsPage() {
         announcementText: s.announcementText || '',
         signatoryName: s.signatoryName || 'AS . Rathore',
         signatoryTitle: s.signatoryTitle || 'Founder & Program Head, Qorvexa Internships',
+        certificateTheme: s.certificateTheme || 'navy',
       });
       setRazorpayKeysConfigured(Boolean(d.razorpayKeysConfigured));
       setUpiQrPath(s.upiQrPath || '');
@@ -228,6 +230,18 @@ export default function AdminSettingsPage() {
                 onChange={(e) => setForm({ ...form, signatoryTitle: e.target.value })}
                 className="w-full border border-slate-300 rounded px-3 py-2"
               />
+            </div>
+            <div>
+              <label className="block font-medium mb-1">Certificate Border Theme</label>
+              <select
+                value={form.certificateTheme}
+                onChange={(e) => setForm({ ...form, certificateTheme: e.target.value })}
+                className="w-full border border-slate-300 rounded px-3 py-2 bg-white"
+              >
+                <option value="navy">Classic Navy &amp; Gold</option>
+                <option value="teal">Royal Teal &amp; Cyan</option>
+                <option value="gold">Slate &amp; Amber Gold</option>
+              </select>
             </div>
           </div>
 

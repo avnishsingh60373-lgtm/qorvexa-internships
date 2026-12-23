@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { apiFetch, API_BASE } from '../../lib/api';
 import { showToast } from '../../components/Toast';
 import { DashboardSkeleton } from '../../components/Skeleton';
+import PasswordInput from '../../components/PasswordInput';
 
 export default function StudentDashboardPage() {
   const router = useRouter();
@@ -15,6 +16,26 @@ export default function StudentDashboardPage() {
   const [profileMsg, setProfileMsg] = useState('');
   const [profileErr, setProfileErr] = useState('');
   const [copiedCert, setCopiedCert] = useState('');
+  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '' });
+  const [pwMsg, setPwMsg] = useState('');
+  const [pwErr, setPwErr] = useState('');
+
+  async function handleChangePassword(e) {
+    e.preventDefault();
+    setPwErr('');
+    setPwMsg('');
+    try {
+      const res = await apiFetch('/student/change-password', {
+        method: 'POST',
+        body: JSON.stringify(pwForm),
+      });
+      setPwMsg(res.message || 'Password updated.');
+      setPwForm({ currentPassword: '', newPassword: '' });
+      showToast('Password updated!');
+    } catch (e2) {
+      setPwErr(e2.message);
+    }
+  }
 
   async function loadDashboard() {
     try {
@@ -63,7 +84,7 @@ export default function StudentDashboardPage() {
   if (loading) return <DashboardSkeleton />;
   if (!data) return null;
 
-  const { user, enrollments, payments, certificates, notifications, bookmarks = [], recommendations = [] } = data;
+  const { user, enrollments, payments, certificates, notifications, bookmarks = [], recommendations = [], leaderboard = [] } = data;
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const passedPhasesCount = enrollments.reduce(
@@ -630,8 +651,62 @@ export default function StudentDashboardPage() {
               Save Profile
             </button>
           </form>
+
+          <hr className="border-slate-200 my-4" />
+          <h3 className="text-sm font-bold text-[#0e2a33]">Change Password</h3>
+          {pwErr && <p className="text-xs text-red-600">{pwErr}</p>}
+          {pwMsg && <p className="text-xs text-green-700">{pwMsg}</p>}
+          <form onSubmit={handleChangePassword} className="space-y-2.5 text-sm">
+            <div>
+              <label className="block text-xs font-medium mb-1">Current Password</label>
+              <PasswordInput
+                required
+                value={pwForm.currentPassword}
+                onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">New Password (min 6 chars)</label>
+              <PasswordInput
+                required
+                minLength={6}
+                value={pwForm.newPassword}
+                onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+              />
+            </div>
+            <button
+              type="submit"
+              className="bg-cyan-600 text-white px-4 py-2 rounded text-xs font-medium hover:bg-cyan-700 cursor-pointer"
+            >
+              Update Password
+            </button>
+          </form>
         </section>
       </div>
+
+      {leaderboard.length > 0 && (
+        <section className="bg-white border border-cyan-100 rounded-xl p-5 shadow-xs space-y-3">
+          <h2 className="text-base font-bold text-[#0e2a33]">Top Campus Ambassadors</h2>
+          <div className="divide-y divide-slate-100 text-xs">
+            {leaderboard.map((amb, i) => (
+              <div key={amb.referralCode} className="py-2 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-800 font-bold inline-flex items-center justify-center">
+                    #{i + 1}
+                  </span>
+                  <div>
+                    <p className="font-semibold text-[#0e2a33]">{amb.name}</p>
+                    <p className="text-slate-500">{amb.college}</p>
+                  </div>
+                </div>
+                <span className="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                  {amb.referralCount} referral{amb.referralCount === 1 ? '' : 's'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

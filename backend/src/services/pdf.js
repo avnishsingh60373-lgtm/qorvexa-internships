@@ -74,10 +74,11 @@ async function generateCertificatePdfBuffer(certificate, settings) {
 
     const W = doc.page.width;
     const H = doc.page.height;
-    const NAVY = '#0f2942';
-    const ROYAL = '#1e40af';
-    const GOLD = '#c59b27';
-    const IVORY = '#fffdf7';
+    const theme = settings?.certificateTheme || 'navy';
+    const NAVY = theme === 'teal' ? '#0e7490' : theme === 'gold' ? '#1e293b' : '#0f2942';
+    const ROYAL = theme === 'teal' ? '#0891b2' : theme === 'gold' ? '#92400e' : '#1e40af';
+    const GOLD = theme === 'teal' ? '#06b6d4' : theme === 'gold' ? '#b45309' : '#c59b27';
+    const IVORY = theme === 'teal' ? '#f4fbfd' : theme === 'gold' ? '#fffbeb' : '#fffdf7';
 
     // Soft ivory certificate background
     doc.rect(0, 0, W, H).fill(IVORY);

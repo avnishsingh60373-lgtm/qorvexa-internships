@@ -1228,6 +1228,7 @@ const settingsSchema = z.object({
   announcementText: z.string().max(220).optional().default(''),
   signatoryName: z.string().min(2).max(80).optional().default('AS . Rathore'),
   signatoryTitle: z.string().min(2).max(120).optional().default('Founder & Program Head, Qorvexa Internships'),
+  certificateTheme: z.enum(['navy', 'teal', 'gold']).optional().default('navy'),
 });
 
 router.put('/settings', validateBody(settingsSchema), async (req, res, next) => {
