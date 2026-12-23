@@ -103,7 +103,7 @@ export default async function InternshipDetailPage({ params }) {
         </div>
         <div className="hidden md:flex items-center justify-center bg-gradient-to-br from-cyan-50 to-teal-50 border-l border-cyan-100 p-6">
           <img
-            src={getCategoryImage(internship.category)}
+            src={getCategoryImage(internship.category, internship.slug)}
             alt={`${internship.title} - ${internship.category}`}
             loading="lazy"
             className="w-full max-w-[260px] h-auto object-contain rounded-xl shadow-md"

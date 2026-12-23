@@ -242,7 +242,7 @@ export default async function HomePage() {
               >
                 <div>
                   <img
-                    src={getCategoryImage(item.category)}
+                    src={getCategoryImage(item.category, item.slug)}
                     alt={`${item.title} - ${item.category} Internship`}
                     loading="lazy"
                     className="w-full h-36 object-cover"

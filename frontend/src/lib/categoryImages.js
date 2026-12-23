@@ -13,6 +13,9 @@ const CATEGORY_IMAGE_MAP = {
   'Digital Marketing': '/images/categories/digital-marketing.svg',
 };
 
-export function getCategoryImage(category) {
+export function getCategoryImage(category, slug = '') {
+  if (slug) {
+    return `/images/internships/${slug}.svg`;
+  }
   return CATEGORY_IMAGE_MAP[category] || '/images/categories/web-dev.svg';
 }
