@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { API_BASE } from '../lib/api';
 import { buildMetadata, getSiteUrl } from '../lib/seo';
+import { getCategoryImage } from '../lib/categoryImages';
 
 export const dynamic = 'force-dynamic';
 
@@ -120,28 +121,35 @@ export default async function HomePage() {
             {internshipsData.internships.map((item) => (
               <div
                 key={item._id}
-                className="bg-white border border-cyan-100 rounded-xl p-6 shadow-sm flex flex-col justify-between"
+                className="bg-white border border-cyan-100 rounded-xl overflow-hidden shadow-sm flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="inline-block text-xs font-semibold bg-cyan-50 text-cyan-800 px-2.5 py-1 rounded-md">
-                      {item.category}
-                    </span>
-                    <span className="text-xs text-slate-500">
-                      {item.level} • {item.duration}
-                    </span>
+                  <img
+                    src={getCategoryImage(item.category)}
+                    alt={`${item.title} - ${item.category} Internship`}
+                    loading="lazy"
+                    className="w-full h-36 object-cover"
+                  />
+                  <div className="p-5 pb-3">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="inline-block text-xs font-semibold bg-cyan-50 text-cyan-800 px-2.5 py-1 rounded-md">
+                        {item.category}
+                      </span>
+                      <span className="text-xs text-slate-500">
+                        {item.level} • {item.duration}
+                      </span>
+                    </div>
+                    <h3 className="font-bold text-base text-slate-900">{item.title}</h3>
                   </div>
-                  <h3 className="font-bold text-base text-slate-900 mb-2">{item.title}</h3>
-                  <p className="text-sm text-slate-600 line-clamp-3 mb-4 leading-relaxed">
-                    {item.description}
-                  </p>
                 </div>
-                <Link
-                  href={`/internships/${item.slug}`}
-                  className="inline-block text-center bg-cyan-700 text-white text-sm font-medium py-2 px-4 rounded-lg hover:bg-cyan-800"
-                >
-                  View 3 Phases &amp; Enroll →
-                </Link>
+                <div className="px-5 pb-5">
+                  <Link
+                    href={`/internships/${item.slug}`}
+                    className="inline-block w-full text-center bg-cyan-700 text-white text-sm font-medium py-2 px-4 rounded-lg hover:bg-cyan-800"
+                  >
+                    View 3 Phases &amp; Enroll →
+                  </Link>
+                </div>
               </div>
             ))}
           </div>
