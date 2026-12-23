@@ -62,8 +62,8 @@ export default function AdminSubmissionsPage() {
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
           <h1 className="text-2xl font-bold">Student Enrollments &amp; Phases ({filtered.length})</h1>
           <p className="text-sm text-slate-600 mt-0.5">
-            All phases start locked. Unlock Phase 1 for verified students, inspect GitHub links,
-            and approve or reject phases.
+            Phase 1 starts unlocked on enrollment. Inspect submitted GitHub links, and approve,
+            reject, or manually unlock phases.
           </p>
         </div>
 

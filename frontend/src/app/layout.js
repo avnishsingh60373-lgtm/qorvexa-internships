@@ -12,7 +12,7 @@ export async function generateMetadata() {
   let googleVerification = '';
 
   try {
-    const res = await fetch(`${API_BASE}/public/settings`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE}/public/settings`, { next: { revalidate: 30 } });
     if (res.ok) {
       const s = await res.json();
       if (s.siteTitle) siteTitle = s.siteTitle;

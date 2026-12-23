@@ -17,20 +17,24 @@ const ADMIN_LINKS = [
   { href: '/admin/audit-logs', label: 'Audit Logs' },
 ];
 
+let cachedAdmin = null;
+
 export default function AdminShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [admin, setAdmin] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [admin, setAdmin] = useState(cachedAdmin);
+  const [loading, setLoading] = useState(!cachedAdmin);
   const [error, setError] = useState('');
 
   useEffect(() => {
     apiFetch('/admin/me')
       .then((d) => {
+        cachedAdmin = d.admin;
         setAdmin(d.admin);
         setLoading(false);
       })
       .catch((err) => {
+        cachedAdmin = null;
         setLoading(false);
         if (err.status === 403) {
           setError('Forbidden (403): Student accounts cannot access the Admin Portal.');
@@ -41,6 +45,7 @@ export default function AdminShell({ children }) {
   }, [router]);
 
   async function handleLogout() {
+    cachedAdmin = null;
     await apiFetch('/admin/logout', { method: 'POST' });
     router.push('/admin/login');
   }

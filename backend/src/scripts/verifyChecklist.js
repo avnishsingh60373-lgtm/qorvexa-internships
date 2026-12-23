@@ -244,7 +244,7 @@ async function runChecklist() {
       'POST',
       `/api/student/enrollments/${enrollmentId}/phases/1/submit`,
       {
-        githubUrl: 'https://github.com/qorvexa-test/phase1-demo',
+        githubUrl: 'https://github.com/octocat/Hello-World',
       }
     );
     assert.strictEqual(p1Ok.status, 200, `Phase 1 valid submit failed: ${p1Ok.data.error}`);
@@ -255,7 +255,7 @@ async function runChecklist() {
       'POST',
       `/api/student/enrollments/${enrollmentId}/phases/2/submit`,
       {
-        githubUrl: 'https://github.com/qorvexa-test/phase2-demo',
+        githubUrl: 'https://github.com/octocat/Hello-World',
       }
     );
     assert.strictEqual(p2Ok.status, 200, 'Phase 2 submit failed');
@@ -263,7 +263,7 @@ async function runChecklist() {
       'POST',
       `/api/student/enrollments/${enrollmentId}/phases/3/submit`,
       {
-        githubUrl: 'https://github.com/qorvexa-test/phase3-demo',
+        githubUrl: 'https://github.com/octocat/Hello-World',
       }
     );
     assert.strictEqual(p3Ok.status, 200, 'Phase 3 submit failed');

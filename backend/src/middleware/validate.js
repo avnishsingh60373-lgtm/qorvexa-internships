@@ -55,9 +55,36 @@ function validateGitHubRepoUrl(rawUrl) {
     const owner = parts[0];
     const repo = parts[1].replace(/\.git$/i, '');
     if (!/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repo)) return null;
-    return `https://github.com/${owner}/${repo}`;
+    return {
+      url: `https://github.com/${owner}/${repo}`,
+      owner,
+      repo,
+    };
   } catch {
     return null;
+  }
+}
+
+async function verifyGitHubRepoExists(owner, repo) {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+      headers: { 'User-Agent': 'Qorvexa-Internships', Accept: 'application/vnd.github+json' },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (res.status === 200) {
+      const data = await res.json();
+      return { ok: !data.private };
+    }
+    if (res.status === 404) {
+      return { ok: false, reason: 'GitHub repository does not exist or is private.' };
+    }
+    // If GitHub rate-limits (403/429) or network unavailable, allow valid URL format
+    return { ok: true };
+  } catch {
+    return { ok: true };
   }
 }
 
@@ -93,5 +120,6 @@ module.exports = {
   sanitizeObject,
   validateBody,
   validateGitHubRepoUrl,
+  verifyGitHubRepoExists,
   extractYouTubeVideoId,
 };

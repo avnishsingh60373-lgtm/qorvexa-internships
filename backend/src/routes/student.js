@@ -11,6 +11,7 @@ const { utrLimiter } = require('../middleware/rateLimit');
 const {
   validateBody,
   validateGitHubRepoUrl,
+  verifyGitHubRepoExists,
 } = require('../middleware/validate');
 const env = require('../config/env');
 const {
@@ -191,12 +192,20 @@ router.post(
         return res.status(400).json({ error: 'Phase number must be 1, 2, or 3.' });
       }
 
-      const cleanGithubUrl = validateGitHubRepoUrl(req.validatedBody.githubUrl);
-      if (!cleanGithubUrl) {
+      const parsedGithub = validateGitHubRepoUrl(req.validatedBody.githubUrl);
+      if (!parsedGithub) {
         return res.status(400).json({
           error: 'Invalid GitHub URL. Provide a valid repository URL like https://github.com/username/repo.',
         });
       }
+
+      const repoCheck = await verifyGitHubRepoExists(parsedGithub.owner, parsedGithub.repo);
+      if (!repoCheck.ok) {
+        return res.status(400).json({
+          error: repoCheck.reason || 'GitHub repository not found or is private.',
+        });
+      }
+      const cleanGithubUrl = parsedGithub.url;
 
       const enrollment = await Enrollment.findOne({
         _id: req.params.id,
