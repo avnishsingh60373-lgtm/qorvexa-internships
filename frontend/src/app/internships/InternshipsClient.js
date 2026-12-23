@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '../../lib/api';
 import { getCategoryImage } from '../../lib/categoryImages';
@@ -9,19 +9,37 @@ import { showToast } from '../../components/Toast';
 
 export default function InternshipsClient({ initialInternships, categories }) {
   const router = useRouter();
-  const [internships, setInternships] = useState(initialInternships || []);
+  const [allInternships, setAllInternships] = useState(initialInternships || []);
   const [bookmarkIds, setBookmarkIds] = useState([]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [level, setLevel] = useState('All');
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     apiFetch('/student/bookmarks')
       .then((d) => setBookmarkIds(d.bookmarkIds || []))
       .catch(() => {});
-  }, []);
+    if (!initialInternships || initialInternships.length === 0) {
+      apiFetch('/public/internships?limit=100')
+        .then((d) => setAllInternships(d.internships || []))
+        .catch((err) => setError(err.message));
+    }
+  }, [initialInternships]);
+
+  const internships = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return allInternships.filter((item) => {
+      if (category !== 'All' && item.category !== category) return false;
+      if (level !== 'All' && item.level !== level) return false;
+      if (!q) return true;
+      return (
+        (item.title || '').toLowerCase().includes(q) ||
+        (item.category || '').toLowerCase().includes(q) ||
+        (item.description || '').toLowerCase().includes(q)
+      );
+    });
+  }, [allInternships, search, category, level]);
 
   async function toggleBookmark(internshipId) {
     try {
@@ -38,41 +56,8 @@ export default function InternshipsClient({ initialInternships, categories }) {
     }
   }
 
-  async function loadInternships(q = search, cat = category, lvl = level) {
-    setLoading(true);
-    setError('');
-    try {
-      const params = new URLSearchParams();
-      if (q.trim()) params.set('search', q.trim());
-      if (cat && cat !== 'All') params.set('category', cat);
-      if (lvl && lvl !== 'All') params.set('level', lvl);
-      params.set('limit', '100');
-      const data = await apiFetch(`/public/internships?${params.toString()}`);
-      setInternships(data.internships || []);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  const isFirstSearch = useRef(true);
-
-  useEffect(() => {
-    if (isFirstSearch.current) {
-      isFirstSearch.current = false;
-      return undefined;
-    }
-    const timer = setTimeout(() => {
-      loadInternships(search, category, level);
-    }, 250);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
-
   function handleSearchSubmit(e) {
     e.preventDefault();
-    loadInternships(search, category, level);
   }
 
   return (
@@ -90,11 +75,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
         />
         <select
           value={category}
-          onChange={(e) => {
-            const val = e.target.value;
-            setCategory(val);
-            loadInternships(search, val, level);
-          }}
+          onChange={(e) => setCategory(e.target.value)}
           className="border border-slate-300 rounded px-3 py-2 text-sm"
         >
           <option value="All">All Categories</option>
@@ -106,11 +87,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
         </select>
         <select
           value={level}
-          onChange={(e) => {
-            const val = e.target.value;
-            setLevel(val);
-            loadInternships(search, category, val);
-          }}
+          onChange={(e) => setLevel(e.target.value)}
           className="border border-slate-300 rounded px-3 py-2 text-sm"
         >
           <option value="All">All Levels</option>
@@ -130,9 +107,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
         <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded">{error}</p>
       )}
 
-      {loading ? (
-        <p className="text-sm text-slate-600">Loading internships...</p>
-      ) : internships.length === 0 ? (
+      {internships.length === 0 ? (
         <p className="text-sm text-slate-600 bg-white border border-slate-200 p-6 rounded">
           No internships matched your filter.
         </p>

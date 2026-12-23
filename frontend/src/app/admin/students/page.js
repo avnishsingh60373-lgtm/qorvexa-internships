@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import AdminShell from '../../../components/AdminShell';
 import { apiFetch, API_BASE } from '../../../lib/api';
 import { showToast } from '../../../components/Toast';
 
 export default function AdminStudentsPage() {
-  const [students, setStudents] = useState([]);
+  const [allStudents, setAllStudents] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [runningReminders, setRunningReminders] = useState(false);
@@ -24,13 +24,12 @@ export default function AdminStudentsPage() {
     }
   }
 
-  async function loadStudents(q = '') {
+  async function loadStudents() {
     setLoading(true);
     setErr('');
     try {
-      const qs = q ? `?search=${encodeURIComponent(q)}` : '';
-      const data = await apiFetch(`/admin/students${qs}`);
-      setStudents(data.students || []);
+      const data = await apiFetch('/admin/students');
+      setAllStudents(data.students || []);
     } catch (e) {
       setErr(e.message);
     } finally {
@@ -38,19 +37,21 @@ export default function AdminStudentsPage() {
     }
   }
 
-  const isFirstLoad = useRef(true);
-
   useEffect(() => {
-    if (isFirstLoad.current) {
-      isFirstLoad.current = false;
-      loadStudents('');
-      return undefined;
-    }
-    const timer = setTimeout(() => {
-      loadStudents(search);
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [search]);
+    loadStudents();
+  }, []);
+
+  const students = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return allStudents;
+    return allStudents.filter(
+      (st) =>
+        (st.name || '').toLowerCase().includes(q) ||
+        (st.email || '').toLowerCase().includes(q) ||
+        (st.phone || '').toLowerCase().includes(q) ||
+        (st.college || '').toLowerCase().includes(q)
+    );
+  }, [allStudents, search]);
 
   return (
     <AdminShell>
@@ -81,10 +82,7 @@ export default function AdminStudentsPage() {
         </div>
 
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            loadStudents(search);
-          }}
+          onSubmit={(e) => e.preventDefault()}
           className="bg-white border border-cyan-100 rounded-xl p-4 shadow-xs flex flex-wrap gap-3"
         >
           <input
@@ -103,10 +101,7 @@ export default function AdminStudentsPage() {
           {search && (
             <button
               type="button"
-              onClick={() => {
-                setSearch('');
-                loadStudents('');
-              }}
+              onClick={() => setSearch('')}
               className="bg-slate-100 text-slate-700 px-3 py-2 rounded-lg text-sm hover:bg-slate-200 cursor-pointer"
             >
               Reset
