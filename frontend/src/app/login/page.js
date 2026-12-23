@@ -61,17 +61,17 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue-700 text-white py-2.5 rounded text-sm font-medium hover:bg-blue-800 disabled:opacity-50 cursor-pointer"
+          className="w-full bg-cyan-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-xs"
         >
           {loading ? 'Logging in...' : 'Login'}
         </button>
       </form>
 
       <div className="flex justify-between text-sm text-slate-600">
-        <Link href="/forgot-password" className="text-blue-700 hover:underline">
+        <Link href="/forgot-password" className="text-cyan-700 hover:text-cyan-900 font-medium">
           Forgot Password?
         </Link>
-        <Link href="/register" className="text-blue-700 hover:underline">
+        <Link href="/register" className="text-cyan-700 hover:text-cyan-900 font-medium">
           Create Account
         </Link>
       </div>

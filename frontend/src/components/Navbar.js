@@ -136,21 +136,7 @@ export default function Navbar() {
           className="fixed top-16 left-0 bottom-0 w-64 bg-gradient-to-b from-white to-cyan-50/70 border-r border-cyan-200 shadow-xl p-4 flex flex-col justify-between z-30"
         >
           <div>
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-cyan-100">
-              <span className="text-xs font-bold uppercase tracking-wider text-cyan-800">
-                Navigation
-              </span>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(false)}
-                aria-label="Close Menu"
-                className="text-xs text-cyan-800 hover:bg-cyan-100 px-2 py-1 rounded cursor-pointer font-medium"
-              >
-                Close ✕
-              </button>
-            </div>
-
-            <nav className="flex flex-col gap-1.5 text-sm">
+            <nav className="flex flex-col gap-1.5 text-sm pt-1">
               {NAV_LINKS.map((item) => {
                 const active = pathname === item.href;
                 return (

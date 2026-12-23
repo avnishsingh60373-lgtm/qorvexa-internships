@@ -2,19 +2,27 @@ import Link from 'next/link';
 
 export default function Breadcrumbs({ items = [] }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-xs text-slate-500 mb-4 flex flex-wrap items-center gap-1.5">
-      <Link href="/" className="hover:text-blue-700 hover:underline">
+    <nav aria-label="Breadcrumb" className="text-xs mb-5 flex flex-wrap items-center gap-2">
+      <Link
+        href="/"
+        className="inline-flex items-center px-3 py-1 rounded-full bg-white border border-cyan-200 text-cyan-800 hover:bg-cyan-50 hover:border-cyan-300 font-medium shadow-xs"
+      >
         Home
       </Link>
       {items.map((item, idx) => (
-        <span key={idx} className="flex items-center gap-1.5">
-          <span>/</span>
+        <span key={idx} className="inline-flex items-center gap-2">
+          <span className="text-cyan-400 font-semibold">›</span>
           {item.href && idx < items.length - 1 ? (
-            <Link href={item.href} className="hover:text-blue-700 hover:underline">
+            <Link
+              href={item.href}
+              className="inline-flex items-center px-3 py-1 rounded-full bg-white border border-cyan-200 text-cyan-800 hover:bg-cyan-50 hover:border-cyan-300 font-medium shadow-xs"
+            >
               {item.label}
             </Link>
           ) : (
-            <span className="text-slate-700 font-medium">{item.label}</span>
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-cyan-600 text-white font-semibold shadow-xs">
+              {item.label}
+            </span>
           )}
         </span>
       ))}

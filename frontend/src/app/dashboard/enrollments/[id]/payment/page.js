@@ -129,14 +129,14 @@ export default function EnrollmentPaymentPage() {
 
   if (!enrollment.allPhasesPassed) {
     return (
-      <div className="max-w-xl bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-        <h1 className="text-xl font-bold">Payment Locked</h1>
+      <div className="max-w-xl mx-auto bg-white border border-cyan-100 rounded-xl p-6 space-y-3 shadow-xs">
+        <h1 className="text-xl font-bold text-[#0e2a33]">Payment Locked</h1>
         <p className="text-sm text-slate-600">
           You must complete and pass all 3 project phases before accessing the payment page.
         </p>
         <Link
           href={`/dashboard/enrollments/${id}`}
-          className="inline-block bg-blue-700 text-white px-4 py-2 rounded text-sm"
+          className="inline-block bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-cyan-700"
         >
           Back to Project Phases
         </Link>
@@ -151,12 +151,12 @@ export default function EnrollmentPaymentPage() {
       (payment.gateway === 'razorpay' && payment.status === 'Pending'));
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <Link href={`/dashboard/enrollments/${id}`} className="text-sm text-blue-700 hover:underline">
+    <div className="max-w-2xl mx-auto space-y-6">
+      <Link href={`/dashboard/enrollments/${id}`} className="inline-flex items-center bg-white border border-cyan-200 text-cyan-800 hover:bg-cyan-50 px-3.5 py-1.5 rounded-lg text-sm font-medium shadow-xs">
         ← Back to Workspace
       </Link>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-sm">
+      <div className="bg-white border border-cyan-100 rounded-xl p-6 space-y-5 shadow-sm">
         <div>
           <h1 className="text-2xl font-bold">Certificate Payment</h1>
           <p className="text-sm text-slate-600">{enrollment.internshipId.title}</p>
@@ -216,10 +216,10 @@ export default function EnrollmentPaymentPage() {
         )}
 
         {canPay && razorpayKeysConfigured && (
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 space-y-4">
+          <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-bold text-lg text-slate-900">Instant Checkout via Razorpay</h2>
+                <h2 className="font-bold text-lg text-[#0e2a33]">Instant Checkout via Razorpay</h2>
                 <p className="text-xs text-slate-600 mt-0.5">
                   Pay securely via UPI, Debit/Credit Card, Netbanking, or Wallets. Your certificate
                   is verified and issued automatically right after payment.
@@ -227,7 +227,7 @@ export default function EnrollmentPaymentPage() {
               </div>
               <div className="text-right shrink-0">
                 <p className="text-xs text-slate-500">Total Fee</p>
-                <p className="text-2xl font-extrabold text-slate-900">Rs {feeInr}</p>
+                <p className="text-2xl font-extrabold text-[#0e2a33]">Rs {feeInr}</p>
               </div>
             </div>
 
@@ -235,7 +235,7 @@ export default function EnrollmentPaymentPage() {
               type="button"
               onClick={handleRazorpayPay}
               disabled={rzpLoading}
-              className="w-full sm:w-auto bg-blue-700 text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-blue-800 disabled:opacity-50 cursor-pointer shadow-sm"
+              className="w-full sm:w-auto bg-cyan-600 text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-sm"
             >
               {rzpLoading ? 'Opening Razorpay...' : `Pay Rs ${feeInr} with Razorpay`}
             </button>

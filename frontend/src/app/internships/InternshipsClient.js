@@ -65,7 +65,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
         </select>
         <button
           type="submit"
-          className="bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium hover:bg-blue-800 cursor-pointer"
+          className="bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-cyan-700 cursor-pointer shadow-xs"
         >
           Search
         </button>

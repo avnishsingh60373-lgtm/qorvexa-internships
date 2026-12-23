@@ -84,35 +84,34 @@ export default function StudentDashboardPage() {
       <section className="space-y-3">
         <h2 className="text-xl font-bold">My Enrolled Internships</h2>
         {enrollments.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded p-6 text-sm text-slate-600">
-            You have not enrolled in any internships yet.{' '}
-            <Link href="/internships" className="text-blue-700 underline">
-              Browse internships
+          <div className="bg-white border border-cyan-100 rounded-xl p-6 text-sm text-slate-600 space-y-3 shadow-xs">
+            <p>You have not enrolled in any internships yet.</p>
+            <Link href="/internships" className="inline-flex items-center bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700">
+              Browse Internships →
             </Link>
-            .
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {enrollments.map((enr) => {
               const payment = payments.find((p) => String(p.enrollmentId) === String(enr._id));
               return (
-                <div key={enr._id} className="bg-white border border-slate-200 rounded p-5 space-y-3">
+                <div key={enr._id} className="bg-white border border-cyan-100 rounded-xl p-5 space-y-3 shadow-xs">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-xs font-medium bg-blue-50 text-blue-800 px-2 py-0.5 rounded">
+                      <span className="text-xs font-medium bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-0.5 rounded-full">
                         {enr.internshipId?.category}
                       </span>
-                      <h3 className="font-bold text-base mt-1">{enr.internshipId?.title}</h3>
+                      <h3 className="font-bold text-base text-[#0e2a33] mt-1.5">{enr.internshipId?.title}</h3>
                     </div>
-                    <span className="text-xs px-2 py-1 rounded bg-slate-100 text-slate-700">
+                    <span className="text-xs px-2.5 py-1 rounded-full bg-cyan-50 text-cyan-800 font-medium">
                       {enr.status}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-xs">
                     {enr.phases.map((p) => (
-                      <div key={p.phaseNumber} className="border border-slate-200 rounded p-2">
-                        <p className="font-semibold">Phase {p.phaseNumber}</p>
+                      <div key={p.phaseNumber} className="border border-cyan-100 rounded-lg p-2">
+                        <p className="font-semibold text-[#0e2a33]">Phase {p.phaseNumber}</p>
                         <p
                           className={
                             p.status === 'Passed'
@@ -121,7 +120,7 @@ export default function StudentDashboardPage() {
                               ? 'text-red-600 font-medium'
                               : p.status === 'Locked'
                               ? 'text-slate-400'
-                              : 'text-blue-700 font-medium'
+                              : 'text-cyan-700 font-medium'
                           }
                         >
                           {p.status}
@@ -188,7 +187,7 @@ export default function StudentDashboardPage() {
                       {cert.status === 'Valid' ? (
                         <a
                           href={`${API_BASE}/student/certificates/${cert._id}/download`}
-                          className="text-blue-700 hover:underline font-medium"
+                          className="inline-flex items-center bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-700"
                         >
                           Download PDF
                         </a>
@@ -213,7 +212,7 @@ export default function StudentDashboardPage() {
               <button
                 type="button"
                 onClick={markNotificationsRead}
-                className="text-xs text-blue-700 hover:underline cursor-pointer"
+                className="text-xs bg-cyan-50 text-cyan-800 border border-cyan-200 px-2.5 py-1 rounded-lg hover:bg-cyan-100 cursor-pointer font-medium"
               >
                 Mark all read
               </button>
@@ -226,8 +225,8 @@ export default function StudentDashboardPage() {
               {notifications.map((n) => (
                 <li
                   key={n._id}
-                  className={`p-2.5 rounded border text-xs ${
-                    n.isRead ? 'bg-white border-slate-200' : 'bg-blue-50 border-blue-200'
+                  className={`p-2.5 rounded-lg border text-xs ${
+                    n.isRead ? 'bg-white border-slate-200' : 'bg-cyan-50 border-cyan-200'
                   }`}
                 >
                   <p className="font-semibold">{n.title}</p>

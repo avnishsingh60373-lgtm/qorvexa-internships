@@ -56,14 +56,14 @@ export default async function BlogDetailPage({ params }) {
   };
 
   return (
-    <article className="max-w-3xl space-y-6">
+    <article className="max-w-3xl mx-auto space-y-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
       />
       <Breadcrumbs items={[{ label: 'Blog', href: '/blog' }, { label: post.title }]} />
 
-      <div className="bg-white border border-slate-200 rounded p-6 space-y-4">
+      <div className="bg-white border border-cyan-100 rounded-xl p-6 space-y-4 shadow-xs">
         <p className="text-xs text-slate-500">
           {new Date(post.publishedAt || post.createdAt).toLocaleDateString('en-IN', {
             day: '2-digit',
@@ -72,18 +72,18 @@ export default async function BlogDetailPage({ params }) {
           })}{' '}
           • By {post.author}
         </p>
-        <h1 className="text-2xl md:text-3xl font-bold">{post.title}</h1>
+        <h1 className="text-2xl md:text-3xl font-bold text-[#0e2a33]">{post.title}</h1>
         <p className="text-sm text-slate-600 italic">{post.metaDescription}</p>
-        <div className="border-t border-slate-100 pt-4 text-sm text-slate-800 leading-relaxed whitespace-pre-line">
+        <div className="border-t border-cyan-100 pt-4 text-sm text-slate-800 leading-relaxed whitespace-pre-line">
           {post.content}
         </div>
       </div>
 
-      <div className="flex gap-4 text-sm">
-        <Link href="/blog" className="text-blue-700 hover:underline">
+      <div className="flex flex-wrap gap-3 text-sm">
+        <Link href="/blog" className="inline-flex items-center bg-white border border-cyan-200 text-cyan-800 px-4 py-2 rounded-lg font-medium hover:bg-cyan-50">
           ← All Blog Articles
         </Link>
-        <Link href="/internships" className="text-blue-700 hover:underline">
+        <Link href="/internships" className="inline-flex items-center bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-xs">
           Browse Internships →
         </Link>
       </div>

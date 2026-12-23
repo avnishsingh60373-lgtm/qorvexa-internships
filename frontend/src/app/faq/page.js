@@ -49,24 +49,24 @@ export default function FaqPage() {
   };
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl mx-auto space-y-4">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <Breadcrumbs items={[{ label: 'FAQ' }]} />
-      <h1 className="text-2xl font-bold mb-4">Frequently Asked Questions</h1>
+      <h1 className="text-2xl font-bold text-[#0e2a33] mb-4">Frequently Asked Questions</h1>
       {FAQS.map((item) => (
-        <div key={item.q} className="bg-white border border-slate-200 rounded p-5">
-          <h2 className="font-bold text-base mb-1">{item.q}</h2>
+        <div key={item.q} className="bg-white border border-cyan-100 rounded-xl p-5 shadow-xs">
+          <h2 className="font-bold text-base text-[#0e2a33] mb-1">{item.q}</h2>
           <p className="text-sm text-slate-600">{item.a}</p>
         </div>
       ))}
-      <div className="pt-4 flex gap-4 text-sm">
-        <Link href="/internships" className="text-blue-700 hover:underline">
+      <div className="pt-4 flex flex-wrap gap-3 text-sm">
+        <Link href="/internships" className="inline-flex items-center bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-xs">
           Browse Internships →
         </Link>
-        <Link href="/contact" className="text-blue-700 hover:underline">
+        <Link href="/contact" className="inline-flex items-center bg-white border border-cyan-200 text-cyan-800 px-4 py-2 rounded-lg font-medium hover:bg-cyan-50">
           Contact Support →
         </Link>
       </div>

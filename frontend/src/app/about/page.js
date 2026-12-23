@@ -13,10 +13,10 @@ export async function generateMetadata() {
 
 export default function AboutPage() {
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl mx-auto space-y-4">
       <Breadcrumbs items={[{ label: 'About' }]} />
-      <div className="bg-white border border-slate-200 rounded p-6 space-y-4">
-        <h1 className="text-2xl font-bold">About Qorvexa Internships</h1>
+      <div className="bg-white border border-cyan-100 rounded-xl p-6 space-y-4 shadow-xs">
+        <h1 className="text-2xl font-bold text-[#0e2a33]">About Qorvexa Internships</h1>
         <p className="text-sm text-slate-700 leading-relaxed">
           Qorvexa Internships is a project-based virtual internship platform focused on practical
           engineering and digital execution. Instead of passive video lectures, every internship
@@ -27,11 +27,11 @@ export default function AboutPage() {
           Every issued certificate carries a unique serial number, Code128 barcode, QR verification
           link, and authorized signature, and can be verified publicly at any time.
         </p>
-        <div className="pt-2 flex gap-4 text-sm">
-          <Link href="/internships" className="text-blue-700 hover:underline">
+        <div className="pt-2 flex flex-wrap gap-3 text-sm">
+          <Link href="/internships" className="inline-flex items-center bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-xs">
             Explore Internships →
           </Link>
-          <Link href="/verify" className="text-blue-700 hover:underline">
+          <Link href="/verify" className="inline-flex items-center bg-cyan-50 border border-cyan-200 text-cyan-800 px-4 py-2 rounded-lg font-medium hover:bg-cyan-100">
             Verify a Certificate →
           </Link>
         </div>

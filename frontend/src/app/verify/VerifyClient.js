@@ -41,18 +41,18 @@ export default function VerifyClient({ initialCert = '' }) {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded p-4 flex gap-3">
+      <form onSubmit={handleSubmit} className="bg-white border border-cyan-100 rounded-xl p-4 flex gap-3 shadow-xs">
         <input
           type="text"
           value={certInput}
           onChange={(e) => setCertInput(e.target.value)}
           placeholder="QRX-2026-000001"
-          className="flex-1 border border-slate-300 rounded px-3 py-2 text-sm uppercase"
+          className="flex-1 border border-cyan-200 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:border-cyan-500"
         />
         <button
           type="submit"
           disabled={loading}
-          className="bg-blue-700 text-white px-5 py-2 rounded text-sm font-medium hover:bg-blue-800 disabled:opacity-50 cursor-pointer"
+          className="bg-cyan-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-xs"
         >
           {loading ? 'Checking...' : 'Verify'}
         </button>

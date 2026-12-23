@@ -32,18 +32,20 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <div className="space-y-3 border-t border-slate-800 pt-5 text-sm">
-            <p className="text-slate-300">
-              <strong className="text-white block text-xs uppercase tracking-wide mb-0.5">
+          <div className="space-y-3 border-t border-cyan-800/60 pt-5 text-sm">
+            <div>
+              <strong className="text-white block text-xs uppercase tracking-wide mb-2">
                 Quick Links
               </strong>
-              <Link href="/faq" className="text-blue-300 hover:underline mr-4">
-                FAQ
-              </Link>
-              <Link href="/verify" className="text-blue-300 hover:underline">
-                Verify Certificate
-              </Link>
-            </p>
+              <div className="flex flex-wrap gap-2">
+                <Link href="/faq" className="inline-flex items-center bg-cyan-800/70 border border-cyan-600/60 text-cyan-100 hover:bg-cyan-700 px-3 py-1.5 rounded-lg text-xs font-medium">
+                  FAQ →
+                </Link>
+                <Link href="/verify" className="inline-flex items-center bg-cyan-800/70 border border-cyan-600/60 text-cyan-100 hover:bg-cyan-700 px-3 py-1.5 rounded-lg text-xs font-medium">
+                  Verify Certificate →
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
 

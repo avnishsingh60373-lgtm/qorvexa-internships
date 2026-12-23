@@ -101,12 +101,12 @@ export default async function InternshipDetailPage({ params }) {
 
           <EnrollButton internshipId={internship._id} slug={internship.slug} />
         </div>
-        <div className="hidden md:block">
+        <div className="hidden md:flex items-center justify-center bg-cyan-50/40 p-4">
           <img
             src={getCategoryImage(internship.category)}
             alt={`${internship.title} - ${internship.category}`}
             loading="lazy"
-            className="w-full h-full object-cover"
+            className="w-full h-auto max-h-56 object-contain rounded-xl shadow-xs"
           />
         </div>
       </div>

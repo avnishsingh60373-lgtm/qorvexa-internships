@@ -23,10 +23,10 @@ export default async function VerifyPage({ searchParams }) {
   const initialCert = sp?.cert ? String(sp.cert).trim() : '';
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-2xl mx-auto space-y-6">
       <div>
         <Breadcrumbs items={[{ label: 'Verify Certificate' }]} />
-        <h1 className="text-2xl font-bold mb-1">Verify Certificate</h1>
+        <h1 className="text-2xl font-bold text-[#0e2a33] mb-1">Verify Certificate</h1>
         <p className="text-sm text-slate-600">
           Enter the Qorvexa certificate number (e.g. QRX-2026-000001) or scan the QR code on the
           PDF to check authenticity.

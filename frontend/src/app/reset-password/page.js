@@ -74,12 +74,12 @@ function ResetForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue-700 text-white py-2.5 rounded text-sm font-medium hover:bg-blue-800 cursor-pointer"
+          className="w-full bg-cyan-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-cyan-700 cursor-pointer shadow-xs"
         >
           {loading ? 'Resetting...' : 'Reset Password'}
         </button>
       </form>
-      <Link href="/login" className="block text-center text-sm text-blue-700 hover:underline">
+      <Link href="/login" className="block text-center text-sm text-cyan-700 hover:text-cyan-900 font-medium">
         Back to Login
       </Link>
     </div>

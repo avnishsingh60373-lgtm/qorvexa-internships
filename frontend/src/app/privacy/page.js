@@ -12,10 +12,10 @@ export async function generateMetadata() {
 
 export default function PrivacyPage() {
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl mx-auto space-y-4">
       <Breadcrumbs items={[{ label: 'Privacy Policy' }]} />
-      <div className="bg-white border border-slate-200 rounded p-6 space-y-4 text-sm text-slate-700">
-        <h1 className="text-2xl font-bold text-slate-900">Privacy Policy</h1>
+      <div className="bg-white border border-cyan-100 rounded-xl p-6 space-y-4 text-sm text-slate-700 shadow-xs">
+        <h1 className="text-2xl font-bold text-[#0e2a33]">Privacy Policy</h1>
         <p>
           Qorvexa Internships collects only the information necessary to manage your student account,
           verify your email via OTP, track your internship project submissions, verify manual UPI

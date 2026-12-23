@@ -12,10 +12,10 @@ export async function generateMetadata() {
 
 export default function RefundPolicyPage() {
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="max-w-3xl mx-auto space-y-4">
       <Breadcrumbs items={[{ label: 'Refund Policy' }]} />
-      <div className="bg-white border border-slate-200 rounded p-6 space-y-4 text-sm text-slate-700">
-        <h1 className="text-2xl font-bold text-slate-900">Refund Policy</h1>
+      <div className="bg-white border border-cyan-100 rounded-xl p-6 space-y-4 text-sm text-slate-700 shadow-xs">
+        <h1 className="text-2xl font-bold text-[#0e2a33]">Refund Policy</h1>
         <p>
           Project enrollment and all 3 phase submissions on Qorvexa Internships are free. Payment is
           only requested after you have completed and passed all 3 project phases and wish to obtain
