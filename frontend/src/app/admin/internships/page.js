@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import AdminShell from '../../../components/AdminShell';
-import { apiFetch } from '../../../lib/api';
+import { apiFetch, API_BASE } from '../../../lib/api';
 
 const EMPTY_FORM = {
   title: '',
