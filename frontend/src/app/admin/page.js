@@ -17,8 +17,8 @@ export default function AdminDashboardPage() {
 
   const cards = stats
     ? [
-        { label: 'Verified Students', value: stats.students, accent: 'border-l-blue-600', color: 'text-slate-900' },
-        { label: 'Total Enrollments', value: stats.enrollments, accent: 'border-l-indigo-600', color: 'text-slate-900' },
+        { label: 'Verified Students', value: stats.students, accent: 'border-l-cyan-600', color: 'text-[#0e2a33]' },
+        { label: 'Total Enrollments', value: stats.enrollments, accent: 'border-l-teal-600', color: 'text-[#0e2a33]' },
         { label: 'Completed All 3 Phases', value: stats.completions, accent: 'border-l-emerald-600', color: 'text-emerald-700' },
         { label: 'Pending Payments', value: stats.pendingPayments, accent: 'border-l-amber-500', color: 'text-amber-600' },
         { label: 'Free Certificates', value: stats.freeCertificates, accent: 'border-l-purple-600', color: 'text-purple-700' },
@@ -59,17 +59,17 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm flex flex-wrap gap-3 text-sm">
-          <Link href="/admin/submissions" className="bg-blue-700 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-800">
+        <div className="bg-white border border-cyan-100 rounded-xl p-5 shadow-sm flex flex-wrap gap-3 text-sm">
+          <Link href="/admin/submissions" className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-xs">
             Unlock / Review Phases
           </Link>
-          <Link href="/admin/payments" className="bg-slate-900 text-white px-4 py-2 rounded-lg font-medium hover:bg-slate-800">
+          <Link href="/admin/payments" className="bg-[#0e2a33] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#164e63] shadow-xs">
             Verify Payments
           </Link>
-          <Link href="/admin/certificates" className="border border-slate-300 px-4 py-2 rounded-lg font-medium hover:bg-slate-50">
+          <Link href="/admin/certificates" className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-4 py-2 rounded-lg font-medium hover:bg-cyan-100">
             Certificates &amp; Graph
           </Link>
-          <Link href="/admin/free-certificate" className="border border-slate-300 px-4 py-2 rounded-lg font-medium hover:bg-slate-50">
+          <Link href="/admin/free-certificate" className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-4 py-2 rounded-lg font-medium hover:bg-cyan-100">
             + Free Certificate
           </Link>
         </div>

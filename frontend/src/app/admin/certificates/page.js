@@ -131,7 +131,7 @@ export default function AdminCertificatesPage() {
                   <span className="font-medium text-slate-700">Paid Certificates ({paidCerts})</span>
                 </div>
                 <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-blue-600 rounded-full" style={{ width: pct(paidCerts) }} />
+                  <div className="h-full bg-cyan-600 rounded-full" style={{ width: pct(paidCerts) }} />
                 </div>
               </div>
               <div>
@@ -180,7 +180,7 @@ export default function AdminCertificatesPage() {
             <option value="Paid">Paid</option>
             <option value="Complimentary">Complimentary</option>
           </select>
-          <button type="submit" className="bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:bg-blue-800">
+          <button type="submit" className="bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-medium cursor-pointer hover:bg-cyan-700">
             Search
           </button>
         </form>
@@ -216,7 +216,7 @@ export default function AdminCertificatesPage() {
                       className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
                         c.type === 'Complimentary'
                           ? 'bg-purple-100 text-purple-800'
-                          : 'bg-blue-100 text-blue-800'
+                          : 'bg-cyan-100 text-cyan-800'
                       }`}
                     >
                       {c.type}
@@ -234,17 +234,17 @@ export default function AdminCertificatesPage() {
                     </span>
                   </td>
                   <td className="p-3 space-y-1.5 text-xs">
-                    <div className="flex gap-3">
+                    <div className="flex gap-2">
                       <a
                         href={`${API_BASE}/admin/certificates/${c._id}/download`}
-                        className="text-blue-700 hover:underline font-semibold"
+                        className="bg-cyan-600 text-white px-2.5 py-1 rounded-md hover:bg-cyan-700 font-semibold"
                       >
                         Download PDF
                       </a>
                       <button
                         type="button"
                         onClick={() => handleReissue(c._id)}
-                        className="text-slate-700 hover:underline cursor-pointer"
+                        className="bg-slate-100 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-md hover:bg-slate-200 cursor-pointer font-medium"
                       >
                         Reissue
                       </button>

@@ -133,7 +133,7 @@ export default function AdminSubmissionsPage() {
                                 : p.status === 'Pending Review'
                                 ? 'bg-amber-100 text-amber-800'
                                 : p.status === 'Unlocked'
-                                ? 'bg-blue-100 text-blue-800'
+                                ? 'bg-cyan-100 text-cyan-800'
                                 : 'bg-slate-200 text-slate-700'
                             }`}
                           >
@@ -143,7 +143,7 @@ export default function AdminSubmissionsPage() {
 
                         {p.githubUrl ? (
                           <div className="flex flex-wrap gap-4 text-xs">
-                            <a href={p.githubUrl} target="_blank" rel="noreferrer" className="text-blue-700 underline font-medium">
+                            <a href={p.githubUrl} target="_blank" rel="noreferrer" className="inline-flex items-center bg-cyan-50 border border-cyan-200 text-cyan-800 px-2.5 py-1 rounded-md hover:bg-cyan-100 font-medium">
                               GitHub: {p.githubUrl}
                             </a>
                             {p.submittedAt && (
@@ -174,7 +174,7 @@ export default function AdminSubmissionsPage() {
                             <button
                               type="button"
                               onClick={() => handleReview(enr._id, p.phaseNumber, 'unlock')}
-                              className="bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer hover:bg-blue-800"
+                              className="bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer hover:bg-cyan-700"
                             >
                               Unlock Phase
                             </button>

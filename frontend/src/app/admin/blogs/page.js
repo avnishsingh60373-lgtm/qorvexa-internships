@@ -154,7 +154,7 @@ export default function AdminBlogsPage() {
           </label>
 
           <div className="flex gap-2">
-            <button type="submit" className="bg-blue-700 text-white px-4 py-2 rounded font-medium cursor-pointer">
+            <button type="submit" className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 cursor-pointer shadow-xs">
               {editingId ? 'Update Article' : 'Publish Article'}
             </button>
             {editingId && (
@@ -204,14 +204,14 @@ export default function AdminBlogsPage() {
                           isPublished: p.isPublished,
                         });
                       }}
-                      className="text-blue-700 hover:underline cursor-pointer"
+                      className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-2.5 py-1 rounded-md hover:bg-cyan-100 cursor-pointer font-medium"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(p._id)}
-                      className="text-red-600 hover:underline cursor-pointer"
+                      className="bg-red-50 border border-red-200 text-red-700 px-2.5 py-1 rounded-md hover:bg-red-100 cursor-pointer font-medium"
                     >
                       Delete
                     </button>

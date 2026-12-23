@@ -104,7 +104,7 @@ export default function AdminSettingsPage() {
 
   return (
     <AdminShell>
-      <div className="max-w-2xl space-y-6">
+      <div className="max-w-2xl mx-auto space-y-6">
         <h1 className="text-2xl font-bold">Platform Settings</h1>
 
         {err && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded">{err}</p>}
@@ -231,7 +231,7 @@ export default function AdminSettingsPage() {
 
           <button
             type="submit"
-            className="bg-blue-700 text-white px-5 py-2 rounded font-medium hover:bg-blue-800 cursor-pointer"
+            className="bg-cyan-600 text-white px-5 py-2 rounded-lg font-medium hover:bg-cyan-700 cursor-pointer shadow-xs"
           >
             Save Settings
           </button>

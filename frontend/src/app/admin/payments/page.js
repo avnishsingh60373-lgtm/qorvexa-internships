@@ -98,7 +98,7 @@ export default function AdminPaymentsPage() {
             <option value="Certificate Issued">Certificate Issued</option>
             <option value="Rejected">Rejected</option>
           </select>
-          <button type="submit" className="bg-blue-700 text-white px-4 py-1.5 rounded text-sm cursor-pointer">
+          <button type="submit" className="bg-cyan-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-cyan-700 cursor-pointer">
             Search
           </button>
         </form>

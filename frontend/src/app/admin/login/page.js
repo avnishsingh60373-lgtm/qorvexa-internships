@@ -30,27 +30,32 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto bg-white border border-slate-200 rounded p-6 space-y-4 my-8">
-      <h1 className="text-2xl font-bold">Admin Login</h1>
+    <div className="max-w-md mx-auto bg-white border border-cyan-100 rounded-2xl p-6 space-y-4 my-8 shadow-sm">
+      <div className="flex items-center gap-2.5">
+        <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-sm font-extrabold">
+          A
+        </span>
+        <h1 className="text-2xl font-bold text-[#0e2a33]">Admin Login</h1>
+      </div>
       <p className="text-xs text-slate-500">
         Restricted to the seeded administrator account. Account locks after 5 failed attempts.
       </p>
 
-      {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded">{error}</p>}
+      {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded-lg">{error}</p>}
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className="block text-sm font-medium mb-1">Admin User ID</label>
+          <label className="block text-sm font-medium text-slate-700 mb-1">Admin User ID</label>
           <input
             type="text"
             required
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
-            className="w-full border border-slate-300 rounded px-3 py-2 text-sm"
+            className="w-full border border-cyan-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Password</label>
+          <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
           <PasswordInput
             required
             value={password}
@@ -60,7 +65,7 @@ export default function AdminLoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-slate-900 text-white py-2.5 rounded text-sm font-medium hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+          className="w-full bg-cyan-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-xs"
         >
           {loading ? 'Signing in...' : 'Sign In to Admin Portal'}
         </button>

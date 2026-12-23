@@ -196,7 +196,7 @@ export default function AdminInternshipsPage() {
           <div className="space-y-3">
             {form.phases.map((p, idx) => (
               <div key={p.phaseNumber} className="border border-slate-200 rounded p-3 space-y-2 text-sm">
-                <p className="font-semibold text-xs text-blue-700">Phase {p.phaseNumber}</p>
+                <p className="font-semibold text-xs text-cyan-700">Phase {p.phaseNumber}</p>
                 <input
                   type="text"
                   required
@@ -242,7 +242,7 @@ export default function AdminInternshipsPage() {
           </div>
 
           <div className="flex gap-2">
-            <button type="submit" className="bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium cursor-pointer">
+            <button type="submit" className="bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-cyan-700 cursor-pointer shadow-xs">
               {editingId ? 'Update Internship' : 'Create Internship'}
             </button>
             {editingId && (
@@ -332,21 +332,21 @@ export default function AdminInternshipsPage() {
                         });
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="text-blue-700 hover:underline cursor-pointer"
+                      className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-2.5 py-1 rounded-md hover:bg-cyan-100 cursor-pointer font-medium"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => handleToggle(item._id)}
-                      className="text-amber-700 hover:underline cursor-pointer"
+                      className="bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1 rounded-md hover:bg-amber-100 cursor-pointer font-medium"
                     >
                       {item.isActive ? 'Disable' : 'Enable'}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(item._id)}
-                      className="text-red-600 hover:underline cursor-pointer"
+                      className="bg-red-50 border border-red-200 text-red-700 px-2.5 py-1 rounded-md hover:bg-red-100 cursor-pointer font-medium"
                     >
                       Delete
                     </button>

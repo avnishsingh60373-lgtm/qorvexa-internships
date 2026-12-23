@@ -114,7 +114,7 @@ export default function AdminShell({ children }) {
         </div>
 
         <div className="flex items-center gap-3 text-sm">
-          <Link href="/" className="text-cyan-700 hover:underline font-medium">
+          <Link href="/" className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-3 py-1.5 rounded-lg hover:bg-cyan-100 font-medium">
             Public Site →
           </Link>
           <button
