@@ -33,6 +33,7 @@ export default function AdminShell({ children }) {
   const [menuOpen, setMenuOpen] = useState(cachedMenuOpen);
   const sidebarRef = useRef(null);
   const toggleBtnRef = useRef(null);
+  const hoverTimerRef = useRef(null);
 
   function updateMenuOpen(val) {
     setMenuOpen((prev) => {
@@ -40,6 +41,16 @@ export default function AdminShell({ children }) {
       cachedMenuOpen = next;
       return next;
     });
+  }
+
+  function handleHoverOpen() {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    updateMenuOpen(true);
+  }
+
+  function handleHoverLeave() {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => updateMenuOpen(false), 180);
   }
 
   useEffect(() => {
@@ -119,6 +130,8 @@ export default function AdminShell({ children }) {
             ref={toggleBtnRef}
             type="button"
             onClick={() => updateMenuOpen((v) => !v)}
+            onMouseEnter={handleHoverOpen}
+            onMouseLeave={handleHoverLeave}
             aria-label="Toggle Admin Menu"
             className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
           >
@@ -158,6 +171,8 @@ export default function AdminShell({ children }) {
       {menuOpen && (
         <aside
           ref={sidebarRef}
+          onMouseEnter={handleHoverOpen}
+          onMouseLeave={handleHoverLeave}
           className="fixed top-16 left-0 bottom-0 w-64 bg-gradient-to-b from-[#0e2a33] to-[#164e63] text-slate-100 border-r border-cyan-800 shadow-xl p-5 z-30 overflow-y-auto"
         >
           <div className="pb-4 mb-4 border-b border-cyan-800/80 flex items-center gap-3">

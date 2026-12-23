@@ -25,6 +25,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(cachedPublicMenuOpen);
   const sidebarRef = useRef(null);
   const toggleBtnRef = useRef(null);
+  const hoverTimerRef = useRef(null);
 
   function updateMenuOpen(val) {
     setMenuOpen((prev) => {
@@ -32,6 +33,16 @@ export default function Navbar() {
       cachedPublicMenuOpen = next;
       return next;
     });
+  }
+
+  function handleHoverOpen() {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    updateMenuOpen(true);
+  }
+
+  function handleHoverLeave() {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => updateMenuOpen(false), 180);
   }
 
   const isAdminRoute = pathname?.startsWith('/admin');
@@ -79,6 +90,8 @@ export default function Navbar() {
               ref={toggleBtnRef}
               type="button"
               onClick={() => updateMenuOpen((v) => !v)}
+              onMouseEnter={handleHoverOpen}
+              onMouseLeave={handleHoverLeave}
               aria-label="Toggle Navigation Menu"
               className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
             >
@@ -146,6 +159,8 @@ export default function Navbar() {
       {menuOpen && (
         <aside
           ref={sidebarRef}
+          onMouseEnter={handleHoverOpen}
+          onMouseLeave={handleHoverLeave}
           className="fixed top-16 left-0 bottom-0 w-64 bg-gradient-to-b from-white to-cyan-50/70 border-r border-cyan-200 shadow-xl p-4 flex flex-col justify-between z-30"
         >
           <div>
