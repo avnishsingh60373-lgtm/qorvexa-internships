@@ -24,77 +24,24 @@ export default function Navbar() {
   const [user, setUser] = useState(null);
   const [menuOpen, setMenuOpen] = useState(cachedPublicMenuOpen);
   const [showMobileBar, setShowMobileBar] = useState(false);
-  const [themeLevel, setThemeLevel] = useState(0);
   const [announcement, setAnnouncement] = useState('');
   const sidebarRef = useRef(null);
   const toggleBtnRef = useRef(null);
   const hoverTimerRef = useRef(null);
   const pinnedOpenRef = useRef(cachedPublicMenuOpen);
 
-  function lerp(a, b, t) {
-    return Math.round(a + (b - a) * t);
-  }
-
-  function lerpRgb(c1, c2, t) {
-    return `rgb(${lerp(c1[0], c2[0], t)}, ${lerp(c1[1], c2[1], t)}, ${lerp(c1[2], c2[2], t)})`;
-  }
-
-  function applyThemeLevel(lvl) {
-    const level = Math.max(0, Math.min(100, Number(lvl) || 0));
-    const root = document.documentElement;
-    if (level === 0) {
-      root.classList.remove('dark', 'qrx-tinted');
-      ['--qrx-bg', '--qrx-surface', '--qrx-surface-alt', '--qrx-border', '--qrx-text', '--qrx-muted'].forEach((k) =>
-        root.style.removeProperty(k)
-      );
-      return;
-    }
-
-    if (level < 50) {
-      const t = level / 49;
-      root.classList.remove('dark');
-      root.classList.add('qrx-tinted');
-      root.style.setProperty('--qrx-bg', lerpRgb([242, 252, 253], [205, 228, 234], t));
-      root.style.setProperty('--qrx-surface', lerpRgb([255, 255, 255], [223, 239, 243], t));
-      root.style.setProperty('--qrx-surface-alt', lerpRgb([236, 254, 255], [206, 229, 236], t));
-      root.style.setProperty('--qrx-border', lerpRgb([207, 250, 254], [157, 200, 211], t));
-      root.style.setProperty('--qrx-text', '#0e2a33');
-      root.style.setProperty('--qrx-muted', '#475569');
-    } else {
-      const t = (level - 50) / 50;
-      root.classList.remove('qrx-tinted');
-      root.classList.add('dark');
-      root.style.setProperty('--qrx-bg', lerpRgb([27, 53, 64], [6, 19, 24], t));
-      root.style.setProperty('--qrx-surface', lerpRgb([36, 68, 82], [15, 36, 44], t));
-      root.style.setProperty('--qrx-surface-alt', lerpRgb([44, 80, 96], [19, 45, 55], t));
-      root.style.setProperty('--qrx-border', lerpRgb([55, 96, 114], [30, 66, 79], t));
-      root.style.setProperty('--qrx-text', '#e2e8f0');
-      root.style.setProperty('--qrx-muted', lerpRgb([203, 213, 225], [148, 163, 184], t));
-    }
-  }
-
   useEffect(() => {
     try {
-      const savedLvl = localStorage.getItem('qorvexa_theme_level');
-      const legacy = localStorage.getItem('qorvexa_theme');
-      const initial = savedLvl !== null ? Number(savedLvl) : legacy === 'dark' ? 100 : 0;
-      setThemeLevel(initial);
-      applyThemeLevel(initial);
+      document.documentElement.classList.remove('dark', 'qrx-tinted');
+      ['--qrx-bg', '--qrx-surface', '--qrx-surface-alt', '--qrx-border', '--qrx-text', '--qrx-muted'].forEach((k) =>
+        document.documentElement.style.removeProperty(k)
+      );
+      localStorage.removeItem('qorvexa_theme_level');
+      localStorage.removeItem('qorvexa_theme');
     } catch {
       // ignore storage errors
     }
   }, []);
-
-  function updateThemeLevel(nextLevel) {
-    const clamped = Math.max(0, Math.min(100, Number(nextLevel) || 0));
-    setThemeLevel(clamped);
-    applyThemeLevel(clamped);
-    try {
-      localStorage.setItem('qorvexa_theme_level', String(clamped));
-    } catch {
-      // ignore
-    }
-  }
 
   function updateMenuOpen(val) {
     setMenuOpen((prev) => {
@@ -184,14 +131,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header
-        className={`backdrop-blur border-b fixed top-0 left-0 right-0 z-40 shadow-sm ${
-          themeLevel >= 50
-            ? 'bg-[#0f242c]/95 border-[#1e424f] text-slate-100'
-            : 'bg-white/95 border-cyan-200'
-        }`}
-        style={themeLevel > 0 ? { backgroundColor: 'var(--qrx-surface)', borderColor: 'var(--qrx-border)' } : undefined}
-      >
+      <header className="bg-white/95 backdrop-blur border-b border-cyan-200 fixed top-0 left-0 right-0 z-40 shadow-sm">
         <div className="w-full px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Far Left Corner: 3-line Menu Button + Brand */}
           <div
@@ -284,12 +224,7 @@ export default function Navbar() {
           ref={sidebarRef}
           onMouseEnter={handleHoverOpen}
           onMouseLeave={handleHoverLeave}
-          className={`fixed top-16 left-0 bottom-0 w-64 border-r shadow-xl p-4 flex flex-col justify-between z-50 overflow-y-auto ${
-            themeLevel >= 50
-              ? 'bg-[#0f242c] border-[#1e424f] text-slate-100'
-              : 'bg-white border-cyan-200 text-slate-700'
-          }`}
-          style={themeLevel > 0 ? { backgroundColor: 'var(--qrx-surface)', borderColor: 'var(--qrx-border)' } : undefined}
+          className="fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-cyan-200 text-slate-700 shadow-xl p-4 flex flex-col justify-between z-50 overflow-y-auto"
         >
           <div>
             <nav className="flex flex-col gap-1.5 text-sm pt-1">
@@ -313,30 +248,7 @@ export default function Navbar() {
             </nav>
           </div>
 
-          <div className="pt-4 border-t border-cyan-100 flex flex-col gap-2.5 text-sm">
-            <div className="px-3 py-2.5 rounded-lg border border-cyan-200 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold">
-                <span>Eye Comfort</span>
-                <span className="px-2 py-0.5 rounded bg-cyan-600 text-white text-[10px]">
-                  {themeLevel === 0
-                    ? 'Light'
-                    : themeLevel < 50
-                      ? `Soft ${themeLevel}%`
-                      : themeLevel < 80
-                        ? `Dim ${themeLevel}%`
-                        : `Dark ${themeLevel}%`}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={themeLevel}
-                onChange={(e) => updateThemeLevel(e.target.value)}
-                aria-label="Adjust screen brightness and theme comfort"
-                className="w-full accent-cyan-600 cursor-pointer"
-              />
-            </div>
+          <div className="pt-4 border-t border-cyan-100 flex flex-col gap-2 text-sm">
             {user ? (
               <>
                 <Link
