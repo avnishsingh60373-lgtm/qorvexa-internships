@@ -138,7 +138,11 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="bg-white/95 backdrop-blur border-b border-cyan-200 fixed top-0 left-0 right-0 z-40 shadow-sm">
+      <header
+        className={`backdrop-blur border-b fixed top-0 left-0 right-0 z-40 shadow-sm ${
+          darkMode ? 'bg-[#0f242c]/95 border-[#1e424f] text-slate-100' : 'bg-white/95 border-cyan-200'
+        }`}
+      >
         <div className="w-full px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Far Left Corner: 3-line Menu Button + Brand */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -223,7 +227,11 @@ export default function Navbar() {
           ref={sidebarRef}
           onMouseEnter={handleHoverOpen}
           onMouseLeave={handleHoverLeave}
-          className="fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-cyan-200 shadow-xl p-4 flex flex-col justify-between z-50 overflow-y-auto"
+          className={`fixed top-16 left-0 bottom-0 w-64 border-r shadow-xl p-4 flex flex-col justify-between z-50 overflow-y-auto ${
+            darkMode
+              ? 'bg-[#0f242c] border-[#1e424f] text-slate-100'
+              : 'bg-white border-cyan-200 text-slate-700'
+          }`}
         >
           <div>
             <nav className="flex flex-col gap-1.5 text-sm pt-1">

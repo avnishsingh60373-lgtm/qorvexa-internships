@@ -1,5 +1,5 @@
-const CACHE_NAME = 'qorvexa-shell-v1';
-const SHELL_ASSETS = ['/', '/internships', '/manifest.json', '/icon.svg'];
+const CACHE_NAME = 'qorvexa-shell-v2';
+const SHELL_ASSETS = ['/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
