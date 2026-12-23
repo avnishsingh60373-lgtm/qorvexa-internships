@@ -80,8 +80,8 @@ export default function Navbar() {
             )}
           </button>
 
-          <Link href="/" className="font-bold text-lg text-slate-900 tracking-tight flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-blue-700 text-white text-sm font-extrabold shadow-sm">
+          <Link href="/" className="font-bold text-lg text-[#1e292e] tracking-tight flex items-center gap-2.5">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#455359] text-white text-sm font-extrabold shadow-sm">
               Q
             </span>
             <span>Qorvexa Internships</span>
@@ -94,7 +94,7 @@ export default function Navbar() {
             <>
               <Link
                 href="/dashboard"
-                className="bg-blue-700 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-800 shadow-sm"
+                className="bg-[#455359] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#354045] shadow-sm"
               >
                 Dashboard
               </Link>
@@ -116,7 +116,7 @@ export default function Navbar() {
               </Link>
               <Link
                 href="/register"
-                className="bg-blue-700 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-800 shadow-sm"
+                className="bg-[#455359] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#354045] shadow-sm"
               >
                 Register
               </Link>
@@ -136,7 +136,7 @@ export default function Navbar() {
             <div>
               <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-200">
                 <span className="font-bold text-slate-900 flex items-center gap-2">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-blue-700 text-white text-xs font-extrabold">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-[#455359] text-white text-xs font-extrabold">
                     Q
                   </span>
                   Menu
@@ -161,7 +161,7 @@ export default function Navbar() {
                       onClick={() => setMenuOpen(false)}
                       className={`px-3.5 py-2.5 rounded-lg font-medium ${
                         active
-                          ? 'bg-blue-50 text-blue-700 font-semibold'
+                          ? 'bg-[#e6eef1] text-[#2f3b40] font-semibold'
                           : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                       }`}
                     >

@@ -18,9 +18,12 @@ export default function ContactPage() {
       <Breadcrumbs items={[{ label: 'Contact' }]} />
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-        <div className="md:col-span-2 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-7 shadow-md flex flex-col justify-between space-y-6">
+        <div
+          className="md:col-span-2 text-white rounded-2xl p-7 shadow-md flex flex-col justify-between space-y-6 border border-[#6e818a]"
+          style={{ background: 'linear-gradient(180deg, #3e4b51 0%, #63767f 100%)' }}
+        >
           <div className="space-y-3">
-            <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-blue-800/70 text-blue-100 px-3 py-1 rounded-full">
+            <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 text-white px-3 py-1 rounded-full">
               Support
             </span>
             <h1 className="text-3xl font-extrabold">Contact Us</h1>

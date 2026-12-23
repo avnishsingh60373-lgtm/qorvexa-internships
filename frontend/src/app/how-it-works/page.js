@@ -44,8 +44,11 @@ export default function HowItWorksPage() {
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
         <Breadcrumbs items={[{ label: 'How It Works' }]} />
-        <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-8 shadow-md">
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-blue-800/70 text-blue-100 px-3 py-1 rounded-full mb-3">
+        <div
+          className="text-white rounded-2xl p-8 shadow-md border border-[#6e818a]"
+          style={{ background: 'linear-gradient(180deg, #3e4b51 0%, #63767f 100%)' }}
+        >
+          <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 text-white px-3 py-1 rounded-full mb-3">
             Step-by-Step Guide
           </span>
           <h1 className="text-3xl font-extrabold tracking-tight">How Qorvexa Internships Works</h1>
@@ -59,9 +62,9 @@ export default function HowItWorksPage() {
         {steps.map((s) => (
           <div
             key={s.num}
-            className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm flex items-start gap-5 border-l-4 border-l-blue-700"
+            className="bg-white border border-[#cddbe1] rounded-xl p-6 shadow-sm flex items-start gap-5 border-l-4 border-l-[#455359]"
           >
-            <span className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50 text-blue-700 font-extrabold text-sm">
+            <span className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#e6eef1] text-[#354045] font-extrabold text-sm">
               {s.num}
             </span>
             <div>
@@ -72,7 +75,7 @@ export default function HowItWorksPage() {
         ))}
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-[#e8eff2] border border-[#c3d3da] rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="font-bold text-slate-900">Ready to begin?</p>
           <p className="text-sm text-slate-600">Pick an internship track and start Phase 1 today.</p>
@@ -80,7 +83,7 @@ export default function HowItWorksPage() {
         <div className="flex gap-3 text-sm">
           <Link
             href="/internships"
-            className="bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-blue-800 shadow-sm"
+            className="bg-[#455359] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#354045] shadow-sm"
           >
             Browse Internships
           </Link>

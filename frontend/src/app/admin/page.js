@@ -29,9 +29,12 @@ export default function AdminDashboardPage() {
   return (
     <AdminShell>
       <div className="space-y-6">
-        <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-6 shadow-md">
+        <div
+          className="text-white rounded-2xl p-6 shadow-md border border-[#6e818a]"
+          style={{ background: 'linear-gradient(180deg, #3e4b51 0%, #63767f 100%)' }}
+        >
           <h1 className="text-2xl font-extrabold">Admin Dashboard</h1>
-          <p className="text-xs text-slate-300 mt-1">
+          <p className="text-xs text-slate-200 mt-1">
             Overview of students, phase approvals, payments, and issued certificates.
           </p>
         </div>

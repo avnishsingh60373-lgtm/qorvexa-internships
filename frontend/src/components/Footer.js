@@ -14,11 +14,11 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="bg-slate-950 text-slate-300 text-sm mt-16 border-t-4 border-blue-700">
+    <footer className="bg-[#2c363b] text-slate-300 text-sm mt-16 border-t-4 border-[#9bb0b9]">
       <div className="max-w-6xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-blue-600 text-white text-xs font-extrabold">
+            <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-[#5c6f77] text-white text-xs font-extrabold">
               Q
             </span>
             <p className="font-bold text-white text-base">Qorvexa Internships</p>
