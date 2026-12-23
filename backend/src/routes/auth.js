@@ -165,30 +165,28 @@ router.post('/resend-otp', otpLimiter, validateBody(resendOtpSchema), async (req
   try {
     const normalizedEmail = req.validatedBody.email.toLowerCase().trim();
     const user = await User.findOne({ email: normalizedEmail });
-    if (!user) {
-      return res.status(404).json({ error: 'Account not found.' });
-    }
-    if (user.isEmailVerified) {
-      return res.status(400).json({ error: 'Email is already verified. Please log in.' });
-    }
+    const resBody = {
+      message: 'If that account exists and is not yet verified, a new OTP has been sent.',
+    };
 
-    const otp = generateOtp();
-    user.otpCodeHash = hashToken(otp);
-    user.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
-    user.otpAttempts = 0;
-    await user.save();
+    if (user && !user.isEmailVerified) {
+      const otp = generateOtp();
+      user.otpCodeHash = hashToken(otp);
+      user.otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      user.otpAttempts = 0;
+      await user.save();
 
-    const emailResult = await sendEmail({
-      to: normalizedEmail,
-      subject: 'Qorvexa Internships - New Verification OTP',
-      html: `<p>Your new OTP is: <strong>${otp}</strong> (valid for 10 minutes).</p>`,
-    });
+      const emailResult = await sendEmail({
+        to: normalizedEmail,
+        subject: 'Qorvexa Internships - New Verification OTP',
+        html: `<p>Your new OTP is: <strong>${otp}</strong> (valid for 10 minutes).</p>`,
+      });
 
-    const resBody = { message: 'A new OTP has been sent to your email.' };
-    if (!emailResult.smtpConfigured && env.nodeEnv !== 'production') {
-      resBody.devOtp = otp;
-      resBody.devOtpNotice = 'SMTP is not configured in .env. Use this development OTP to verify.';
-      console.log(`[DEV OTP RESEND] ${normalizedEmail} => ${otp}`);
+      if (!emailResult.smtpConfigured && env.nodeEnv !== 'production') {
+        resBody.devOtp = otp;
+        resBody.devOtpNotice = 'SMTP is not configured in .env. Use this development OTP to verify.';
+        console.log(`[DEV OTP RESEND] ${normalizedEmail} => ${otp}`);
+      }
     }
     return res.json(resBody);
   } catch (err) {

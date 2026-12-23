@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '../../lib/api';
 import { getCategoryImage } from '../../lib/categoryImages';
+import { showToast } from '../../components/Toast';
 
 export default function InternshipsClient({ initialInternships, categories }) {
   const router = useRouter();
@@ -12,6 +13,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
   const [bookmarkIds, setBookmarkIds] = useState([]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
+  const [level, setLevel] = useState('All');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -25,22 +27,25 @@ export default function InternshipsClient({ initialInternships, categories }) {
     try {
       const data = await apiFetch(`/student/bookmarks/${internshipId}`, { method: 'POST' });
       setBookmarkIds(data.bookmarkIds || []);
+      showToast(data.message || 'Wishlist updated.');
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         router.push('/login?next=/internships');
       } else {
         setError(err.message);
+        showToast(err.message, 'error');
       }
     }
   }
 
-  async function loadInternships(q = search, cat = category) {
+  async function loadInternships(q = search, cat = category, lvl = level) {
     setLoading(true);
     setError('');
     try {
       const params = new URLSearchParams();
       if (q.trim()) params.set('search', q.trim());
       if (cat && cat !== 'All') params.set('category', cat);
+      if (lvl && lvl !== 'All') params.set('level', lvl);
       params.set('limit', '100');
       const data = await apiFetch(`/public/internships?${params.toString()}`);
       setInternships(data.internships || []);
@@ -53,7 +58,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
 
   function handleSearchSubmit(e) {
     e.preventDefault();
-    loadInternships(search, category);
+    loadInternships(search, category, level);
   }
 
   return (
@@ -74,7 +79,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
           onChange={(e) => {
             const val = e.target.value;
             setCategory(val);
-            loadInternships(search, val);
+            loadInternships(search, val, level);
           }}
           className="border border-slate-300 rounded px-3 py-2 text-sm"
         >
@@ -84,6 +89,20 @@ export default function InternshipsClient({ initialInternships, categories }) {
               {c}
             </option>
           ))}
+        </select>
+        <select
+          value={level}
+          onChange={(e) => {
+            const val = e.target.value;
+            setLevel(val);
+            loadInternships(search, category, val);
+          }}
+          className="border border-slate-300 rounded px-3 py-2 text-sm"
+        >
+          <option value="All">All Levels</option>
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Advanced">Advanced</option>
         </select>
         <button
           type="submit"

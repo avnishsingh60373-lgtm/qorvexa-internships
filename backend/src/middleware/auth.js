@@ -45,6 +45,9 @@ async function verifyAdmin(req, res, next) {
     if (!admin) {
       return res.status(401).json({ error: 'Admin account not found.' });
     }
+    if ((payload.tokenVersion ?? 0) !== (admin.tokenVersion ?? 0)) {
+      return res.status(401).json({ error: 'Admin session invalidated. Please log in again.' });
+    }
     req.admin = admin;
     next();
   } catch (err) {

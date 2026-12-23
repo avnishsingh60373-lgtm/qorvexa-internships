@@ -18,7 +18,7 @@ const ContactMessage = require('../models/ContactMessage');
 const { verifyAdmin } = require('../middleware/auth');
 const { adminLoginLimiter } = require('../middleware/rateLimit');
 const { validateBody, extractYouTubeVideoId } = require('../middleware/validate');
-const { uploadImage, uploadCsv } = require('../middleware/upload');
+const { uploadImage, uploadCsv, verifyImageMagicBytes } = require('../middleware/upload');
 const { issueCertificate } = require('../services/certificate');
 const { generateCertificatePdfBuffer } = require('../services/pdf');
 const { sendEmail } = require('../services/email');
@@ -27,8 +27,8 @@ const { runPhase1Reminders } = require('../services/reminders');
 
 const router = express.Router();
 
-function setAdminCookie(res, adminId) {
-  const token = jwt.sign({ id: adminId, role: 'admin' }, env.jwtAdminSecret, {
+function setAdminCookie(res, adminId, tokenVersion = 0) {
+  const token = jwt.sign({ id: adminId, role: 'admin', tokenVersion }, env.jwtAdminSecret, {
     expiresIn: env.adminJwtExpiresIn,
   });
   res.cookie('qorvexa_admin_token', token, {
@@ -99,7 +99,7 @@ router.post('/login', adminLoginLimiter, validateBody(adminLoginSchema), async (
     admin.lastLoginAt = new Date();
     await admin.save();
 
-    setAdminCookie(res, admin._id.toString());
+    setAdminCookie(res, admin._id.toString(), admin.tokenVersion || 0);
     await logAudit({
       actorType: 'admin',
       actorId: admin.userId,
@@ -124,6 +124,23 @@ router.use(verifyAdmin);
 router.post('/logout', (req, res) => {
   res.clearCookie('qorvexa_admin_token', { path: '/' });
   return res.json({ message: 'Admin logged out.' });
+});
+
+router.post('/logout-all', async (req, res, next) => {
+  try {
+    await Admin.findByIdAndUpdate(req.admin._id, { $inc: { tokenVersion: 1 } });
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'LOGOUT_ALL_ADMIN_SESSIONS',
+      targetType: 'Admin',
+      targetId: req.admin._id,
+      req,
+    });
+    res.clearCookie('qorvexa_admin_token', { path: '/' });
+    return res.json({ message: 'All admin sessions invalidated.' });
+  } catch (err) {
+    return next(err);
+  }
 });
 
 router.get('/me', async (req, res, next) => {
@@ -1118,7 +1135,7 @@ router.put('/settings', validateBody(settingsSchema), async (req, res, next) => 
   }
 });
 
-router.post('/settings/upload-qr', uploadImage.single('qr'), async (req, res, next) => {
+router.post('/settings/upload-qr', uploadImage.single('qr'), verifyImageMagicBytes, async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'QR image file is required.' });
     const s = await Settings.getGlobal();
@@ -1144,7 +1161,7 @@ router.post('/settings/upload-qr', uploadImage.single('qr'), async (req, res, ne
   }
 });
 
-router.post('/settings/upload-signature', uploadImage.single('signature'), async (req, res, next) => {
+router.post('/settings/upload-signature', uploadImage.single('signature'), verifyImageMagicBytes, async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'Signature image file is required.' });
     const s = await Settings.getGlobal();
@@ -1292,6 +1309,31 @@ router.delete('/blogs/:id', async (req, res, next) => {
 });
 
 // --- AUDIT LOGS ---
+router.get('/audit-logs/export', async (_req, res, next) => {
+  try {
+    const logs = await AuditLog.find().sort({ createdAt: -1 }).limit(1000).lean();
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const header = ['Time', 'ActorType', 'ActorId', 'Action', 'TargetType', 'TargetId', 'Details', 'IP'];
+    const rows = logs.map((l) =>
+      [
+        esc(new Date(l.createdAt).toISOString()),
+        esc(l.actorType),
+        esc(l.actorId),
+        esc(l.action),
+        esc(l.targetType),
+        esc(l.targetId),
+        esc(JSON.stringify(l.details || {})),
+        esc(l.ip),
+      ].join(',')
+    );
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="qorvexa-audit-logs.csv"');
+    return res.send([header.join(','), ...rows].join('\n'));
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.get('/audit-logs', async (_req, res, next) => {
   try {
     const logs = await AuditLog.find().sort({ createdAt: -1 }).limit(200).lean();

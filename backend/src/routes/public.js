@@ -13,11 +13,15 @@ const router = express.Router();
 
 router.get('/internships', async (req, res, next) => {
   try {
-    const { search = '', category = '', page = '1', limit = '60' } = req.query;
+    const { search = '', category = '', level = '', page = '1', limit = '60' } = req.query;
     const filter = { isActive: true };
 
     if (category && category !== 'All') {
       filter.category = String(category);
+    }
+
+    if (level && level !== 'All') {
+      filter.level = String(level);
     }
 
     if (search && String(search).trim()) {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import AdminShell from '../../../components/AdminShell';
-import { apiFetch } from '../../../lib/api';
+import { apiFetch, API_BASE } from '../../../lib/api';
 
 export default function AdminAuditLogsPage() {
   const [logs, setLogs] = useState([]);
@@ -17,7 +17,15 @@ export default function AdminAuditLogsPage() {
   return (
     <AdminShell>
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold">Admin Audit Logs</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-[#0e2a33]">Admin Audit Logs</h1>
+          <a
+            href={`${API_BASE}/admin/audit-logs/export`}
+            className="bg-[#0e2a33] text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-[#164e63]"
+          >
+            Export Audit Logs CSV
+          </a>
+        </div>
         {err && <p className="text-sm text-red-600">{err}</p>}
         <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto">
           <table className="w-full text-xs text-left">

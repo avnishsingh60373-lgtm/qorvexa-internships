@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiFetch, API_BASE } from '../../lib/api';
+import { showToast } from '../../components/Toast';
 
 export default function StudentDashboardPage() {
   const router = useRouter();
@@ -211,6 +212,7 @@ export default function StudentDashboardPage() {
                     type="button"
                     onClick={async () => {
                       await apiFetch(`/student/bookmarks/${bm._id}`, { method: 'POST' });
+                      showToast('Removed from wishlist.');
                       await loadDashboard();
                     }}
                     className="bg-slate-100 border border-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-slate-200 cursor-pointer"
@@ -275,6 +277,7 @@ export default function StudentDashboardPage() {
                               const url = `${window.location.origin}/verify?cert=${encodeURIComponent(cert.certificateNumber)}`;
                               navigator.clipboard?.writeText(url);
                               setCopiedCert(cert.certificateNumber);
+                              showToast('Verify link copied to clipboard!');
                               setTimeout(() => setCopiedCert(''), 2500);
                             }}
                             className="inline-flex items-center bg-cyan-50 border border-cyan-200 text-cyan-800 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan-100 cursor-pointer"

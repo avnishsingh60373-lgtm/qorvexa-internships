@@ -1,6 +1,7 @@
 import './globals.css';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import ToastContainer from '../components/Toast';
 import { API_BASE } from '../lib/api';
 import { clampDescription, clampTitle, getSiteUrl } from '../lib/seo';
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }) {
         <Navbar />
         <main className="flex-1 w-full max-w-6xl mx-auto px-4 py-8">{children}</main>
         <Footer />
+        <ToastContainer />
       </body>
     </html>
   );

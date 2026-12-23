@@ -86,6 +86,12 @@ export default function AdminShell({ children }) {
     router.push('/admin/login');
   }
 
+  async function handleLogoutAll() {
+    cachedAdmin = null;
+    await apiFetch('/admin/logout-all', { method: 'POST' });
+    router.push('/admin/login');
+  }
+
   if (loading) {
     return <p className="text-sm text-slate-600 py-8">Checking admin session...</p>;
   }
@@ -192,6 +198,15 @@ export default function AdminShell({ children }) {
               );
             })}
           </nav>
+          <div className="pt-4 mt-4 border-t border-cyan-800/80">
+            <button
+              type="button"
+              onClick={handleLogoutAll}
+              className="w-full text-left px-3.5 py-2 rounded-lg text-xs font-medium text-amber-200 hover:bg-red-900/40 hover:text-white cursor-pointer"
+            >
+              Logout All Devices
+            </button>
+          </div>
         </aside>
       )}
 

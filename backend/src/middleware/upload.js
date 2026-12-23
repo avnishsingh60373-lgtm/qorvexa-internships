@@ -43,4 +43,39 @@ const uploadCsv = multer({
   },
 });
 
-module.exports = { uploadImage, uploadCsv, uploadsDir };
+function isValidImageMagicBytes(filePath) {
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const buf = Buffer.alloc(12);
+    const bytesRead = fs.readSync(fd, buf, 0, 12, 0);
+    if (bytesRead < 4) return false;
+    const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+    const isJpeg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    const isWebp =
+      bytesRead >= 12 &&
+      buf.slice(0, 4).toString('ascii') === 'RIFF' &&
+      buf.slice(8, 12).toString('ascii') === 'WEBP';
+    return isPng || isJpeg || isWebp;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function verifyImageMagicBytes(req, res, next) {
+  if (!req.file) return next();
+  try {
+    if (!isValidImageMagicBytes(req.file.path)) {
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch {
+        // ignore cleanup error
+      }
+      return res.status(400).json({ error: 'Invalid image file signature. Upload a valid PNG, JPG, or WEBP.' });
+    }
+    return next();
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = { uploadImage, uploadCsv, uploadsDir, verifyImageMagicBytes };

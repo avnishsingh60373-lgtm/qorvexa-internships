@@ -32,12 +32,13 @@ const router = express.Router();
 
 async function hasValidAdminCookie(req) {
   try {
-    const token = req.cookies?.adminToken;
+    const token = req.cookies?.qorvexa_admin_token;
     if (!token) return false;
     const decoded = jwt.verify(token, env.jwtAdminSecret);
     if (!decoded || decoded.role !== 'admin') return false;
-    const admin = await Admin.findById(decoded.id).select('_id').lean();
-    return Boolean(admin);
+    const admin = await Admin.findById(decoded.id).select('_id tokenVersion').lean();
+    if (!admin) return false;
+    return (decoded.tokenVersion ?? 0) === (admin.tokenVersion ?? 0);
   } catch {
     return false;
   }

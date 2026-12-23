@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiFetch, API_BASE } from '../../../../lib/api';
+import { showToast } from '../../../../components/Toast';
 
 function parseYouTubeId(url) {
   try {
@@ -57,9 +58,26 @@ export default function EnrollmentWorkspacePage() {
   }
 
   useEffect(() => {
+    try {
+      const savedLang = localStorage.getItem('qorvexa_video_lang');
+      if (savedLang === 'hindi' || savedLang === 'english') {
+        setVideoLang(savedLang);
+      }
+    } catch {
+      // ignore
+    }
     if (id) loadEnrollment();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  function changeVideoLang(lang) {
+    setVideoLang(lang);
+    try {
+      localStorage.setItem('qorvexa_video_lang', lang);
+    } catch {
+      // ignore
+    }
+  }
 
   function selectPhase(num) {
     setActivePhase(num);
@@ -80,9 +98,11 @@ export default function EnrollmentWorkspacePage() {
         body: JSON.stringify({ githubUrl }),
       });
       setMessage(res.message);
+      showToast(res.message, 'success');
       await loadEnrollment();
     } catch (err) {
       setError(err.message);
+      showToast(err.message, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -188,7 +208,7 @@ export default function EnrollmentWorkspacePage() {
                   {hindiId && (
                     <button
                       type="button"
-                      onClick={() => setVideoLang('hindi')}
+                      onClick={() => changeVideoLang('hindi')}
                       className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
                         videoLang === 'hindi' || !englishId
                           ? 'bg-cyan-600 text-white shadow-sm'
@@ -201,7 +221,7 @@ export default function EnrollmentWorkspacePage() {
                   {englishId && (
                     <button
                       type="button"
-                      onClick={() => setVideoLang('english')}
+                      onClick={() => changeVideoLang('english')}
                       className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
                         videoLang === 'english' || !hindiId
                           ? 'bg-cyan-600 text-white shadow-sm'

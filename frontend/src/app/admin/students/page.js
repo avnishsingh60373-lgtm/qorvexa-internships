@@ -3,12 +3,26 @@
 import { useEffect, useState } from 'react';
 import AdminShell from '../../../components/AdminShell';
 import { apiFetch, API_BASE } from '../../../lib/api';
+import { showToast } from '../../../components/Toast';
 
 export default function AdminStudentsPage() {
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [runningReminders, setRunningReminders] = useState(false);
   const [err, setErr] = useState('');
+
+  async function handleRunReminders() {
+    setRunningReminders(true);
+    try {
+      const data = await apiFetch('/admin/reminders/run', { method: 'POST' });
+      showToast(data.message || 'Reminders checked.');
+    } catch (e) {
+      showToast(e.message, 'error');
+    } finally {
+      setRunningReminders(false);
+    }
+  }
 
   async function loadStudents(q = '') {
     setLoading(true);
@@ -38,12 +52,22 @@ export default function AdminStudentsPage() {
               Directory of student accounts, email verification status, enrollments, and issued certificates.
             </p>
           </div>
-          <a
-            href={`${API_BASE}/admin/students/export`}
-            className="bg-[#0e2a33] text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-[#164e63]"
-          >
-            Export Students CSV
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleRunReminders}
+              disabled={runningReminders}
+              className="bg-cyan-600 text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer"
+            >
+              {runningReminders ? 'Checking...' : 'Run 3-Day Reminders'}
+            </button>
+            <a
+              href={`${API_BASE}/admin/students/export`}
+              className="bg-[#0e2a33] text-white px-4 py-2 rounded-lg text-xs font-semibold hover:bg-[#164e63]"
+            >
+              Export Students CSV
+            </a>
+          </div>
         </div>
 
         <form
