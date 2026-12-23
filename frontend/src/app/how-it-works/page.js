@@ -45,8 +45,8 @@ export default function HowItWorksPage() {
       <div>
         <Breadcrumbs items={[{ label: 'How It Works' }]} />
         <div
-          className="text-white rounded-2xl p-8 shadow-md border border-[#6e818a]"
-          style={{ background: 'linear-gradient(180deg, #3e4b51 0%, #63767f 100%)' }}
+          className="text-white rounded-2xl p-8 shadow-md border border-cyan-500/40"
+          style={{ background: 'linear-gradient(135deg, #0e7490 0%, #06b6d4 100%)' }}
         >
           <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 text-white px-3 py-1 rounded-full mb-3">
             Step-by-Step Guide
@@ -62,9 +62,9 @@ export default function HowItWorksPage() {
         {steps.map((s) => (
           <div
             key={s.num}
-            className="bg-white border border-[#cddbe1] rounded-xl p-6 shadow-sm flex items-start gap-5 border-l-4 border-l-[#455359]"
+            className="bg-white border border-cyan-100 rounded-xl p-6 shadow-sm flex items-start gap-5 border-l-4 border-l-cyan-600"
           >
-            <span className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#e6eef1] text-[#354045] font-extrabold text-sm">
+            <span className="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-lg bg-cyan-50 text-cyan-700 font-extrabold text-sm">
               {s.num}
             </span>
             <div>
@@ -75,7 +75,7 @@ export default function HowItWorksPage() {
         ))}
       </div>
 
-      <div className="bg-[#e8eff2] border border-[#c3d3da] rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="font-bold text-slate-900">Ready to begin?</p>
           <p className="text-sm text-slate-600">Pick an internship track and start Phase 1 today.</p>
@@ -83,7 +83,7 @@ export default function HowItWorksPage() {
         <div className="flex gap-3 text-sm">
           <Link
             href="/internships"
-            className="bg-[#455359] text-white px-5 py-2.5 rounded-lg font-medium hover:bg-[#354045] shadow-sm"
+            className="bg-cyan-700 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-cyan-800 shadow-sm"
           >
             Browse Internships
           </Link>

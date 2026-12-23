@@ -70,9 +70,9 @@ export default function AdminShell({ children }) {
 
   return (
     <div className="flex flex-col md:flex-row gap-6">
-      <aside className="w-full md:w-64 shrink-0 bg-[#2c363b] text-slate-200 rounded-2xl p-5 h-fit shadow-md border border-[#3e4b51]">
-        <div className="pb-4 mb-4 border-b border-[#3e4b51] flex items-center gap-3">
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#5c6f77] text-white font-extrabold text-sm">
+      <aside className="w-full md:w-64 shrink-0 bg-[#0e2a33] text-slate-200 rounded-2xl p-5 h-fit shadow-md border border-cyan-900">
+        <div className="pb-4 mb-4 border-b border-cyan-900 flex items-center gap-3">
+          <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-cyan-500 text-white font-extrabold text-sm">
             A
           </span>
           <div>
@@ -89,8 +89,8 @@ export default function AdminShell({ children }) {
                 href={item.href}
                 className={`px-3.5 py-2.5 rounded-lg font-medium ${
                   active
-                    ? 'bg-[#5c6f77] text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-[#3e4b51] hover:text-white'
+                    ? 'bg-cyan-600 text-white shadow-sm'
+                    : 'text-slate-300 hover:bg-cyan-950 hover:text-white'
                 }`}
               >
                 {item.label}

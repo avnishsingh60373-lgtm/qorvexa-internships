@@ -30,8 +30,8 @@ export default function AdminDashboardPage() {
     <AdminShell>
       <div className="space-y-6">
         <div
-          className="text-white rounded-2xl p-6 shadow-md border border-[#6e818a]"
-          style={{ background: 'linear-gradient(180deg, #3e4b51 0%, #63767f 100%)' }}
+          className="text-white rounded-2xl p-6 shadow-md border border-cyan-500/40"
+          style={{ background: 'linear-gradient(135deg, #0e7490 0%, #06b6d4 100%)' }}
         >
           <h1 className="text-2xl font-extrabold">Admin Dashboard</h1>
           <p className="text-xs text-slate-200 mt-1">

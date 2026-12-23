@@ -19,8 +19,8 @@ export default function ContactPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         <div
-          className="md:col-span-2 text-white rounded-2xl p-7 shadow-md flex flex-col justify-between space-y-6 border border-[#6e818a]"
-          style={{ background: 'linear-gradient(180deg, #3e4b51 0%, #63767f 100%)' }}
+          className="md:col-span-2 text-white rounded-2xl p-7 shadow-md flex flex-col justify-between space-y-6 border border-cyan-500/40"
+          style={{ background: 'linear-gradient(135deg, #0e7490 0%, #06b6d4 100%)' }}
         >
           <div className="space-y-3">
             <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 text-white px-3 py-1 rounded-full">
