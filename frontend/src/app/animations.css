@@ -1,217 +1,217 @@
-/* Qorvexa 216-Animation Library - GPU-Accelerated Keyframes & Utilities */
-@keyframes qrxEntFadeUp{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(0)}} .qrx-ent-fade-up{animation:qrxEntFadeUp .55s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntZoomUp{0%{opacity:0;transform:translateY(18px) scale(.92)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-ent-zoom-up{animation:qrxEntZoomUp .6s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntSpringUp{0%{opacity:0;transform:translateY(18px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-ent-spring-up{animation:qrxEntSpringUp .65s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntFadeDown{0%{opacity:0;transform:translateY(-18px)}100%{opacity:1;transform:translateY(0)}} .qrx-ent-fade-down{animation:qrxEntFadeDown .55s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntZoomDown{0%{opacity:0;transform:translateY(-18px) scale(.92)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-ent-zoom-down{animation:qrxEntZoomDown .6s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntSpringDown{0%{opacity:0;transform:translateY(-18px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-ent-spring-down{animation:qrxEntSpringDown .65s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntFadeLeft{0%{opacity:0;transform:translateX(-22px)}100%{opacity:1;transform:translateX(0)}} .qrx-ent-fade-left{animation:qrxEntFadeLeft .55s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntZoomLeft{0%{opacity:0;transform:translateX(-22px) scale(.92)}100%{opacity:1;transform:translateX(0) scale(1)}} .qrx-ent-zoom-left{animation:qrxEntZoomLeft .6s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntSpringLeft{0%{opacity:0;transform:translateX(-22px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translateX(0) scale(1)}} .qrx-ent-spring-left{animation:qrxEntSpringLeft .65s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntFadeRight{0%{opacity:0;transform:translateX(22px)}100%{opacity:1;transform:translateX(0)}} .qrx-ent-fade-right{animation:qrxEntFadeRight .55s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntZoomRight{0%{opacity:0;transform:translateX(22px) scale(.92)}100%{opacity:1;transform:translateX(0) scale(1)}} .qrx-ent-zoom-right{animation:qrxEntZoomRight .6s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntSpringRight{0%{opacity:0;transform:translateX(22px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translateX(0) scale(1)}} .qrx-ent-spring-right{animation:qrxEntSpringRight .65s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntFadeUpLeft{0%{opacity:0;transform:translate(-16px, 16px)}100%{opacity:1;transform:translate(0,0)}} .qrx-ent-fade-upleft{animation:qrxEntFadeUpLeft .55s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntZoomUpLeft{0%{opacity:0;transform:translate(-16px, 16px) scale(.92)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-zoom-upleft{animation:qrxEntZoomUpLeft .6s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntSpringUpLeft{0%{opacity:0;transform:translate(-16px, 16px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-spring-upleft{animation:qrxEntSpringUpLeft .65s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntFadeUpRight{0%{opacity:0;transform:translate(16px, 16px)}100%{opacity:1;transform:translate(0,0)}} .qrx-ent-fade-upright{animation:qrxEntFadeUpRight .55s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntZoomUpRight{0%{opacity:0;transform:translate(16px, 16px) scale(.92)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-zoom-upright{animation:qrxEntZoomUpRight .6s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntSpringUpRight{0%{opacity:0;transform:translate(16px, 16px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-spring-upright{animation:qrxEntSpringUpRight .65s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntFadeDownLeft{0%{opacity:0;transform:translate(-16px, -16px)}100%{opacity:1;transform:translate(0,0)}} .qrx-ent-fade-downleft{animation:qrxEntFadeDownLeft .55s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntZoomDownLeft{0%{opacity:0;transform:translate(-16px, -16px) scale(.92)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-zoom-downleft{animation:qrxEntZoomDownLeft .6s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntSpringDownLeft{0%{opacity:0;transform:translate(-16px, -16px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-spring-downleft{animation:qrxEntSpringDownLeft .65s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntFadeDownRight{0%{opacity:0;transform:translate(16px, -16px)}100%{opacity:1;transform:translate(0,0)}} .qrx-ent-fade-downright{animation:qrxEntFadeDownRight .55s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntZoomDownRight{0%{opacity:0;transform:translate(16px, -16px) scale(.92)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-zoom-downright{animation:qrxEntZoomDownRight .6s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxEntSpringDownRight{0%{opacity:0;transform:translate(16px, -16px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-spring-downright{animation:qrxEntSpringDownRight .65s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxBlurIn1{0%{opacity:0;filter:blur(2px);transform:translateY(2px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-1{animation:qrxBlurIn1 0.5s ease-out both}
-@keyframes qrxScaleIn1{0%{opacity:0;transform:scale(0.775)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-1{animation:qrxScaleIn1 0.44s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxFlipIn1{0%{opacity:0;transform:perspective(800px) rotateX(12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-1{animation:qrxFlipIn1 0.54s ease-out both}
-@keyframes qrxBlurIn2{0%{opacity:0;filter:blur(4px);transform:translateY(4px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-2{animation:qrxBlurIn2 0.55s ease-out both}
-@keyframes qrxScaleIn2{0%{opacity:0;transform:scale(0.8)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-2{animation:qrxScaleIn2 0.48000000000000004s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxFlipIn2{0%{opacity:0;transform:perspective(800px) rotateX(-12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-2{animation:qrxFlipIn2 0.58s ease-out both}
-@keyframes qrxBlurIn3{0%{opacity:0;filter:blur(6px);transform:translateY(6px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-3{animation:qrxBlurIn3 0.6000000000000001s ease-out both}
-@keyframes qrxScaleIn3{0%{opacity:0;transform:scale(0.825)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-3{animation:qrxScaleIn3 0.52s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxFlipIn3{0%{opacity:0;transform:perspective(800px) rotateX(12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-3{animation:qrxFlipIn3 0.62s ease-out both}
-@keyframes qrxBlurIn4{0%{opacity:0;filter:blur(8px);transform:translateY(8px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-4{animation:qrxBlurIn4 0.65s ease-out both}
-@keyframes qrxScaleIn4{0%{opacity:0;transform:scale(0.85)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-4{animation:qrxScaleIn4 0.56s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxFlipIn4{0%{opacity:0;transform:perspective(800px) rotateX(-12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-4{animation:qrxFlipIn4 0.66s ease-out both}
-@keyframes qrxBlurIn5{0%{opacity:0;filter:blur(10px);transform:translateY(10px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-5{animation:qrxBlurIn5 0.7s ease-out both}
-@keyframes qrxScaleIn5{0%{opacity:0;transform:scale(0.875)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-5{animation:qrxScaleIn5 0.6000000000000001s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxFlipIn5{0%{opacity:0;transform:perspective(800px) rotateX(12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-5{animation:qrxFlipIn5 0.7s ease-out both}
-@keyframes qrxBlurIn6{0%{opacity:0;filter:blur(12px);transform:translateY(12px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-6{animation:qrxBlurIn6 0.75s ease-out both}
-@keyframes qrxScaleIn6{0%{opacity:0;transform:scale(0.9)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-6{animation:qrxScaleIn6 0.64s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxFlipIn6{0%{opacity:0;transform:perspective(800px) rotateX(-12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-6{animation:qrxFlipIn6 0.74s ease-out both}
-@keyframes qrxBlurIn7{0%{opacity:0;filter:blur(14px);transform:translateY(14px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-7{animation:qrxBlurIn7 0.8s ease-out both}
-@keyframes qrxScaleIn7{0%{opacity:0;transform:scale(0.925)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-7{animation:qrxScaleIn7 0.68s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxFlipIn7{0%{opacity:0;transform:perspective(800px) rotateX(12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-7{animation:qrxFlipIn7 0.78s ease-out both}
-@keyframes qrxBlurIn8{0%{opacity:0;filter:blur(16px);transform:translateY(16px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-8{animation:qrxBlurIn8 0.8500000000000001s ease-out both}
-@keyframes qrxScaleIn8{0%{opacity:0;transform:scale(0.95)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-8{animation:qrxScaleIn8 0.72s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxFlipIn8{0%{opacity:0;transform:perspective(800px) rotateX(-12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-8{animation:qrxFlipIn8 0.8200000000000001s ease-out both}
-@keyframes qrxFloat1{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-6px) translateX(3px)}} .qrx-float-1{animation:qrxFloat1 4.8s ease-in-out infinite}
-@keyframes qrxAura1{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}} .qrx-aura-1{animation:qrxAura1 5.4s ease-in-out infinite}
-@keyframes qrxFloat2{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(8px) translateX(3px)}} .qrx-float-2{animation:qrxFloat2 5.6s ease-in-out infinite}
-@keyframes qrxAura2{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}} .qrx-aura-2{animation:qrxAura2 5.8s ease-in-out infinite}
-@keyframes qrxFloat3{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-10px) translateX(-3px)}} .qrx-float-3{animation:qrxFloat3 6.4s ease-in-out infinite}
-@keyframes qrxAura3{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}} .qrx-aura-3{animation:qrxAura3 6.2s ease-in-out infinite}
-@keyframes qrxFloat4{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(12px) translateX(3px)}} .qrx-float-4{animation:qrxFloat4 7.2s ease-in-out infinite}
-@keyframes qrxAura4{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}} .qrx-aura-4{animation:qrxAura4 6.6s ease-in-out infinite}
-@keyframes qrxFloat5{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-14px) translateX(3px)}} .qrx-float-5{animation:qrxFloat5 4s ease-in-out infinite}
-@keyframes qrxAura5{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}} .qrx-aura-5{animation:qrxAura5 7s ease-in-out infinite}
-@keyframes qrxFloat6{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(4px) translateX(-3px)}} .qrx-float-6{animation:qrxFloat6 4.8s ease-in-out infinite}
-@keyframes qrxAura6{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}} .qrx-aura-6{animation:qrxAura6 7.4s ease-in-out infinite}
-@keyframes qrxFloat7{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-6px) translateX(3px)}} .qrx-float-7{animation:qrxFloat7 5.6s ease-in-out infinite}
-@keyframes qrxAura7{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}} .qrx-aura-7{animation:qrxAura7 7.800000000000001s ease-in-out infinite}
-@keyframes qrxFloat8{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(8px) translateX(3px)}} .qrx-float-8{animation:qrxFloat8 6.4s ease-in-out infinite}
-@keyframes qrxAura8{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}} .qrx-aura-8{animation:qrxAura8 8.2s ease-in-out infinite}
-@keyframes qrxFloat9{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-10px) translateX(-3px)}} .qrx-float-9{animation:qrxFloat9 7.2s ease-in-out infinite}
-@keyframes qrxAura9{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}} .qrx-aura-9{animation:qrxAura9 8.6s ease-in-out infinite}
-@keyframes qrxFloat10{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(12px) translateX(3px)}} .qrx-float-10{animation:qrxFloat10 4s ease-in-out infinite}
-@keyframes qrxAura10{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}} .qrx-aura-10{animation:qrxAura10 9s ease-in-out infinite}
-@keyframes qrxFloat11{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-14px) translateX(3px)}} .qrx-float-11{animation:qrxFloat11 4.8s ease-in-out infinite}
-@keyframes qrxAura11{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}} .qrx-aura-11{animation:qrxAura11 9.4s ease-in-out infinite}
-@keyframes qrxFloat12{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(4px) translateX(-3px)}} .qrx-float-12{animation:qrxFloat12 5.6s ease-in-out infinite}
-@keyframes qrxAura12{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}} .qrx-aura-12{animation:qrxAura12 9.8s ease-in-out infinite}
-@keyframes qrxFloat13{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-6px) translateX(3px)}} .qrx-float-13{animation:qrxFloat13 6.4s ease-in-out infinite}
-@keyframes qrxAura13{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}} .qrx-aura-13{animation:qrxAura13 10.2s ease-in-out infinite}
-@keyframes qrxFloat14{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(8px) translateX(3px)}} .qrx-float-14{animation:qrxFloat14 7.2s ease-in-out infinite}
-@keyframes qrxAura14{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}} .qrx-aura-14{animation:qrxAura14 10.600000000000001s ease-in-out infinite}
-@keyframes qrxFloat15{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-10px) translateX(-3px)}} .qrx-float-15{animation:qrxFloat15 4s ease-in-out infinite}
-@keyframes qrxAura15{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}} .qrx-aura-15{animation:qrxAura15 11s ease-in-out infinite}
-@keyframes qrxCoralGlow1{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.35)}50%{box-shadow:0 0 11px 2px rgba(240,90,64,0.35)}} .qrx-coral-glow-1{animation:qrxCoralGlow1 2.8s ease-in-out infinite}
-@keyframes qrxPulseRing1{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.35);opacity:0}} .qrx-pulse-ring-1{animation:qrxPulseRing1 1.45s ease-out infinite}
-@keyframes qrxCoralGlow2{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.45)}50%{box-shadow:0 0 12px 3px rgba(240,90,64,0.45)}} .qrx-coral-glow-2{animation:qrxCoralGlow2 3.2s ease-in-out infinite}
-@keyframes qrxPulseRing2{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.45);opacity:0}} .qrx-pulse-ring-2{animation:qrxPulseRing2 1.7s ease-out infinite}
-@keyframes qrxCoralGlow3{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.55)}50%{box-shadow:0 0 13px 1px rgba(240,90,64,0.55)}} .qrx-coral-glow-3{animation:qrxCoralGlow3 3.6s ease-in-out infinite}
-@keyframes qrxPulseRing3{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.55);opacity:0}} .qrx-pulse-ring-3{animation:qrxPulseRing3 1.95s ease-out infinite}
-@keyframes qrxCoralGlow4{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.65)}50%{box-shadow:0 0 14px 2px rgba(240,90,64,0.65)}} .qrx-coral-glow-4{animation:qrxCoralGlow4 2.4s ease-in-out infinite}
-@keyframes qrxPulseRing4{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.25);opacity:0}} .qrx-pulse-ring-4{animation:qrxPulseRing4 1.2s ease-out infinite}
-@keyframes qrxCoralGlow5{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.25)}50%{box-shadow:0 0 15px 3px rgba(240,90,64,0.25)}} .qrx-coral-glow-5{animation:qrxCoralGlow5 2.8s ease-in-out infinite}
-@keyframes qrxPulseRing5{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.35);opacity:0}} .qrx-pulse-ring-5{animation:qrxPulseRing5 1.45s ease-out infinite}
-@keyframes qrxCoralGlow6{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.35)}50%{box-shadow:0 0 16px 1px rgba(240,90,64,0.35)}} .qrx-coral-glow-6{animation:qrxCoralGlow6 3.2s ease-in-out infinite}
-@keyframes qrxPulseRing6{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.45);opacity:0}} .qrx-pulse-ring-6{animation:qrxPulseRing6 1.7s ease-out infinite}
-@keyframes qrxCoralGlow7{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.45)}50%{box-shadow:0 0 17px 2px rgba(240,90,64,0.45)}} .qrx-coral-glow-7{animation:qrxCoralGlow7 3.6s ease-in-out infinite}
-@keyframes qrxPulseRing7{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.55);opacity:0}} .qrx-pulse-ring-7{animation:qrxPulseRing7 1.95s ease-out infinite}
-@keyframes qrxCoralGlow8{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.55)}50%{box-shadow:0 0 18px 3px rgba(240,90,64,0.55)}} .qrx-coral-glow-8{animation:qrxCoralGlow8 2.4s ease-in-out infinite}
-@keyframes qrxPulseRing8{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.25);opacity:0}} .qrx-pulse-ring-8{animation:qrxPulseRing8 1.2s ease-out infinite}
-@keyframes qrxCoralGlow9{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.65)}50%{box-shadow:0 0 19px 1px rgba(240,90,64,0.65)}} .qrx-coral-glow-9{animation:qrxCoralGlow9 2.8s ease-in-out infinite}
-@keyframes qrxPulseRing9{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.35);opacity:0}} .qrx-pulse-ring-9{animation:qrxPulseRing9 1.45s ease-out infinite}
-@keyframes qrxCoralGlow10{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.25)}50%{box-shadow:0 0 20px 2px rgba(240,90,64,0.25)}} .qrx-coral-glow-10{animation:qrxCoralGlow10 3.2s ease-in-out infinite}
-@keyframes qrxPulseRing10{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.45);opacity:0}} .qrx-pulse-ring-10{animation:qrxPulseRing10 1.7s ease-out infinite}
-@keyframes qrxCoralGlow11{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.35)}50%{box-shadow:0 0 21px 3px rgba(240,90,64,0.35)}} .qrx-coral-glow-11{animation:qrxCoralGlow11 3.6s ease-in-out infinite}
-@keyframes qrxPulseRing11{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.55);opacity:0}} .qrx-pulse-ring-11{animation:qrxPulseRing11 1.95s ease-out infinite}
-@keyframes qrxCoralGlow12{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.45)}50%{box-shadow:0 0 22px 1px rgba(240,90,64,0.45)}} .qrx-coral-glow-12{animation:qrxCoralGlow12 2.4s ease-in-out infinite}
-@keyframes qrxPulseRing12{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.25);opacity:0}} .qrx-pulse-ring-12{animation:qrxPulseRing12 1.2s ease-out infinite}
-@keyframes qrxCoralGlow13{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.55)}50%{box-shadow:0 0 23px 2px rgba(240,90,64,0.55)}} .qrx-coral-glow-13{animation:qrxCoralGlow13 2.8s ease-in-out infinite}
-@keyframes qrxPulseRing13{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.35);opacity:0}} .qrx-pulse-ring-13{animation:qrxPulseRing13 1.45s ease-out infinite}
-@keyframes qrxCoralGlow14{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.65)}50%{box-shadow:0 0 24px 3px rgba(240,90,64,0.65)}} .qrx-coral-glow-14{animation:qrxCoralGlow14 3.2s ease-in-out infinite}
-@keyframes qrxPulseRing14{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.45);opacity:0}} .qrx-pulse-ring-14{animation:qrxPulseRing14 1.7s ease-out infinite}
-@keyframes qrxCoralGlow15{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.25)}50%{box-shadow:0 0 25px 1px rgba(240,90,64,0.25)}} .qrx-coral-glow-15{animation:qrxCoralGlow15 3.6s ease-in-out infinite}
-@keyframes qrxPulseRing15{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.55);opacity:0}} .qrx-pulse-ring-15{animation:qrxPulseRing15 1.95s ease-out infinite}
-@keyframes qrxGridItem1{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-1{animation:qrxGridItem1 .5s cubic-bezier(.22,1,.36,1) 0.045s both}
-@keyframes qrxGridItem2{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-2{animation:qrxGridItem2 .5s cubic-bezier(.22,1,.36,1) 0.090s both}
-@keyframes qrxGridItem3{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-3{animation:qrxGridItem3 .5s cubic-bezier(.22,1,.36,1) 0.135s both}
-@keyframes qrxGridItem4{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-4{animation:qrxGridItem4 .5s cubic-bezier(.22,1,.36,1) 0.180s both}
-@keyframes qrxGridItem5{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-5{animation:qrxGridItem5 .5s cubic-bezier(.22,1,.36,1) 0.225s both}
-@keyframes qrxGridItem6{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-6{animation:qrxGridItem6 .5s cubic-bezier(.22,1,.36,1) 0.270s both}
-@keyframes qrxGridItem7{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-7{animation:qrxGridItem7 .5s cubic-bezier(.22,1,.36,1) 0.315s both}
-@keyframes qrxGridItem8{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-8{animation:qrxGridItem8 .5s cubic-bezier(.22,1,.36,1) 0.360s both}
-@keyframes qrxGridItem9{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-9{animation:qrxGridItem9 .5s cubic-bezier(.22,1,.36,1) 0.405s both}
-@keyframes qrxGridItem10{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-10{animation:qrxGridItem10 .5s cubic-bezier(.22,1,.36,1) 0.450s both}
-@keyframes qrxGridItem11{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-11{animation:qrxGridItem11 .5s cubic-bezier(.22,1,.36,1) 0.495s both}
-@keyframes qrxGridItem12{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-12{animation:qrxGridItem12 .5s cubic-bezier(.22,1,.36,1) 0.540s both}
-@keyframes qrxGridItem13{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-13{animation:qrxGridItem13 .5s cubic-bezier(.22,1,.36,1) 0.585s both}
-@keyframes qrxGridItem14{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-14{animation:qrxGridItem14 .5s cubic-bezier(.22,1,.36,1) 0.630s both}
-@keyframes qrxGridItem15{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-15{animation:qrxGridItem15 .5s cubic-bezier(.22,1,.36,1) 0.675s both}
-@keyframes qrxGridItem16{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-16{animation:qrxGridItem16 .5s cubic-bezier(.22,1,.36,1) 0.720s both}
-@keyframes qrxGridItem17{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-17{animation:qrxGridItem17 .5s cubic-bezier(.22,1,.36,1) 0.765s both}
-@keyframes qrxGridItem18{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-18{animation:qrxGridItem18 .5s cubic-bezier(.22,1,.36,1) 0.810s both}
-@keyframes qrxGridItem19{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-19{animation:qrxGridItem19 .5s cubic-bezier(.22,1,.36,1) 0.855s both}
-@keyframes qrxGridItem20{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-20{animation:qrxGridItem20 .5s cubic-bezier(.22,1,.36,1) 0.900s both}
-@keyframes qrxGridItem21{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-21{animation:qrxGridItem21 .5s cubic-bezier(.22,1,.36,1) 0.945s both}
-@keyframes qrxGridItem22{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-22{animation:qrxGridItem22 .5s cubic-bezier(.22,1,.36,1) 0.990s both}
-@keyframes qrxGridItem23{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-23{animation:qrxGridItem23 .5s cubic-bezier(.22,1,.36,1) 1.035s both}
-@keyframes qrxGridItem24{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-24{animation:qrxGridItem24 .5s cubic-bezier(.22,1,.36,1) 1.080s both}
-@keyframes qrxGridItem25{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-25{animation:qrxGridItem25 .5s cubic-bezier(.22,1,.36,1) 1.125s both}
-@keyframes qrxGridItem26{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-26{animation:qrxGridItem26 .5s cubic-bezier(.22,1,.36,1) 1.170s both}
-@keyframes qrxGridItem27{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-27{animation:qrxGridItem27 .5s cubic-bezier(.22,1,.36,1) 1.215s both}
-@keyframes qrxGridItem28{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-28{animation:qrxGridItem28 .5s cubic-bezier(.22,1,.36,1) 1.260s both}
-@keyframes qrxGridItem29{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-29{animation:qrxGridItem29 .5s cubic-bezier(.22,1,.36,1) 1.305s both}
-@keyframes qrxGridItem30{0%{opacity:0;transform:translateY(14px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-30{animation:qrxGridItem30 .5s cubic-bezier(.22,1,.36,1) 1.350s both}
-@keyframes qrxHoverLift1{from{transform:translateY(0)}to{transform:translateY(-4px)}} .qrx-hover-lift-1:hover{animation:qrxHoverLift1 .25s ease forwards}
-@keyframes qrxIconNudge1{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}} .qrx-icon-nudge-1:hover{animation:qrxIconNudge1 .45s ease-in-out}
-@keyframes qrxHoverLift2{from{transform:translateY(0)}to{transform:translateY(-5px)}} .qrx-hover-lift-2:hover{animation:qrxHoverLift2 .25s ease forwards}
-@keyframes qrxIconNudge2{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-icon-nudge-2:hover{animation:qrxIconNudge2 .45s ease-in-out}
-@keyframes qrxHoverLift3{from{transform:translateY(0)}to{transform:translateY(-6px)}} .qrx-hover-lift-3:hover{animation:qrxHoverLift3 .25s ease forwards}
-@keyframes qrxIconNudge3{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}} .qrx-icon-nudge-3:hover{animation:qrxIconNudge3 .45s ease-in-out}
-@keyframes qrxHoverLift4{from{transform:translateY(0)}to{transform:translateY(-3px)}} .qrx-hover-lift-4:hover{animation:qrxHoverLift4 .25s ease forwards}
-@keyframes qrxIconNudge4{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}} .qrx-icon-nudge-4:hover{animation:qrxIconNudge4 .45s ease-in-out}
-@keyframes qrxHoverLift5{from{transform:translateY(0)}to{transform:translateY(-4px)}} .qrx-hover-lift-5:hover{animation:qrxHoverLift5 .25s ease forwards}
-@keyframes qrxIconNudge5{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-icon-nudge-5:hover{animation:qrxIconNudge5 .45s ease-in-out}
-@keyframes qrxHoverLift6{from{transform:translateY(0)}to{transform:translateY(-5px)}} .qrx-hover-lift-6:hover{animation:qrxHoverLift6 .25s ease forwards}
-@keyframes qrxIconNudge6{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}} .qrx-icon-nudge-6:hover{animation:qrxIconNudge6 .45s ease-in-out}
-@keyframes qrxHoverLift7{from{transform:translateY(0)}to{transform:translateY(-6px)}} .qrx-hover-lift-7:hover{animation:qrxHoverLift7 .25s ease forwards}
-@keyframes qrxIconNudge7{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}} .qrx-icon-nudge-7:hover{animation:qrxIconNudge7 .45s ease-in-out}
-@keyframes qrxHoverLift8{from{transform:translateY(0)}to{transform:translateY(-3px)}} .qrx-hover-lift-8:hover{animation:qrxHoverLift8 .25s ease forwards}
-@keyframes qrxIconNudge8{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-icon-nudge-8:hover{animation:qrxIconNudge8 .45s ease-in-out}
-@keyframes qrxHoverLift9{from{transform:translateY(0)}to{transform:translateY(-4px)}} .qrx-hover-lift-9:hover{animation:qrxHoverLift9 .25s ease forwards}
-@keyframes qrxIconNudge9{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}} .qrx-icon-nudge-9:hover{animation:qrxIconNudge9 .45s ease-in-out}
-@keyframes qrxHoverLift10{from{transform:translateY(0)}to{transform:translateY(-5px)}} .qrx-hover-lift-10:hover{animation:qrxHoverLift10 .25s ease forwards}
-@keyframes qrxIconNudge10{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}} .qrx-icon-nudge-10:hover{animation:qrxIconNudge10 .45s ease-in-out}
-@keyframes qrxHoverLift11{from{transform:translateY(0)}to{transform:translateY(-6px)}} .qrx-hover-lift-11:hover{animation:qrxHoverLift11 .25s ease forwards}
-@keyframes qrxIconNudge11{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-icon-nudge-11:hover{animation:qrxIconNudge11 .45s ease-in-out}
-@keyframes qrxHoverLift12{from{transform:translateY(0)}to{transform:translateY(-3px)}} .qrx-hover-lift-12:hover{animation:qrxHoverLift12 .25s ease forwards}
-@keyframes qrxIconNudge12{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}} .qrx-icon-nudge-12:hover{animation:qrxIconNudge12 .45s ease-in-out}
-@keyframes qrxHoverLift13{from{transform:translateY(0)}to{transform:translateY(-4px)}} .qrx-hover-lift-13:hover{animation:qrxHoverLift13 .25s ease forwards}
-@keyframes qrxIconNudge13{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}} .qrx-icon-nudge-13:hover{animation:qrxIconNudge13 .45s ease-in-out}
-@keyframes qrxHoverLift14{from{transform:translateY(0)}to{transform:translateY(-5px)}} .qrx-hover-lift-14:hover{animation:qrxHoverLift14 .25s ease forwards}
-@keyframes qrxIconNudge14{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-icon-nudge-14:hover{animation:qrxIconNudge14 .45s ease-in-out}
-@keyframes qrxHoverLift15{from{transform:translateY(0)}to{transform:translateY(-6px)}} .qrx-hover-lift-15:hover{animation:qrxHoverLift15 .25s ease forwards}
-@keyframes qrxIconNudge15{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}} .qrx-icon-nudge-15:hover{animation:qrxIconNudge15 .45s ease-in-out}
-@keyframes qrxFlutedFlow1{0%{background-position:0% 0%}100%{background-position:125% 0%}} .qrx-fluted-flow-1{animation:qrxFlutedFlow1 16s linear infinite}
-@keyframes qrxBorderShift1{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-1{animation:qrxBorderShift1 2.9s ease-in-out infinite}
-@keyframes qrxWaveSlide1{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-wave-slide-1{animation:qrxWaveSlide1 3.9s ease-in-out infinite}
-@keyframes qrxFlutedFlow2{0%{background-position:0% 0%}100%{background-position:150% 0%}} .qrx-fluted-flow-2{animation:qrxFlutedFlow2 18s linear infinite}
-@keyframes qrxBorderShift2{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-2{animation:qrxBorderShift2 3.2s ease-in-out infinite}
-@keyframes qrxWaveSlide2{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}} .qrx-wave-slide-2{animation:qrxWaveSlide2 4.3s ease-in-out infinite}
-@keyframes qrxFlutedFlow3{0%{background-position:0% 0%}100%{background-position:175% 0%}} .qrx-fluted-flow-3{animation:qrxFlutedFlow3 20s linear infinite}
-@keyframes qrxBorderShift3{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-3{animation:qrxBorderShift3 3.5s ease-in-out infinite}
-@keyframes qrxWaveSlide3{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}} .qrx-wave-slide-3{animation:qrxWaveSlide3 4.7s ease-in-out infinite}
-@keyframes qrxFlutedFlow4{0%{background-position:0% 0%}100%{background-position:200% 0%}} .qrx-fluted-flow-4{animation:qrxFlutedFlow4 22s linear infinite}
-@keyframes qrxBorderShift4{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-4{animation:qrxBorderShift4 3.8s ease-in-out infinite}
-@keyframes qrxWaveSlide4{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}} .qrx-wave-slide-4{animation:qrxWaveSlide4 5.1s ease-in-out infinite}
-@keyframes qrxFlutedFlow5{0%{background-position:0% 0%}100%{background-position:225% 0%}} .qrx-fluted-flow-5{animation:qrxFlutedFlow5 24s linear infinite}
-@keyframes qrxBorderShift5{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-5{animation:qrxBorderShift5 4.1s ease-in-out infinite}
-@keyframes qrxWaveSlide5{0%,100%{transform:translateX(0)}50%{transform:translateX(9px)}} .qrx-wave-slide-5{animation:qrxWaveSlide5 5.5s ease-in-out infinite}
-@keyframes qrxFlutedFlow6{0%{background-position:0% 0%}100%{background-position:250% 0%}} .qrx-fluted-flow-6{animation:qrxFlutedFlow6 26s linear infinite}
-@keyframes qrxBorderShift6{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-6{animation:qrxBorderShift6 4.4s ease-in-out infinite}
-@keyframes qrxWaveSlide6{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}} .qrx-wave-slide-6{animation:qrxWaveSlide6 5.9s ease-in-out infinite}
-@keyframes qrxFlutedFlow7{0%{background-position:0% 0%}100%{background-position:275% 0%}} .qrx-fluted-flow-7{animation:qrxFlutedFlow7 28s linear infinite}
-@keyframes qrxBorderShift7{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-7{animation:qrxBorderShift7 4.7s ease-in-out infinite}
-@keyframes qrxWaveSlide7{0%,100%{transform:translateX(0)}50%{transform:translateX(11px)}} .qrx-wave-slide-7{animation:qrxWaveSlide7 6.300000000000001s ease-in-out infinite}
-@keyframes qrxFlutedFlow8{0%{background-position:0% 0%}100%{background-position:300% 0%}} .qrx-fluted-flow-8{animation:qrxFlutedFlow8 30s linear infinite}
-@keyframes qrxBorderShift8{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-8{animation:qrxBorderShift8 5s ease-in-out infinite}
-@keyframes qrxWaveSlide8{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}} .qrx-wave-slide-8{animation:qrxWaveSlide8 6.7s ease-in-out infinite}
-@keyframes qrxSpin1{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} .qrx-spin-1{animation:qrxSpin1 13s linear infinite}
-@keyframes qrxHeartbeat1{0%,100%{transform:scale(1)}20%{transform:scale(1.07)}40%{transform:scale(1)}} .qrx-heartbeat-1{animation:qrxHeartbeat1 2.2s ease-in-out infinite}
-@keyframes qrxTextTrack1{0%{opacity:0;letter-spacing:.06em;transform:translateY(8px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-1{animation:qrxTextTrack1 0.5900000000000001s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxSpin2{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}} .qrx-spin-2{animation:qrxSpin2 16s linear infinite}
-@keyframes qrxHeartbeat2{0%,100%{transform:scale(1)}20%{transform:scale(1.09)}40%{transform:scale(1)}} .qrx-heartbeat-2{animation:qrxHeartbeat2 2.4s ease-in-out infinite}
-@keyframes qrxTextTrack2{0%{opacity:0;letter-spacing:.06em;transform:translateY(8px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-2{animation:qrxTextTrack2 0.63s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxSpin3{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} .qrx-spin-3{animation:qrxSpin3 19s linear infinite}
-@keyframes qrxHeartbeat3{0%,100%{transform:scale(1)}20%{transform:scale(1.05)}40%{transform:scale(1)}} .qrx-heartbeat-3{animation:qrxHeartbeat3 2.6s ease-in-out infinite}
-@keyframes qrxTextTrack3{0%{opacity:0;letter-spacing:.06em;transform:translateY(8px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-3{animation:qrxTextTrack3 0.67s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxSpin4{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}} .qrx-spin-4{animation:qrxSpin4 22s linear infinite}
-@keyframes qrxHeartbeat4{0%,100%{transform:scale(1)}20%{transform:scale(1.07)}40%{transform:scale(1)}} .qrx-heartbeat-4{animation:qrxHeartbeat4 2.8s ease-in-out infinite}
-@keyframes qrxTextTrack4{0%{opacity:0;letter-spacing:.06em;transform:translateY(8px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-4{animation:qrxTextTrack4 0.7100000000000001s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxSpin5{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} .qrx-spin-5{animation:qrxSpin5 25s linear infinite}
-@keyframes qrxHeartbeat5{0%,100%{transform:scale(1)}20%{transform:scale(1.09)}40%{transform:scale(1)}} .qrx-heartbeat-5{animation:qrxHeartbeat5 3s ease-in-out infinite}
-@keyframes qrxTextTrack5{0%{opacity:0;letter-spacing:.06em;transform:translateY(8px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-5{animation:qrxTextTrack5 0.75s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxSpin6{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}} .qrx-spin-6{animation:qrxSpin6 28s linear infinite}
-@keyframes qrxHeartbeat6{0%,100%{transform:scale(1)}20%{transform:scale(1.05)}40%{transform:scale(1)}} .qrx-heartbeat-6{animation:qrxHeartbeat6 3.2s ease-in-out infinite}
-@keyframes qrxTextTrack6{0%{opacity:0;letter-spacing:.06em;transform:translateY(8px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-6{animation:qrxTextTrack6 0.79s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxSpin7{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} .qrx-spin-7{animation:qrxSpin7 31s linear infinite}
-@keyframes qrxHeartbeat7{0%,100%{transform:scale(1)}20%{transform:scale(1.07)}40%{transform:scale(1)}} .qrx-heartbeat-7{animation:qrxHeartbeat7 3.4000000000000004s ease-in-out infinite}
-@keyframes qrxTextTrack7{0%{opacity:0;letter-spacing:.06em;transform:translateY(8px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-7{animation:qrxTextTrack7 0.8300000000000001s cubic-bezier(.22,1,.36,1) both}
-@keyframes qrxSpin8{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}} .qrx-spin-8{animation:qrxSpin8 34s linear infinite}
-@keyframes qrxHeartbeat8{0%,100%{transform:scale(1)}20%{transform:scale(1.09)}40%{transform:scale(1)}} .qrx-heartbeat-8{animation:qrxHeartbeat8 3.6s ease-in-out infinite}
-@keyframes qrxTextTrack8{0%{opacity:0;letter-spacing:.06em;transform:translateY(8px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-8{animation:qrxTextTrack8 0.8700000000000001s cubic-bezier(.22,1,.36,1) both}
+/* Qorvexa 216-Animation Library - Slow, Smooth GPU-Accelerated Keyframes & Utilities */
+@keyframes qrxEntFadeUp{0%{opacity:0;transform:translateY(22px)}100%{opacity:1;transform:translateY(0)}} .qrx-ent-fade-up{animation:qrxEntFadeUp 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntZoomUp{0%{opacity:0;transform:translateY(22px) scale(.92)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-ent-zoom-up{animation:qrxEntZoomUp 1.15s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntSpringUp{0%{opacity:0;transform:translateY(22px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-ent-spring-up{animation:qrxEntSpringUp 1.25s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntFadeDown{0%{opacity:0;transform:translateY(-22px)}100%{opacity:1;transform:translateY(0)}} .qrx-ent-fade-down{animation:qrxEntFadeDown 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntZoomDown{0%{opacity:0;transform:translateY(-22px) scale(.92)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-ent-zoom-down{animation:qrxEntZoomDown 1.15s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntSpringDown{0%{opacity:0;transform:translateY(-22px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-ent-spring-down{animation:qrxEntSpringDown 1.25s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntFadeLeft{0%{opacity:0;transform:translateX(-26px)}100%{opacity:1;transform:translateX(0)}} .qrx-ent-fade-left{animation:qrxEntFadeLeft 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntZoomLeft{0%{opacity:0;transform:translateX(-26px) scale(.92)}100%{opacity:1;transform:translateX(0) scale(1)}} .qrx-ent-zoom-left{animation:qrxEntZoomLeft 1.15s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntSpringLeft{0%{opacity:0;transform:translateX(-26px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translateX(0) scale(1)}} .qrx-ent-spring-left{animation:qrxEntSpringLeft 1.25s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntFadeRight{0%{opacity:0;transform:translateX(26px)}100%{opacity:1;transform:translateX(0)}} .qrx-ent-fade-right{animation:qrxEntFadeRight 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntZoomRight{0%{opacity:0;transform:translateX(26px) scale(.92)}100%{opacity:1;transform:translateX(0) scale(1)}} .qrx-ent-zoom-right{animation:qrxEntZoomRight 1.15s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntSpringRight{0%{opacity:0;transform:translateX(26px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translateX(0) scale(1)}} .qrx-ent-spring-right{animation:qrxEntSpringRight 1.25s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntFadeUpLeft{0%{opacity:0;transform:translate(-18px, 18px)}100%{opacity:1;transform:translate(0,0)}} .qrx-ent-fade-upleft{animation:qrxEntFadeUpLeft 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntZoomUpLeft{0%{opacity:0;transform:translate(-18px, 18px) scale(.92)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-zoom-upleft{animation:qrxEntZoomUpLeft 1.15s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntSpringUpLeft{0%{opacity:0;transform:translate(-18px, 18px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-spring-upleft{animation:qrxEntSpringUpLeft 1.25s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntFadeUpRight{0%{opacity:0;transform:translate(18px, 18px)}100%{opacity:1;transform:translate(0,0)}} .qrx-ent-fade-upright{animation:qrxEntFadeUpRight 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntZoomUpRight{0%{opacity:0;transform:translate(18px, 18px) scale(.92)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-zoom-upright{animation:qrxEntZoomUpRight 1.15s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntSpringUpRight{0%{opacity:0;transform:translate(18px, 18px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-spring-upright{animation:qrxEntSpringUpRight 1.25s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntFadeDownLeft{0%{opacity:0;transform:translate(-18px, -18px)}100%{opacity:1;transform:translate(0,0)}} .qrx-ent-fade-downleft{animation:qrxEntFadeDownLeft 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntZoomDownLeft{0%{opacity:0;transform:translate(-18px, -18px) scale(.92)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-zoom-downleft{animation:qrxEntZoomDownLeft 1.15s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntSpringDownLeft{0%{opacity:0;transform:translate(-18px, -18px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-spring-downleft{animation:qrxEntSpringDownLeft 1.25s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntFadeDownRight{0%{opacity:0;transform:translate(18px, -18px)}100%{opacity:1;transform:translate(0,0)}} .qrx-ent-fade-downright{animation:qrxEntFadeDownRight 1.05s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntZoomDownRight{0%{opacity:0;transform:translate(18px, -18px) scale(.92)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-zoom-downright{animation:qrxEntZoomDownRight 1.15s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxEntSpringDownRight{0%{opacity:0;transform:translate(18px, -18px) scale(.95)}70%{transform:scale(1.02)}100%{opacity:1;transform:translate(0,0) scale(1)}} .qrx-ent-spring-downright{animation:qrxEntSpringDownRight 1.25s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxBlurIn1{0%{opacity:0;filter:blur(2px);transform:translateY(2px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-1{animation:qrxBlurIn1 0.98s ease-out both}
+@keyframes qrxScaleIn1{0%{opacity:0;transform:scale(0.775)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-1{animation:qrxScaleIn1 0.92s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxFlipIn1{0%{opacity:0;transform:perspective(800px) rotateX(12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-1{animation:qrxFlipIn1 1.03s ease-out both}
+@keyframes qrxBlurIn2{0%{opacity:0;filter:blur(4px);transform:translateY(4px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-2{animation:qrxBlurIn2 1.06s ease-out both}
+@keyframes qrxScaleIn2{0%{opacity:0;transform:scale(0.8)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-2{animation:qrxScaleIn2 0.99s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxFlipIn2{0%{opacity:0;transform:perspective(800px) rotateX(-12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-2{animation:qrxFlipIn2 1.11s ease-out both}
+@keyframes qrxBlurIn3{0%{opacity:0;filter:blur(6px);transform:translateY(6px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-3{animation:qrxBlurIn3 1.14s ease-out both}
+@keyframes qrxScaleIn3{0%{opacity:0;transform:scale(0.825)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-3{animation:qrxScaleIn3 1.06s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxFlipIn3{0%{opacity:0;transform:perspective(800px) rotateX(12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-3{animation:qrxFlipIn3 1.19s ease-out both}
+@keyframes qrxBlurIn4{0%{opacity:0;filter:blur(8px);transform:translateY(8px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-4{animation:qrxBlurIn4 1.22s ease-out both}
+@keyframes qrxScaleIn4{0%{opacity:0;transform:scale(0.85)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-4{animation:qrxScaleIn4 1.13s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxFlipIn4{0%{opacity:0;transform:perspective(800px) rotateX(-12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-4{animation:qrxFlipIn4 1.27s ease-out both}
+@keyframes qrxBlurIn5{0%{opacity:0;filter:blur(10px);transform:translateY(10px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-5{animation:qrxBlurIn5 1.30s ease-out both}
+@keyframes qrxScaleIn5{0%{opacity:0;transform:scale(0.875)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-5{animation:qrxScaleIn5 1.20s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxFlipIn5{0%{opacity:0;transform:perspective(800px) rotateX(12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-5{animation:qrxFlipIn5 1.35s ease-out both}
+@keyframes qrxBlurIn6{0%{opacity:0;filter:blur(12px);transform:translateY(12px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-6{animation:qrxBlurIn6 1.38s ease-out both}
+@keyframes qrxScaleIn6{0%{opacity:0;transform:scale(0.9)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-6{animation:qrxScaleIn6 1.27s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxFlipIn6{0%{opacity:0;transform:perspective(800px) rotateX(-12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-6{animation:qrxFlipIn6 1.43s ease-out both}
+@keyframes qrxBlurIn7{0%{opacity:0;filter:blur(14px);transform:translateY(14px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-7{animation:qrxBlurIn7 1.46s ease-out both}
+@keyframes qrxScaleIn7{0%{opacity:0;transform:scale(0.925)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-7{animation:qrxScaleIn7 1.34s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxFlipIn7{0%{opacity:0;transform:perspective(800px) rotateX(12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-7{animation:qrxFlipIn7 1.51s ease-out both}
+@keyframes qrxBlurIn8{0%{opacity:0;filter:blur(16px);transform:translateY(16px)}100%{opacity:1;filter:blur(0);transform:translateY(0)}} .qrx-blur-in-8{animation:qrxBlurIn8 1.54s ease-out both}
+@keyframes qrxScaleIn8{0%{opacity:0;transform:scale(0.95)}100%{opacity:1;transform:scale(1)}} .qrx-scale-in-8{animation:qrxScaleIn8 1.41s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxFlipIn8{0%{opacity:0;transform:perspective(800px) rotateX(-12deg) translateY(10px)}100%{opacity:1;transform:perspective(800px) rotateX(0) translateY(0)}} .qrx-flip-in-8{animation:qrxFlipIn8 1.59s ease-out both}
+@keyframes qrxFloat1{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-6px) translateX(3px)}} .qrx-float-1{animation:qrxFloat1 8.7s ease-in-out infinite}
+@keyframes qrxAura1{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}} .qrx-aura-1{animation:qrxAura1 9.1s ease-in-out infinite}
+@keyframes qrxFloat2{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(8px) translateX(3px)}} .qrx-float-2{animation:qrxFloat2 9.9s ease-in-out infinite}
+@keyframes qrxAura2{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}} .qrx-aura-2{animation:qrxAura2 9.7s ease-in-out infinite}
+@keyframes qrxFloat3{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-10px) translateX(-3px)}} .qrx-float-3{animation:qrxFloat3 11.1s ease-in-out infinite}
+@keyframes qrxAura3{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}} .qrx-aura-3{animation:qrxAura3 10.3s ease-in-out infinite}
+@keyframes qrxFloat4{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(12px) translateX(3px)}} .qrx-float-4{animation:qrxFloat4 12.3s ease-in-out infinite}
+@keyframes qrxAura4{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}} .qrx-aura-4{animation:qrxAura4 10.9s ease-in-out infinite}
+@keyframes qrxFloat5{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-14px) translateX(3px)}} .qrx-float-5{animation:qrxFloat5 7.5s ease-in-out infinite}
+@keyframes qrxAura5{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}} .qrx-aura-5{animation:qrxAura5 11.5s ease-in-out infinite}
+@keyframes qrxFloat6{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(4px) translateX(-3px)}} .qrx-float-6{animation:qrxFloat6 8.7s ease-in-out infinite}
+@keyframes qrxAura6{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}} .qrx-aura-6{animation:qrxAura6 12.1s ease-in-out infinite}
+@keyframes qrxFloat7{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-6px) translateX(3px)}} .qrx-float-7{animation:qrxFloat7 9.9s ease-in-out infinite}
+@keyframes qrxAura7{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}} .qrx-aura-7{animation:qrxAura7 12.7s ease-in-out infinite}
+@keyframes qrxFloat8{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(8px) translateX(3px)}} .qrx-float-8{animation:qrxFloat8 11.1s ease-in-out infinite}
+@keyframes qrxAura8{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}} .qrx-aura-8{animation:qrxAura8 13.3s ease-in-out infinite}
+@keyframes qrxFloat9{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-10px) translateX(-3px)}} .qrx-float-9{animation:qrxFloat9 12.3s ease-in-out infinite}
+@keyframes qrxAura9{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}} .qrx-aura-9{animation:qrxAura9 13.9s ease-in-out infinite}
+@keyframes qrxFloat10{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(12px) translateX(3px)}} .qrx-float-10{animation:qrxFloat10 7.5s ease-in-out infinite}
+@keyframes qrxAura10{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}} .qrx-aura-10{animation:qrxAura10 14.5s ease-in-out infinite}
+@keyframes qrxFloat11{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-14px) translateX(3px)}} .qrx-float-11{animation:qrxFloat11 8.7s ease-in-out infinite}
+@keyframes qrxAura11{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}} .qrx-aura-11{animation:qrxAura11 15.1s ease-in-out infinite}
+@keyframes qrxFloat12{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(4px) translateX(-3px)}} .qrx-float-12{animation:qrxFloat12 9.9s ease-in-out infinite}
+@keyframes qrxAura12{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}} .qrx-aura-12{animation:qrxAura12 15.7s ease-in-out infinite}
+@keyframes qrxFloat13{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-6px) translateX(3px)}} .qrx-float-13{animation:qrxFloat13 11.1s ease-in-out infinite}
+@keyframes qrxAura13{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}} .qrx-aura-13{animation:qrxAura13 16.3s ease-in-out infinite}
+@keyframes qrxFloat14{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(8px) translateX(3px)}} .qrx-float-14{animation:qrxFloat14 12.3s ease-in-out infinite}
+@keyframes qrxAura14{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}} .qrx-aura-14{animation:qrxAura14 16.9s ease-in-out infinite}
+@keyframes qrxFloat15{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-10px) translateX(-3px)}} .qrx-float-15{animation:qrxFloat15 7.5s ease-in-out infinite}
+@keyframes qrxAura15{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}} .qrx-aura-15{animation:qrxAura15 17.5s ease-in-out infinite}
+@keyframes qrxCoralGlow1{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.35)}50%{box-shadow:0 0 11px 2px rgba(240,90,64,0.35)}} .qrx-coral-glow-1{animation:qrxCoralGlow1 4.6s ease-in-out infinite}
+@keyframes qrxPulseRing1{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.35);opacity:0}} .qrx-pulse-ring-1{animation:qrxPulseRing1 2.6s ease-out infinite}
+@keyframes qrxCoralGlow2{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.45)}50%{box-shadow:0 0 12px 3px rgba(240,90,64,0.45)}} .qrx-coral-glow-2{animation:qrxCoralGlow2 5.2s ease-in-out infinite}
+@keyframes qrxPulseRing2{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.45);opacity:0}} .qrx-pulse-ring-2{animation:qrxPulseRing2 3.0s ease-out infinite}
+@keyframes qrxCoralGlow3{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.55)}50%{box-shadow:0 0 13px 1px rgba(240,90,64,0.55)}} .qrx-coral-glow-3{animation:qrxCoralGlow3 5.8s ease-in-out infinite}
+@keyframes qrxPulseRing3{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.55);opacity:0}} .qrx-pulse-ring-3{animation:qrxPulseRing3 3.4s ease-out infinite}
+@keyframes qrxCoralGlow4{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.65)}50%{box-shadow:0 0 14px 2px rgba(240,90,64,0.65)}} .qrx-coral-glow-4{animation:qrxCoralGlow4 4.0s ease-in-out infinite}
+@keyframes qrxPulseRing4{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.25);opacity:0}} .qrx-pulse-ring-4{animation:qrxPulseRing4 2.2s ease-out infinite}
+@keyframes qrxCoralGlow5{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.25)}50%{box-shadow:0 0 15px 3px rgba(240,90,64,0.25)}} .qrx-coral-glow-5{animation:qrxCoralGlow5 4.6s ease-in-out infinite}
+@keyframes qrxPulseRing5{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.35);opacity:0}} .qrx-pulse-ring-5{animation:qrxPulseRing5 2.6s ease-out infinite}
+@keyframes qrxCoralGlow6{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.35)}50%{box-shadow:0 0 16px 1px rgba(240,90,64,0.35)}} .qrx-coral-glow-6{animation:qrxCoralGlow6 5.2s ease-in-out infinite}
+@keyframes qrxPulseRing6{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.45);opacity:0}} .qrx-pulse-ring-6{animation:qrxPulseRing6 3.0s ease-out infinite}
+@keyframes qrxCoralGlow7{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.45)}50%{box-shadow:0 0 17px 2px rgba(240,90,64,0.45)}} .qrx-coral-glow-7{animation:qrxCoralGlow7 5.8s ease-in-out infinite}
+@keyframes qrxPulseRing7{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.55);opacity:0}} .qrx-pulse-ring-7{animation:qrxPulseRing7 3.4s ease-out infinite}
+@keyframes qrxCoralGlow8{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.55)}50%{box-shadow:0 0 18px 3px rgba(240,90,64,0.55)}} .qrx-coral-glow-8{animation:qrxCoralGlow8 4.0s ease-in-out infinite}
+@keyframes qrxPulseRing8{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.25);opacity:0}} .qrx-pulse-ring-8{animation:qrxPulseRing8 2.2s ease-out infinite}
+@keyframes qrxCoralGlow9{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.65)}50%{box-shadow:0 0 19px 1px rgba(240,90,64,0.65)}} .qrx-coral-glow-9{animation:qrxCoralGlow9 4.6s ease-in-out infinite}
+@keyframes qrxPulseRing9{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.35);opacity:0}} .qrx-pulse-ring-9{animation:qrxPulseRing9 2.6s ease-out infinite}
+@keyframes qrxCoralGlow10{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.25)}50%{box-shadow:0 0 20px 2px rgba(240,90,64,0.25)}} .qrx-coral-glow-10{animation:qrxCoralGlow10 5.2s ease-in-out infinite}
+@keyframes qrxPulseRing10{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.45);opacity:0}} .qrx-pulse-ring-10{animation:qrxPulseRing10 3.0s ease-out infinite}
+@keyframes qrxCoralGlow11{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.35)}50%{box-shadow:0 0 21px 3px rgba(240,90,64,0.35)}} .qrx-coral-glow-11{animation:qrxCoralGlow11 5.8s ease-in-out infinite}
+@keyframes qrxPulseRing11{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.55);opacity:0}} .qrx-pulse-ring-11{animation:qrxPulseRing11 3.4s ease-out infinite}
+@keyframes qrxCoralGlow12{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.45)}50%{box-shadow:0 0 22px 1px rgba(240,90,64,0.45)}} .qrx-coral-glow-12{animation:qrxCoralGlow12 4.0s ease-in-out infinite}
+@keyframes qrxPulseRing12{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.25);opacity:0}} .qrx-pulse-ring-12{animation:qrxPulseRing12 2.2s ease-out infinite}
+@keyframes qrxCoralGlow13{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.55)}50%{box-shadow:0 0 23px 2px rgba(240,90,64,0.55)}} .qrx-coral-glow-13{animation:qrxCoralGlow13 4.6s ease-in-out infinite}
+@keyframes qrxPulseRing13{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.35);opacity:0}} .qrx-pulse-ring-13{animation:qrxPulseRing13 2.6s ease-out infinite}
+@keyframes qrxCoralGlow14{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.65)}50%{box-shadow:0 0 24px 3px rgba(240,90,64,0.65)}} .qrx-coral-glow-14{animation:qrxCoralGlow14 5.2s ease-in-out infinite}
+@keyframes qrxPulseRing14{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.45);opacity:0}} .qrx-pulse-ring-14{animation:qrxPulseRing14 3.0s ease-out infinite}
+@keyframes qrxCoralGlow15{0%,100%{box-shadow:0 0 0 0 rgba(240,90,64,0.25)}50%{box-shadow:0 0 25px 1px rgba(240,90,64,0.25)}} .qrx-coral-glow-15{animation:qrxCoralGlow15 5.8s ease-in-out infinite}
+@keyframes qrxPulseRing15{0%{transform:scale(.9);opacity:.75}100%{transform:scale(1.55);opacity:0}} .qrx-pulse-ring-15{animation:qrxPulseRing15 3.4s ease-out infinite}
+@keyframes qrxGridItem1{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-1{animation:qrxGridItem1 .95s cubic-bezier(.22,1,.36,1) 0.085s both}
+@keyframes qrxGridItem2{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-2{animation:qrxGridItem2 .95s cubic-bezier(.22,1,.36,1) 0.170s both}
+@keyframes qrxGridItem3{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-3{animation:qrxGridItem3 .95s cubic-bezier(.22,1,.36,1) 0.255s both}
+@keyframes qrxGridItem4{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-4{animation:qrxGridItem4 .95s cubic-bezier(.22,1,.36,1) 0.340s both}
+@keyframes qrxGridItem5{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-5{animation:qrxGridItem5 .95s cubic-bezier(.22,1,.36,1) 0.425s both}
+@keyframes qrxGridItem6{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-6{animation:qrxGridItem6 .95s cubic-bezier(.22,1,.36,1) 0.510s both}
+@keyframes qrxGridItem7{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-7{animation:qrxGridItem7 .95s cubic-bezier(.22,1,.36,1) 0.595s both}
+@keyframes qrxGridItem8{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-8{animation:qrxGridItem8 .95s cubic-bezier(.22,1,.36,1) 0.680s both}
+@keyframes qrxGridItem9{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-9{animation:qrxGridItem9 .95s cubic-bezier(.22,1,.36,1) 0.765s both}
+@keyframes qrxGridItem10{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-10{animation:qrxGridItem10 .95s cubic-bezier(.22,1,.36,1) 0.850s both}
+@keyframes qrxGridItem11{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-11{animation:qrxGridItem11 .95s cubic-bezier(.22,1,.36,1) 0.935s both}
+@keyframes qrxGridItem12{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-12{animation:qrxGridItem12 .95s cubic-bezier(.22,1,.36,1) 1.020s both}
+@keyframes qrxGridItem13{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-13{animation:qrxGridItem13 .95s cubic-bezier(.22,1,.36,1) 1.105s both}
+@keyframes qrxGridItem14{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-14{animation:qrxGridItem14 .95s cubic-bezier(.22,1,.36,1) 1.190s both}
+@keyframes qrxGridItem15{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-15{animation:qrxGridItem15 .95s cubic-bezier(.22,1,.36,1) 1.275s both}
+@keyframes qrxGridItem16{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-16{animation:qrxGridItem16 .95s cubic-bezier(.22,1,.36,1) 1.360s both}
+@keyframes qrxGridItem17{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-17{animation:qrxGridItem17 .95s cubic-bezier(.22,1,.36,1) 1.445s both}
+@keyframes qrxGridItem18{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-18{animation:qrxGridItem18 .95s cubic-bezier(.22,1,.36,1) 1.530s both}
+@keyframes qrxGridItem19{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-19{animation:qrxGridItem19 .95s cubic-bezier(.22,1,.36,1) 1.615s both}
+@keyframes qrxGridItem20{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-20{animation:qrxGridItem20 .95s cubic-bezier(.22,1,.36,1) 1.700s both}
+@keyframes qrxGridItem21{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-21{animation:qrxGridItem21 .95s cubic-bezier(.22,1,.36,1) 1.785s both}
+@keyframes qrxGridItem22{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-22{animation:qrxGridItem22 .95s cubic-bezier(.22,1,.36,1) 1.870s both}
+@keyframes qrxGridItem23{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-23{animation:qrxGridItem23 .95s cubic-bezier(.22,1,.36,1) 1.955s both}
+@keyframes qrxGridItem24{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-24{animation:qrxGridItem24 .95s cubic-bezier(.22,1,.36,1) 2.040s both}
+@keyframes qrxGridItem25{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-25{animation:qrxGridItem25 .95s cubic-bezier(.22,1,.36,1) 2.125s both}
+@keyframes qrxGridItem26{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-26{animation:qrxGridItem26 .95s cubic-bezier(.22,1,.36,1) 2.210s both}
+@keyframes qrxGridItem27{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-27{animation:qrxGridItem27 .95s cubic-bezier(.22,1,.36,1) 2.295s both}
+@keyframes qrxGridItem28{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-28{animation:qrxGridItem28 .95s cubic-bezier(.22,1,.36,1) 2.380s both}
+@keyframes qrxGridItem29{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-29{animation:qrxGridItem29 .95s cubic-bezier(.22,1,.36,1) 2.465s both}
+@keyframes qrxGridItem30{0%{opacity:0;transform:translateY(16px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}} .qrx-grid-item-30{animation:qrxGridItem30 .95s cubic-bezier(.22,1,.36,1) 2.550s both}
+@keyframes qrxHoverLift1{from{transform:translateY(0)}to{transform:translateY(-4px)}} .qrx-hover-lift-1:hover{animation:qrxHoverLift1 .45s ease forwards}
+@keyframes qrxIconNudge1{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}} .qrx-icon-nudge-1:hover{animation:qrxIconNudge1 .7s ease-in-out}
+@keyframes qrxHoverLift2{from{transform:translateY(0)}to{transform:translateY(-5px)}} .qrx-hover-lift-2:hover{animation:qrxHoverLift2 .45s ease forwards}
+@keyframes qrxIconNudge2{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-icon-nudge-2:hover{animation:qrxIconNudge2 .7s ease-in-out}
+@keyframes qrxHoverLift3{from{transform:translateY(0)}to{transform:translateY(-6px)}} .qrx-hover-lift-3:hover{animation:qrxHoverLift3 .45s ease forwards}
+@keyframes qrxIconNudge3{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}} .qrx-icon-nudge-3:hover{animation:qrxIconNudge3 .7s ease-in-out}
+@keyframes qrxHoverLift4{from{transform:translateY(0)}to{transform:translateY(-3px)}} .qrx-hover-lift-4:hover{animation:qrxHoverLift4 .45s ease forwards}
+@keyframes qrxIconNudge4{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}} .qrx-icon-nudge-4:hover{animation:qrxIconNudge4 .7s ease-in-out}
+@keyframes qrxHoverLift5{from{transform:translateY(0)}to{transform:translateY(-4px)}} .qrx-hover-lift-5:hover{animation:qrxHoverLift5 .45s ease forwards}
+@keyframes qrxIconNudge5{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-icon-nudge-5:hover{animation:qrxIconNudge5 .7s ease-in-out}
+@keyframes qrxHoverLift6{from{transform:translateY(0)}to{transform:translateY(-5px)}} .qrx-hover-lift-6:hover{animation:qrxHoverLift6 .45s ease forwards}
+@keyframes qrxIconNudge6{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}} .qrx-icon-nudge-6:hover{animation:qrxIconNudge6 .7s ease-in-out}
+@keyframes qrxHoverLift7{from{transform:translateY(0)}to{transform:translateY(-6px)}} .qrx-hover-lift-7:hover{animation:qrxHoverLift7 .45s ease forwards}
+@keyframes qrxIconNudge7{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}} .qrx-icon-nudge-7:hover{animation:qrxIconNudge7 .7s ease-in-out}
+@keyframes qrxHoverLift8{from{transform:translateY(0)}to{transform:translateY(-3px)}} .qrx-hover-lift-8:hover{animation:qrxHoverLift8 .45s ease forwards}
+@keyframes qrxIconNudge8{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-icon-nudge-8:hover{animation:qrxIconNudge8 .7s ease-in-out}
+@keyframes qrxHoverLift9{from{transform:translateY(0)}to{transform:translateY(-4px)}} .qrx-hover-lift-9:hover{animation:qrxHoverLift9 .45s ease forwards}
+@keyframes qrxIconNudge9{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}} .qrx-icon-nudge-9:hover{animation:qrxIconNudge9 .7s ease-in-out}
+@keyframes qrxHoverLift10{from{transform:translateY(0)}to{transform:translateY(-5px)}} .qrx-hover-lift-10:hover{animation:qrxHoverLift10 .45s ease forwards}
+@keyframes qrxIconNudge10{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}} .qrx-icon-nudge-10:hover{animation:qrxIconNudge10 .7s ease-in-out}
+@keyframes qrxHoverLift11{from{transform:translateY(0)}to{transform:translateY(-6px)}} .qrx-hover-lift-11:hover{animation:qrxHoverLift11 .45s ease forwards}
+@keyframes qrxIconNudge11{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-icon-nudge-11:hover{animation:qrxIconNudge11 .7s ease-in-out}
+@keyframes qrxHoverLift12{from{transform:translateY(0)}to{transform:translateY(-3px)}} .qrx-hover-lift-12:hover{animation:qrxHoverLift12 .45s ease forwards}
+@keyframes qrxIconNudge12{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}} .qrx-icon-nudge-12:hover{animation:qrxIconNudge12 .7s ease-in-out}
+@keyframes qrxHoverLift13{from{transform:translateY(0)}to{transform:translateY(-4px)}} .qrx-hover-lift-13:hover{animation:qrxHoverLift13 .45s ease forwards}
+@keyframes qrxIconNudge13{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}} .qrx-icon-nudge-13:hover{animation:qrxIconNudge13 .7s ease-in-out}
+@keyframes qrxHoverLift14{from{transform:translateY(0)}to{transform:translateY(-5px)}} .qrx-hover-lift-14:hover{animation:qrxHoverLift14 .45s ease forwards}
+@keyframes qrxIconNudge14{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-icon-nudge-14:hover{animation:qrxIconNudge14 .7s ease-in-out}
+@keyframes qrxHoverLift15{from{transform:translateY(0)}to{transform:translateY(-6px)}} .qrx-hover-lift-15:hover{animation:qrxHoverLift15 .45s ease forwards}
+@keyframes qrxIconNudge15{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}} .qrx-icon-nudge-15:hover{animation:qrxIconNudge15 .7s ease-in-out}
+@keyframes qrxFlutedFlow1{0%{background-position:0% 0%}100%{background-position:125% 0%}} .qrx-fluted-flow-1{animation:qrxFlutedFlow1 27s linear infinite}
+@keyframes qrxBorderShift1{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-1{animation:qrxBorderShift1 4.7s ease-in-out infinite}
+@keyframes qrxWaveSlide1{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}} .qrx-wave-slide-1{animation:qrxWaveSlide1 6.1s ease-in-out infinite}
+@keyframes qrxFlutedFlow2{0%{background-position:0% 0%}100%{background-position:150% 0%}} .qrx-fluted-flow-2{animation:qrxFlutedFlow2 30s linear infinite}
+@keyframes qrxBorderShift2{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-2{animation:qrxBorderShift2 5.2s ease-in-out infinite}
+@keyframes qrxWaveSlide2{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}} .qrx-wave-slide-2{animation:qrxWaveSlide2 6.7s ease-in-out infinite}
+@keyframes qrxFlutedFlow3{0%{background-position:0% 0%}100%{background-position:175% 0%}} .qrx-fluted-flow-3{animation:qrxFlutedFlow3 33s linear infinite}
+@keyframes qrxBorderShift3{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-3{animation:qrxBorderShift3 5.7s ease-in-out infinite}
+@keyframes qrxWaveSlide3{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}} .qrx-wave-slide-3{animation:qrxWaveSlide3 7.3s ease-in-out infinite}
+@keyframes qrxFlutedFlow4{0%{background-position:0% 0%}100%{background-position:200% 0%}} .qrx-fluted-flow-4{animation:qrxFlutedFlow4 36s linear infinite}
+@keyframes qrxBorderShift4{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-4{animation:qrxBorderShift4 6.2s ease-in-out infinite}
+@keyframes qrxWaveSlide4{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}} .qrx-wave-slide-4{animation:qrxWaveSlide4 7.9s ease-in-out infinite}
+@keyframes qrxFlutedFlow5{0%{background-position:0% 0%}100%{background-position:225% 0%}} .qrx-fluted-flow-5{animation:qrxFlutedFlow5 39s linear infinite}
+@keyframes qrxBorderShift5{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-5{animation:qrxBorderShift5 6.7s ease-in-out infinite}
+@keyframes qrxWaveSlide5{0%,100%{transform:translateX(0)}50%{transform:translateX(9px)}} .qrx-wave-slide-5{animation:qrxWaveSlide5 8.5s ease-in-out infinite}
+@keyframes qrxFlutedFlow6{0%{background-position:0% 0%}100%{background-position:250% 0%}} .qrx-fluted-flow-6{animation:qrxFlutedFlow6 42s linear infinite}
+@keyframes qrxBorderShift6{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-6{animation:qrxBorderShift6 7.2s ease-in-out infinite}
+@keyframes qrxWaveSlide6{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}} .qrx-wave-slide-6{animation:qrxWaveSlide6 9.1s ease-in-out infinite}
+@keyframes qrxFlutedFlow7{0%{background-position:0% 0%}100%{background-position:275% 0%}} .qrx-fluted-flow-7{animation:qrxFlutedFlow7 45s linear infinite}
+@keyframes qrxBorderShift7{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-7{animation:qrxBorderShift7 7.7s ease-in-out infinite}
+@keyframes qrxWaveSlide7{0%,100%{transform:translateX(0)}50%{transform:translateX(11px)}} .qrx-wave-slide-7{animation:qrxWaveSlide7 9.7s ease-in-out infinite}
+@keyframes qrxFlutedFlow8{0%{background-position:0% 0%}100%{background-position:300% 0%}} .qrx-fluted-flow-8{animation:qrxFlutedFlow8 48s linear infinite}
+@keyframes qrxBorderShift8{0%,100%{border-color:rgba(240,90,64,.28)}50%{border-color:rgba(240,90,64,.82)}} .qrx-border-shift-8{animation:qrxBorderShift8 8.2s ease-in-out infinite}
+@keyframes qrxWaveSlide8{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}} .qrx-wave-slide-8{animation:qrxWaveSlide8 10.3s ease-in-out infinite}
+@keyframes qrxSpin1{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} .qrx-spin-1{animation:qrxSpin1 22s linear infinite}
+@keyframes qrxHeartbeat1{0%,100%{transform:scale(1)}20%{transform:scale(1.07)}40%{transform:scale(1)}} .qrx-heartbeat-1{animation:qrxHeartbeat1 3.8s ease-in-out infinite}
+@keyframes qrxTextTrack1{0%{opacity:0;letter-spacing:.06em;transform:translateY(10px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-1{animation:qrxTextTrack1 1.07s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxSpin2{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}} .qrx-spin-2{animation:qrxSpin2 26s linear infinite}
+@keyframes qrxHeartbeat2{0%,100%{transform:scale(1)}20%{transform:scale(1.09)}40%{transform:scale(1)}} .qrx-heartbeat-2{animation:qrxHeartbeat2 4.2s ease-in-out infinite}
+@keyframes qrxTextTrack2{0%{opacity:0;letter-spacing:.06em;transform:translateY(10px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-2{animation:qrxTextTrack2 1.14s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxSpin3{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} .qrx-spin-3{animation:qrxSpin3 30s linear infinite}
+@keyframes qrxHeartbeat3{0%,100%{transform:scale(1)}20%{transform:scale(1.05)}40%{transform:scale(1)}} .qrx-heartbeat-3{animation:qrxHeartbeat3 4.6s ease-in-out infinite}
+@keyframes qrxTextTrack3{0%{opacity:0;letter-spacing:.06em;transform:translateY(10px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-3{animation:qrxTextTrack3 1.21s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxSpin4{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}} .qrx-spin-4{animation:qrxSpin4 34s linear infinite}
+@keyframes qrxHeartbeat4{0%,100%{transform:scale(1)}20%{transform:scale(1.07)}40%{transform:scale(1)}} .qrx-heartbeat-4{animation:qrxHeartbeat4 5.0s ease-in-out infinite}
+@keyframes qrxTextTrack4{0%{opacity:0;letter-spacing:.06em;transform:translateY(10px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-4{animation:qrxTextTrack4 1.28s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxSpin5{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} .qrx-spin-5{animation:qrxSpin5 38s linear infinite}
+@keyframes qrxHeartbeat5{0%,100%{transform:scale(1)}20%{transform:scale(1.09)}40%{transform:scale(1)}} .qrx-heartbeat-5{animation:qrxHeartbeat5 5.4s ease-in-out infinite}
+@keyframes qrxTextTrack5{0%{opacity:0;letter-spacing:.06em;transform:translateY(10px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-5{animation:qrxTextTrack5 1.35s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxSpin6{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}} .qrx-spin-6{animation:qrxSpin6 42s linear infinite}
+@keyframes qrxHeartbeat6{0%,100%{transform:scale(1)}20%{transform:scale(1.05)}40%{transform:scale(1)}} .qrx-heartbeat-6{animation:qrxHeartbeat6 5.8s ease-in-out infinite}
+@keyframes qrxTextTrack6{0%{opacity:0;letter-spacing:.06em;transform:translateY(10px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-6{animation:qrxTextTrack6 1.42s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxSpin7{from{transform:rotate(0deg)}to{transform:rotate(360deg)}} .qrx-spin-7{animation:qrxSpin7 46s linear infinite}
+@keyframes qrxHeartbeat7{0%,100%{transform:scale(1)}20%{transform:scale(1.07)}40%{transform:scale(1)}} .qrx-heartbeat-7{animation:qrxHeartbeat7 6.2s ease-in-out infinite}
+@keyframes qrxTextTrack7{0%{opacity:0;letter-spacing:.06em;transform:translateY(10px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-7{animation:qrxTextTrack7 1.49s cubic-bezier(.22,1,.36,1) both}
+@keyframes qrxSpin8{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}} .qrx-spin-8{animation:qrxSpin8 50s linear infinite}
+@keyframes qrxHeartbeat8{0%,100%{transform:scale(1)}20%{transform:scale(1.09)}40%{transform:scale(1)}} .qrx-heartbeat-8{animation:qrxHeartbeat8 6.6s ease-in-out infinite}
+@keyframes qrxTextTrack8{0%{opacity:0;letter-spacing:.06em;transform:translateY(10px)}100%{opacity:1;letter-spacing:-.02em;transform:translateY(0)}} .qrx-text-track-8{animation:qrxTextTrack8 1.56s cubic-bezier(.22,1,.36,1) both}

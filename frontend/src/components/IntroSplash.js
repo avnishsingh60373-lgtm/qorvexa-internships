@@ -18,11 +18,11 @@ export default function IntroSplash() {
       const fadeTimer = setTimeout(() => {
         setFading(true);
         document.documentElement.classList.remove('qrx-splash-active');
-      }, 1250);
+      }, 2400);
       const hideTimer = setTimeout(() => {
         setVisible(false);
         document.documentElement.classList.remove('qrx-splash-active');
-      }, 1700);
+      }, 3000);
       return () => {
         clearTimeout(fadeTimer);
         clearTimeout(hideTimer);
@@ -38,7 +38,7 @@ export default function IntroSplash() {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center text-white transition-opacity duration-500 qrx-tidewell-hero ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center text-white transition-opacity duration-700 qrx-tidewell-hero ${
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -49,7 +49,7 @@ export default function IntroSplash() {
           document.documentElement.classList.remove('qrx-splash-active');
           setVisible(false);
         }}
-        className="relative z-10 absolute top-5 right-5 text-xs bg-white/15 border border-white/25 text-white px-3.5 py-1.5 rounded-full hover:bg-[#f05a40] cursor-pointer"
+        className="absolute top-5 right-5 z-20 text-xs bg-white/15 border border-white/30 text-white px-4 py-2 rounded-full hover:bg-[#f05a40] hover:border-[#f05a40] cursor-pointer shadow-md"
       >
         Skip →
       </button>

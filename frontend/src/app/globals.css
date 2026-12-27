@@ -292,33 +292,33 @@ input:focus, select:focus, textarea:focus {
   50% { opacity: 0.35; }
 }
 
-/* Animation Utility Classes */
-.qrx-fade-in { animation: qrxFadeIn 0.45s ease-out both; }
-.qrx-fade-up { animation: qrxFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.qrx-fade-down { animation: qrxFadeDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.qrx-slide-left { animation: qrxSlideLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.qrx-slide-right { animation: qrxSlideRight 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.qrx-scale-pop { animation: qrxScalePop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.qrx-float-slow { animation: qrxFloatSlow 5.5s ease-in-out infinite; }
-.qrx-float-reverse { animation: qrxFloatReverse 6.5s ease-in-out infinite; }
-.qrx-aura-pulse { animation: qrxAuraPulse 7s ease-in-out infinite; }
-.qrx-fluted-animate { animation: qrxFlutedShimmer 18s linear infinite; }
-.qrx-progress-bar { animation: qrxProgressBar 1.2s ease-in-out forwards; }
-.qrx-pulse-ring { animation: qrxPulseRing 1.4s ease-out infinite; }
-.qrx-orbit-spin { animation: qrxOrbitSpin 16s linear infinite; }
-.qrx-text-reveal { animation: qrxTextReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.qrx-blur-reveal { animation: qrxBlurReveal 0.65s ease-out both; }
-.qrx-badge-glow { animation: qrxBadgeGlow 3s ease-in-out infinite; }
-.qrx-border-glow { animation: qrxBorderGlow 3.2s ease-in-out infinite; }
-.qrx-bounce-soft { animation: qrxBounceSoft 2.8s ease-in-out infinite; }
-.qrx-counter-pop { animation: qrxCounterPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.qrx-dot-blink { animation: qrxDotBlink 1.8s ease-in-out infinite; }
-.qrx-icon-bob:hover { animation: qrxIconBob 0.5s ease-in-out; }
-.qrx-wave { animation: qrxWave 4.5s ease-in-out infinite; }
-.qrx-heartbeat { animation: qrxHeartbeat 2.4s ease-in-out infinite; }
+/* Animation Utility Classes (Slow, Cinematic Timing) */
+.qrx-fade-in { animation: qrxFadeIn 0.9s ease-out both; }
+.qrx-fade-up { animation: qrxFadeUp 1.05s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-fade-down { animation: qrxFadeDown 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-slide-left { animation: qrxSlideLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-slide-right { animation: qrxSlideRight 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-scale-pop { animation: qrxScalePop 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-float-slow { animation: qrxFloatSlow 9s ease-in-out infinite; }
+.qrx-float-reverse { animation: qrxFloatReverse 10.5s ease-in-out infinite; }
+.qrx-aura-pulse { animation: qrxAuraPulse 11s ease-in-out infinite; }
+.qrx-fluted-animate { animation: qrxFlutedShimmer 28s linear infinite; }
+.qrx-progress-bar { animation: qrxProgressBar 2.3s ease-in-out forwards; }
+.qrx-pulse-ring { animation: qrxPulseRing 2.4s ease-out infinite; }
+.qrx-orbit-spin { animation: qrxOrbitSpin 26s linear infinite; }
+.qrx-text-reveal { animation: qrxTextReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-blur-reveal { animation: qrxBlurReveal 1.15s ease-out both; }
+.qrx-badge-glow { animation: qrxBadgeGlow 4.5s ease-in-out infinite; }
+.qrx-border-glow { animation: qrxBorderGlow 5s ease-in-out infinite; }
+.qrx-bounce-soft { animation: qrxBounceSoft 4.2s ease-in-out infinite; }
+.qrx-counter-pop { animation: qrxCounterPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-dot-blink { animation: qrxDotBlink 2.8s ease-in-out infinite; }
+.qrx-icon-bob:hover { animation: qrxIconBob 0.8s ease-in-out; }
+.qrx-wave { animation: qrxWave 7s ease-in-out infinite; }
+.qrx-heartbeat { animation: qrxHeartbeat 3.8s ease-in-out infinite; }
 
 .qrx-card-interactive {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
 }
 .qrx-card-interactive:hover {
   transform: translateY(-5px);
@@ -326,12 +326,12 @@ input:focus, select:focus, textarea:focus {
   border-color: rgba(240, 90, 64, 0.45);
 }
 
-.qrx-stagger-1 { animation-delay: 0.06s; }
-.qrx-stagger-2 { animation-delay: 0.12s; }
-.qrx-stagger-3 { animation-delay: 0.18s; }
-.qrx-stagger-4 { animation-delay: 0.24s; }
-.qrx-stagger-5 { animation-delay: 0.30s; }
-.qrx-stagger-6 { animation-delay: 0.36s; }
+.qrx-stagger-1 { animation-delay: 0.12s; }
+.qrx-stagger-2 { animation-delay: 0.24s; }
+.qrx-stagger-3 { animation-delay: 0.36s; }
+.qrx-stagger-4 { animation-delay: 0.48s; }
+.qrx-stagger-5 { animation-delay: 0.60s; }
+.qrx-stagger-6 { animation-delay: 0.72s; }
 
 .qrx-skeleton {
   background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
