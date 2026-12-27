@@ -64,43 +64,63 @@ export default function InternshipsClient({ initialInternships, categories }) {
     <div className="space-y-6">
       <form
         onSubmit={handleSearchSubmit}
-        className="bg-white border border-slate-200 rounded p-4 flex flex-col md:flex-row gap-3"
+        className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3 qrx-ent-fade-up"
       >
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search internships (e.g. React, Python, AWS, ML)..."
-          className="flex-1 border border-slate-300 rounded px-3 py-2 text-sm"
-        />
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="border border-slate-300 rounded px-3 py-2 text-sm"
-        >
-          <option value="All">All Categories</option>
-          {(categories || []).map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
+        <div className="flex flex-col md:flex-row gap-3">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search internships (e.g. React, Python, AWS, ML)..."
+            className="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm"
+          />
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
+          >
+            <option value="All">All Categories</option>
+            {(categories || []).map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <select
+            value={level}
+            onChange={(e) => setLevel(e.target.value)}
+            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
+          >
+            <option value="All">All Levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+          <button
+            type="submit"
+            className="qrx-btn-coral px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+          >
+            Search
+          </button>
+        </div>
+
+        {/* Quick Category Filter Pills */}
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {['All', ...(categories || [])].map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition ${
+                category === cat
+                  ? 'bg-[#0a1526] text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-orange-50 hover:text-[#e0482e]'
+              }`}
+            >
+              {cat}
+            </button>
           ))}
-        </select>
-        <select
-          value={level}
-          onChange={(e) => setLevel(e.target.value)}
-          className="border border-slate-300 rounded px-3 py-2 text-sm"
-        >
-          <option value="All">All Levels</option>
-          <option value="Beginner">Beginner</option>
-          <option value="Intermediate">Intermediate</option>
-          <option value="Advanced">Advanced</option>
-        </select>
-        <button
-          type="submit"
-          className="qrx-btn-coral px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer"
-        >
-          Search
-        </button>
+        </div>
       </form>
 
       {error && (
@@ -119,12 +139,15 @@ export default function InternshipsClient({ initialInternships, categories }) {
               className={`bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between qrx-card-interactive qrx-fade-up qrx-stagger-${(idx % 6) + 1}`}
             >
               <div>
-                <img
-                  src={getCategoryImage(item.category, item.slug)}
-                  alt={`${item.title} - ${item.category} Internship`}
-                  loading="lazy"
-                  className="w-full h-36 object-cover"
-                />
+                <div className="relative overflow-hidden bg-[#0a1526]">
+                  <img
+                    src={getCategoryImage(item.category, item.slug)}
+                    alt={`${item.title} - ${item.category} Internship`}
+                    loading="lazy"
+                    className="w-full h-36 object-cover opacity-90"
+                  />
+                  <div className="pointer-events-none absolute inset-0 qrx-fluted-glass opacity-35" />
+                </div>
                 <div className="p-5 pb-3">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="text-xs font-semibold bg-orange-50 text-[#e0482e] border border-orange-200 px-2.5 py-0.5 rounded-full">
