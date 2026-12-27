@@ -44,52 +44,52 @@ export default function HowItWorksPage() {
     <div className="max-w-4xl mx-auto space-y-8">
       <div>
         <Breadcrumbs items={[{ label: 'How It Works' }]} />
-        <div
-          className="text-white rounded-2xl p-8 shadow-md border border-cyan-500/40"
-          style={{ background: 'linear-gradient(135deg, #0e7490 0%, #06b6d4 100%)' }}
-        >
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 text-white px-3 py-1 rounded-full mb-3">
-            Step-by-Step Guide
-          </span>
-          <h1 className="text-3xl font-extrabold tracking-tight">How Qorvexa Internships Works</h1>
-          <p className="text-cyan-50 text-sm mt-2 max-w-xl">
-            From enrollment to a verifiable PDF certificate in 5 clear steps.
-          </p>
+        <div className="relative overflow-hidden text-white rounded-2xl p-8 shadow-xl border border-white/15 qrx-tidewell-hero qrx-ent-fade-up">
+          <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-fluted-flow-2 opacity-80" />
+          <div className="relative">
+            <span className="inline-block text-xs font-semibold uppercase tracking-wider qrx-glass-pill text-slate-100 px-3 py-1 rounded-full mb-3">
+              Step-by-Step Guide
+            </span>
+            <h1 className="text-3xl font-extrabold tracking-tight qrx-text-track-1">How Qorvexa Works</h1>
+            <p className="text-slate-200 text-sm mt-2 max-w-xl">
+              From enrollment to a verifiable PDF certificate in 5 clear steps.
+            </p>
+          </div>
         </div>
       </div>
 
       <div className="space-y-4">
-        {steps.map((s) => (
+        {steps.map((s, idx) => (
           <div
             key={s.num}
-            className="bg-gradient-to-r from-white to-cyan-50/40 border border-cyan-200 rounded-2xl p-6 shadow-sm flex items-start gap-5 border-l-4 border-l-cyan-600"
+            className={`bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-start gap-5 border-l-4 border-l-[#f05a40] qrx-card-interactive qrx-grid-item-${idx + 1}`}
           >
-            <span className="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-600 to-teal-500 text-white font-extrabold text-sm shadow-xs">
+            <span className="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#0a1526] text-white font-extrabold text-sm shadow-xs">
               {s.num}
             </span>
             <div>
-              <h2 className="font-bold text-lg text-[#0e2a33] mb-1">{s.title}</h2>
+              <h2 className="font-bold text-lg text-[#0a1526] mb-1">{s.title}</h2>
               <p className="text-sm text-slate-600 leading-relaxed">{s.desc}</p>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="qrx-tidewell-hero text-white rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-lg">
         <div>
-          <p className="font-bold text-slate-900">Ready to begin?</p>
-          <p className="text-sm text-slate-600">Pick an internship track and start Phase 1 today.</p>
+          <p className="font-bold text-white">Ready to begin?</p>
+          <p className="text-sm text-slate-200">Pick an internship track and start Phase 1 today.</p>
         </div>
         <div className="flex gap-3 text-sm">
           <Link
             href="/internships"
-            className="bg-cyan-700 text-white px-5 py-2.5 rounded-lg font-medium hover:bg-cyan-800 shadow-sm"
+            className="qrx-btn-coral px-5 py-2.5 rounded-full font-semibold"
           >
             Browse Internships
           </Link>
           <Link
             href="/faq"
-            className="bg-white border border-slate-300 text-slate-800 px-4 py-2.5 rounded-lg font-medium hover:bg-slate-50"
+            className="qrx-glass-pill text-white px-4 py-2.5 rounded-full font-medium hover:bg-white/15"
           >
             Read FAQ
           </Link>

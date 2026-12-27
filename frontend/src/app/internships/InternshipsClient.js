@@ -97,7 +97,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
         </select>
         <button
           type="submit"
-          className="bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-cyan-700 cursor-pointer shadow-xs"
+          className="qrx-btn-coral px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer"
         >
           Search
         </button>
@@ -148,10 +148,10 @@ export default function InternshipsClient({ initialInternships, categories }) {
                   type="button"
                   onClick={() => toggleBookmark(item._id)}
                   title={bookmarkIds.includes(String(item._id)) ? 'Remove from Wishlist' : 'Save to Wishlist'}
-                  className={`px-3 py-2.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                  className={`px-3 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer ${
                     bookmarkIds.includes(String(item._id))
-                      ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-                      : 'bg-cyan-50 border-cyan-200 text-cyan-800 hover:bg-cyan-100'
+                      ? 'bg-orange-50 border-orange-300 text-[#e0482e] hover:bg-orange-100'
+                      : 'bg-slate-50 border-slate-200 text-[#0a1526] hover:bg-slate-100'
                   }`}
                 >
                   {bookmarkIds.includes(String(item._id)) ? '★ Saved' : '☆ Save'}

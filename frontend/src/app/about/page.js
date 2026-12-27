@@ -16,22 +16,22 @@ export default function AboutPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <Breadcrumbs items={[{ label: 'About' }]} />
 
-      <div
-        className="text-white rounded-2xl p-8 shadow-md border border-cyan-500/40"
-        style={{ background: 'linear-gradient(135deg, #083344 0%, #0e7490 55%, #06b6d4 100%)' }}
-      >
-        <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 text-cyan-50 px-3 py-1 rounded-full mb-3">
-          Our Mission
-        </span>
-        <h1 className="text-3xl font-extrabold">About Qorvexa Internships</h1>
-        <p className="text-sm text-cyan-50 mt-2 max-w-2xl">
-          Practical, project-first virtual internships built around real GitHub repositories and verifiable credentials.
-        </p>
+      <div className="relative overflow-hidden text-white rounded-2xl p-8 shadow-xl border border-white/15 qrx-tidewell-hero qrx-ent-fade-up">
+        <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-fluted-flow-3 opacity-80" />
+        <div className="relative">
+          <span className="inline-block text-xs font-semibold uppercase tracking-wider qrx-glass-pill text-slate-100 px-3 py-1 rounded-full mb-3">
+            Our Mission
+          </span>
+          <h1 className="text-3xl font-extrabold qrx-text-track-1">About Qorvexa</h1>
+          <p className="text-sm text-slate-200 mt-2 max-w-2xl">
+            Practical, project-first virtual internships built around real GitHub repositories and verifiable credentials.
+          </p>
+        </div>
       </div>
 
-      <div className="bg-gradient-to-br from-white to-cyan-50/40 border border-cyan-200 rounded-2xl p-6 md:p-8 space-y-5 shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 space-y-5 shadow-sm qrx-blur-in-2">
         <p className="text-sm text-slate-700 leading-relaxed">
-          Qorvexa Internships is a project-based virtual internship platform focused on practical
+          Qorvexa is a project-based virtual internship platform focused on practical
           engineering and digital execution. Instead of passive video lectures, every internship
           requires students to build 3 structured project phases, publish their source code on
           GitHub, and demonstrate their working solution.
@@ -45,18 +45,18 @@ export default function AboutPage() {
             { k: '62+ Tracks', v: 'Across 12 Tech Domains' },
             { k: '3 Milestones', v: 'Sequential GitHub Phases' },
             { k: 'QR + Barcode', v: 'Instant Public Verification' },
-          ].map((stat) => (
-            <div key={stat.k} className="bg-white border border-cyan-100 rounded-xl p-3.5 shadow-xs">
-              <p className="font-bold text-sm text-[#0e2a33]">{stat.k}</p>
+          ].map((stat, idx) => (
+            <div key={stat.k} className={`bg-slate-50 border border-slate-200 rounded-xl p-3.5 shadow-xs qrx-card-interactive qrx-grid-item-${idx + 1}`}>
+              <p className="font-bold text-sm text-[#0a1526]">{stat.k}</p>
               <p className="text-xs text-slate-500">{stat.v}</p>
             </div>
           ))}
         </div>
         <div className="pt-2 flex flex-wrap gap-3 text-sm">
-          <Link href="/internships" className="inline-flex items-center bg-cyan-600 text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-cyan-700 shadow-xs">
+          <Link href="/internships" className="inline-flex items-center qrx-btn-coral px-5 py-2.5 rounded-full font-semibold">
             Explore Internships →
           </Link>
-          <Link href="/verify" className="inline-flex items-center bg-white border border-cyan-200 text-cyan-800 px-5 py-2.5 rounded-xl font-semibold hover:bg-cyan-50">
+          <Link href="/verify" className="inline-flex items-center bg-white border border-slate-300 text-[#0a1526] px-5 py-2.5 rounded-full font-semibold hover:bg-slate-50">
             Verify a Certificate →
           </Link>
         </div>

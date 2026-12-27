@@ -56,40 +56,40 @@ export default function FaqPage() {
       />
       <Breadcrumbs items={[{ label: 'FAQ' }]} />
 
-      <div
-        className="text-white rounded-2xl p-8 shadow-md border border-cyan-500/40"
-        style={{ background: 'linear-gradient(135deg, #083344 0%, #0e7490 55%, #06b6d4 100%)' }}
-      >
-        <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 text-cyan-50 px-3 py-1 rounded-full mb-3">
-          Help Center
-        </span>
-        <h1 className="text-3xl font-extrabold">Frequently Asked Questions</h1>
-        <p className="text-sm text-cyan-50 mt-1.5">
-          Everything you need to know about phases, GitHub submissions, payments, and certificates.
-        </p>
+      <div className="relative overflow-hidden text-white rounded-2xl p-8 shadow-xl border border-white/15 qrx-tidewell-hero qrx-ent-fade-up">
+        <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-fluted-flow-4 opacity-80" />
+        <div className="relative">
+          <span className="inline-block text-xs font-semibold uppercase tracking-wider qrx-glass-pill text-slate-100 px-3 py-1 rounded-full mb-3">
+            Help Center
+          </span>
+          <h1 className="text-3xl font-extrabold qrx-text-track-1">Frequently Asked Questions</h1>
+          <p className="text-sm text-slate-200 mt-1.5">
+            Everything you need to know about phases, GitHub submissions, payments, and certificates.
+          </p>
+        </div>
       </div>
 
       <div className="space-y-3.5">
         {FAQS.map((item, idx) => (
           <div
             key={item.q}
-            className="bg-gradient-to-r from-white to-cyan-50/35 border border-cyan-200 border-l-4 border-l-cyan-600 rounded-2xl p-5 shadow-sm flex items-start gap-4"
+            className={`bg-white border border-slate-200 border-l-4 border-l-[#f05a40] rounded-2xl p-5 shadow-sm flex items-start gap-4 qrx-card-interactive qrx-grid-item-${idx + 1}`}
           >
-            <span className="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-xs font-extrabold flex items-center justify-center mt-0.5 shadow-xs">
+            <span className="shrink-0 w-9 h-9 rounded-xl bg-[#0a1526] text-white text-xs font-extrabold flex items-center justify-center mt-0.5 shadow-xs">
               {String(idx + 1).padStart(2, '0')}
             </span>
             <div>
-              <h2 className="font-bold text-base text-[#0e2a33] mb-1">{item.q}</h2>
+              <h2 className="font-bold text-base text-[#0a1526] mb-1">{item.q}</h2>
               <p className="text-sm text-slate-600 leading-relaxed">{item.a}</p>
             </div>
           </div>
         ))}
       </div>
       <div className="pt-4 flex flex-wrap gap-3 text-sm">
-        <Link href="/internships" className="inline-flex items-center bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-xs">
+        <Link href="/internships" className="inline-flex items-center qrx-btn-coral px-5 py-2.5 rounded-full font-semibold">
           Browse Internships →
         </Link>
-        <Link href="/contact" className="inline-flex items-center bg-white border border-cyan-200 text-cyan-800 px-4 py-2 rounded-lg font-medium hover:bg-cyan-50">
+        <Link href="/contact" className="inline-flex items-center bg-white border border-slate-300 text-[#0a1526] px-5 py-2.5 rounded-full font-semibold hover:bg-slate-50">
           Contact Support →
         </Link>
       </div>

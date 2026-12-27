@@ -31,9 +31,9 @@ export default function ContactClient() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-gradient-to-br from-white to-cyan-50/40 border border-cyan-200 rounded-2xl p-7 shadow-sm space-y-4"
+      className="bg-white border border-slate-200 rounded-2xl p-7 shadow-sm space-y-4 qrx-ent-fade-right"
     >
-      <div className="border-b border-cyan-100 pb-3">
+      <div className="border-b border-slate-200 pb-3">
         <h2 className="text-lg font-bold text-[#0e2a33]">Send Us a Message</h2>
         <p className="text-xs text-slate-500 mt-0.5">We usually respond within 24 hours.</p>
       </div>
@@ -109,7 +109,7 @@ export default function ContactClient() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full sm:w-auto bg-cyan-600 text-white px-6 py-2.5 rounded-lg text-sm font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-sm"
+        className="w-full sm:w-auto qrx-btn-coral px-6 py-2.5 rounded-full text-sm font-semibold disabled:opacity-50 cursor-pointer"
       >
         {submitting ? 'Sending...' : 'Send Message'}
       </button>

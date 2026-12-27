@@ -38,29 +38,32 @@ export default function VaultPage() {
 
   if (loggedOut || !data) {
     return (
-      <div className="max-w-2xl mx-auto bg-white border border-cyan-100 rounded-2xl p-8 text-center space-y-4 shadow-sm">
-        <span className="inline-block text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-full">
-          Qorvexa Coin Vault
-        </span>
-        <h1 className="text-2xl font-extrabold text-[#0e2a33]">Earn 1 Coin Every Day</h1>
-        <p className="text-sm text-slate-600 leading-relaxed">
-          Log in once every day to collect coins and build your continuous streak. Reach{' '}
-          <strong>340 continuous days</strong> to unlock a{' '}
-          <strong>FREE Internship + Verified Certificate</strong>!
-        </p>
-        <div className="flex justify-center gap-3 pt-2">
-          <Link
-            href="/login"
-            className="bg-cyan-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-cyan-700"
-          >
-            Login to Open Vault
-          </Link>
-          <Link
-            href="/register"
-            className="border border-cyan-300 text-cyan-900 px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-cyan-50"
-          >
-            Register
-          </Link>
+      <div className="max-w-2xl mx-auto relative overflow-hidden qrx-tidewell-hero text-white border border-white/15 rounded-3xl p-8 text-center space-y-4 shadow-xl qrx-ent-zoom-up">
+        <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-fluted-flow-1 opacity-80" />
+        <div className="relative space-y-4">
+          <span className="inline-block text-xs font-bold uppercase tracking-wider qrx-glass-pill text-orange-200 px-3 py-1 rounded-full qrx-coral-glow-2">
+            Qorvexa Coin Vault
+          </span>
+          <h1 className="text-3xl font-extrabold text-white qrx-text-track-1">Earn 1 Coin Every Day</h1>
+          <p className="text-sm text-slate-200 leading-relaxed">
+            Log in once every day to collect coins and build your continuous streak. Reach{' '}
+            <strong className="text-white">340 continuous days</strong> to unlock a{' '}
+            <strong className="text-white">FREE Internship + Verified Certificate</strong>!
+          </p>
+          <div className="flex justify-center gap-3 pt-2">
+            <Link
+              href="/login"
+              className="qrx-btn-coral px-6 py-2.5 rounded-full text-sm font-semibold"
+            >
+              Login to Open Vault
+            </Link>
+            <Link
+              href="/register"
+              className="qrx-glass-pill text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-white/15"
+            >
+              Register
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -74,17 +77,17 @@ export default function VaultPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div
-        className="rounded-2xl p-7 text-white shadow-md border border-cyan-500/40"
-        style={{ background: 'linear-gradient(135deg, #083344 0%, #0e7490 55%, #06b6d4 100%)' }}
-      >
-        <span className="inline-block text-xs font-semibold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-3">
-          Qorvexa Coin Vault
-        </span>
-        <h1 className="text-3xl font-extrabold">Your Coins &amp; 340-Day Streak</h1>
-        <p className="text-sm text-cyan-100 mt-1">
-          Log in daily to earn 1 coin. 340 continuous days unlocks 1 FREE Internship + Verified Certificate.
-        </p>
+      <div className="relative overflow-hidden rounded-2xl p-7 text-white shadow-xl border border-white/15 qrx-tidewell-hero qrx-ent-fade-up">
+        <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-fluted-flow-2 opacity-80" />
+        <div className="relative">
+          <span className="inline-block text-xs font-semibold uppercase tracking-wider qrx-glass-pill px-3 py-1 rounded-full mb-3">
+            Qorvexa Coin Vault
+          </span>
+          <h1 className="text-3xl font-extrabold qrx-text-track-1">Your Coins &amp; 340-Day Streak</h1>
+          <p className="text-sm text-slate-200 mt-1">
+            Log in daily to earn 1 coin. 340 continuous days unlocks 1 FREE Internship + Verified Certificate.
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

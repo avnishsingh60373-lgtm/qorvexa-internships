@@ -169,7 +169,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-cyan-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-xs"
+            className="w-full qrx-btn-coral py-2.5 rounded-full text-sm font-semibold disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Registering...' : 'Register & Send OTP'}
           </button>
@@ -191,7 +191,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-cyan-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-xs"
+            className="w-full qrx-btn-coral py-2.5 rounded-full text-sm font-semibold disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Verifying...' : 'Verify OTP & Continue'}
           </button>
@@ -208,7 +208,7 @@ export default function RegisterPage() {
 
       <p className="text-sm text-slate-600 text-center">
         Already have an account?{' '}
-        <Link href="/login" className="text-cyan-700 hover:text-cyan-900 font-medium">
+        <Link href="/login" className="text-[#e0482e] hover:text-[#0a1526] font-medium">
           Login
         </Link>
       </p>
