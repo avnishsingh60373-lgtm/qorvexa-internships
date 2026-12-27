@@ -4,6 +4,12 @@
 
 :root {
   color-scheme: light;
+  --qrx-navy: #0a1526;
+  --qrx-navy-mid: #132944;
+  --qrx-coral: #f05a40;
+  --qrx-coral-hover: #ff6b50;
+  --qrx-slate: #475569;
+  --qrx-surface: #f8fafc;
 }
 
 html, body {
@@ -11,7 +17,7 @@ html, body {
 }
 
 body {
-  background: linear-gradient(180deg, #ecfeff 0%, #f0fdfa 40%, #f8fafc 100%);
+  background: linear-gradient(180deg, #f3f6fb 0%, #f8fafc 45%, #fff7f5 100%);
   color: #0f172a;
   font-family: var(--font-body), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -19,7 +25,7 @@ body {
 
 a, button {
   touch-action: manipulation;
-  transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.18s ease;
 }
 
 button:active:not(:disabled) {
@@ -28,7 +34,7 @@ button:active:not(:disabled) {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading), system-ui, -apple-system, sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 input, select, textarea {
@@ -38,62 +44,298 @@ input, select, textarea {
 }
 
 input:focus, select:focus, textarea:focus {
-  border-color: #0891b2;
-  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.16);
+  border-color: #f05a40;
+  box-shadow: 0 0 0 3px rgba(240, 90, 64, 0.16);
 }
 
-@keyframes qrxFadeUp {
-  0% {
-    opacity: 0;
-    transform: translateY(16px) scale(0.97);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+/* =========================================================
+   Tidewell-Inspired Midnight Navy + Coral + Fluted Glass
+   ========================================================= */
+.qrx-tidewell-hero {
+  background:
+    radial-gradient(ellipse 68% 65% at 62% 58%, rgba(240, 90, 64, 0.88) 0%, rgba(217, 78, 56, 0.45) 36%, rgba(16, 36, 61, 0.15) 68%, transparent 100%),
+    radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 48%),
+    linear-gradient(135deg, #07101f 0%, #0e2038 52%, #152b47 100%);
 }
 
-@keyframes qrxProgressBar {
-  0% {
-    width: 0%;
-  }
-  100% {
-    width: 100%;
-  }
-}
-
-@keyframes qrxPulseRing {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.7;
-  }
-  100% {
-    transform: scale(1.35);
-    opacity: 0;
-  }
-}
-
-.qrx-fade-up {
-  animation: qrxFadeUp 0.55s ease-out forwards;
-}
-
-.qrx-progress-bar {
-  animation: qrxProgressBar 1.2s ease-in-out forwards;
-}
-
-.qrx-pulse-ring {
-  animation: qrxPulseRing 1.2s ease-out infinite;
-}
-
-.qrx-skeleton {
-  background: linear-gradient(90deg, #e0f2fe 25%, #cffafe 50%, #e0f2fe 75%);
+.qrx-fluted-glass {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.045) 0px,
+    rgba(255, 255, 255, 0.045) 2px,
+    rgba(0, 0, 0, 0.09) 2px,
+    rgba(0, 0, 0, 0.09) 6px,
+    transparent 6px,
+    transparent 14px
+  );
   background-size: 200% 100%;
-  animation: qrxShimmer 1.3s infinite linear;
 }
 
+.qrx-glass-card {
+  background: rgba(15, 29, 50, 0.48);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 48px -12px rgba(4, 10, 22, 0.55);
+}
+
+.qrx-glass-pill {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.qrx-btn-coral {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f05a40 0%, #e0482e 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -6px rgba(240, 90, 64, 0.55);
+}
+
+.qrx-btn-coral:hover {
+  background: linear-gradient(135deg, #ff6c52 0%, #f05a40 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -6px rgba(240, 90, 64, 0.65);
+}
+
+.qrx-btn-coral::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+}
+
+.qrx-btn-coral:hover::after {
+  animation: qrxButtonShine 0.75s ease forwards;
+}
+
+/* =========================================================
+   34 Smooth CSS Animations
+   ========================================================= */
+/* 1 */
+@keyframes qrxFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* 2 */
+@keyframes qrxFadeUp {
+  0% { opacity: 0; transform: translateY(18px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* 3 */
+@keyframes qrxFadeDown {
+  0% { opacity: 0; transform: translateY(-14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+/* 4 */
+@keyframes qrxSlideLeft {
+  0% { opacity: 0; transform: translateX(-20px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+/* 5 */
+@keyframes qrxSlideRight {
+  0% { opacity: 0; transform: translateX(22px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+/* 6 */
+@keyframes qrxScalePop {
+  0% { opacity: 0; transform: scale(0.86); }
+  70% { transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+/* 7 */
+@keyframes qrxFloatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+/* 8 */
+@keyframes qrxFloatReverse {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(10px) translateX(-6px); }
+}
+/* 9 */
+@keyframes qrxAuraPulse {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+/* 10 */
+@keyframes qrxFlutedShimmer {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+/* 11 */
+@keyframes qrxGradientShift {
+  0%, 100% { filter: hue-rotate(0deg); }
+  50% { filter: hue-rotate(8deg); }
+}
+/* 12 */
+@keyframes qrxButtonShine {
+  0% { left: -120%; }
+  100% { left: 150%; }
+}
+/* 13 */
+@keyframes qrxPulseRing {
+  0% { transform: scale(0.9); opacity: 0.75; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+/* 14 */
+@keyframes qrxOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+/* 15 */
+@keyframes qrxProgressBar {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+/* 16 */
 @keyframes qrxShimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+/* 17 */
+@keyframes qrxCardLift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-5px); }
+}
+/* 18 */
+@keyframes qrxTiltHover {
+  0% { transform: perspective(700px) rotateX(0deg) rotateY(0deg); }
+  100% { transform: perspective(700px) rotateX(2deg) rotateY(-2deg) translateY(-4px); }
+}
+/* 19 */
+@keyframes qrxUnderlineGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+/* 20 */
+@keyframes qrxIconBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+/* 21 */
+@keyframes qrxBadgeGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(240, 90, 64, 0.35); }
+  50% { box-shadow: 0 0 18px 2px rgba(240, 90, 64, 0.5); }
+}
+/* 22 */
+@keyframes qrxRipple {
+  0% { transform: scale(0.8); opacity: 0.6; }
+  100% { transform: scale(2); opacity: 0; }
+}
+/* 23 */
+@keyframes qrxTextReveal {
+  0% { opacity: 0; transform: translateY(24px); letter-spacing: 0.02em; }
+  100% { opacity: 1; transform: translateY(0); letter-spacing: -0.025em; }
+}
+/* 24 */
+@keyframes qrxBounceSoft {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-4px); }
+}
+/* 25 */
+@keyframes qrxSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+/* 26 */
+@keyframes qrxBorderGlow {
+  0%, 100% { border-color: rgba(240, 90, 64, 0.35); }
+  50% { border-color: rgba(240, 90, 64, 0.85); }
+}
+/* 27 */
+@keyframes qrxToastSlide {
+  0% { opacity: 0; transform: translateX(24px) scale(0.95); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+/* 28 */
+@keyframes qrxModalZoom {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+/* 29 */
+@keyframes qrxCounterPop {
+  0% { opacity: 0; transform: translateY(8px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* 30 */
+@keyframes qrxWave {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(8px); }
+}
+/* 31 */
+@keyframes qrxHeartbeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.1); }
+  30% { transform: scale(1); }
+}
+/* 32 */
+@keyframes qrxBlurReveal {
+  0% { opacity: 0; filter: blur(8px); transform: translateY(8px); }
+  100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+/* 33 */
+@keyframes qrxSlideUpFast {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+/* 34 */
+@keyframes qrxDotBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Animation Utility Classes */
+.qrx-fade-in { animation: qrxFadeIn 0.45s ease-out both; }
+.qrx-fade-up { animation: qrxFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-fade-down { animation: qrxFadeDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-slide-left { animation: qrxSlideLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-slide-right { animation: qrxSlideRight 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-scale-pop { animation: qrxScalePop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-float-slow { animation: qrxFloatSlow 5.5s ease-in-out infinite; }
+.qrx-float-reverse { animation: qrxFloatReverse 6.5s ease-in-out infinite; }
+.qrx-aura-pulse { animation: qrxAuraPulse 7s ease-in-out infinite; }
+.qrx-fluted-animate { animation: qrxFlutedShimmer 18s linear infinite; }
+.qrx-progress-bar { animation: qrxProgressBar 1.2s ease-in-out forwards; }
+.qrx-pulse-ring { animation: qrxPulseRing 1.4s ease-out infinite; }
+.qrx-orbit-spin { animation: qrxOrbitSpin 16s linear infinite; }
+.qrx-text-reveal { animation: qrxTextReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-blur-reveal { animation: qrxBlurReveal 0.65s ease-out both; }
+.qrx-badge-glow { animation: qrxBadgeGlow 3s ease-in-out infinite; }
+.qrx-border-glow { animation: qrxBorderGlow 3.2s ease-in-out infinite; }
+.qrx-bounce-soft { animation: qrxBounceSoft 2.8s ease-in-out infinite; }
+.qrx-counter-pop { animation: qrxCounterPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qrx-dot-blink { animation: qrxDotBlink 1.8s ease-in-out infinite; }
+.qrx-icon-bob:hover { animation: qrxIconBob 0.5s ease-in-out; }
+.qrx-wave { animation: qrxWave 4.5s ease-in-out infinite; }
+.qrx-heartbeat { animation: qrxHeartbeat 2.4s ease-in-out infinite; }
+
+.qrx-card-interactive {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.qrx-card-interactive:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 36px -14px rgba(10, 21, 38, 0.18);
+  border-color: rgba(240, 90, 64, 0.45);
+}
+
+.qrx-stagger-1 { animation-delay: 0.06s; }
+.qrx-stagger-2 { animation-delay: 0.12s; }
+.qrx-stagger-3 { animation-delay: 0.18s; }
+.qrx-stagger-4 { animation-delay: 0.24s; }
+.qrx-stagger-5 { animation-delay: 0.30s; }
+.qrx-stagger-6 { animation-delay: 0.36s; }
+
+.qrx-skeleton {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: qrxShimmer 1.3s infinite linear;
 }
 
 /* Hide top bar & sidebar while intro splash animation is playing */

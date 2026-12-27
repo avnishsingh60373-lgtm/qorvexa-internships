@@ -119,23 +119,23 @@ export default function StudentDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 qrx-fade-up">
         <div>
-          <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
+          <h1 className="text-2xl font-bold text-[#0a1526]">Welcome, {user.name}</h1>
           <p className="text-sm text-slate-600">
             {user.email} • {user.college}
           </p>
         </div>
         <Link
           href="/internships"
-          className="bg-cyan-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-cyan-700 w-fit shadow-sm"
+          className="qrx-btn-coral px-4 py-2 rounded-full text-sm font-semibold w-fit"
         >
           + Enroll in New Internship
         </Link>
       </div>
 
       {/* Daily Coins & 340-Day Streak Reward */}
-      <div className="bg-gradient-to-r from-amber-50 via-white to-cyan-50 border border-amber-200 rounded-xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-amber-50 via-white to-orange-50 border border-amber-200 rounded-2xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 qrx-card-interactive qrx-fade-up qrx-stagger-1">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">

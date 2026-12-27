@@ -62,14 +62,14 @@ export default function AdminDashboardPage() {
   return (
     <AdminShell>
       <div className="space-y-6">
-        <div
-          className="text-white rounded-2xl p-6 shadow-md border border-cyan-500/40"
-          style={{ background: 'linear-gradient(135deg, #0e7490 0%, #06b6d4 100%)' }}
-        >
-          <h1 className="text-2xl font-extrabold">Admin Dashboard</h1>
-          <p className="text-xs text-slate-200 mt-1">
-            Overview of students, phase approvals, payments, and issued certificates.
-          </p>
+        <div className="relative overflow-hidden text-white rounded-2xl p-6 shadow-xl border border-white/15 qrx-tidewell-hero qrx-fade-up">
+          <div className="pointer-events-none absolute inset-0 qrx-fluted-glass opacity-75" />
+          <div className="relative">
+            <h1 className="text-2xl font-extrabold">Admin Dashboard</h1>
+            <p className="text-xs text-slate-200 mt-1">
+              Overview of students, phase approvals, payments, and issued certificates.
+            </p>
+          </div>
         </div>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
@@ -78,10 +78,10 @@ export default function AdminDashboardPage() {
           <p className="text-sm text-slate-600">Loading statistics...</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {cards.map((c) => (
+            {cards.map((c, idx) => (
               <div
                 key={c.label}
-                className={`bg-white border border-slate-200 rounded-xl p-5 shadow-sm border-l-4 ${c.accent}`}
+                className={`bg-white border border-slate-200 rounded-xl p-5 shadow-sm border-l-4 ${c.accent} qrx-card-interactive qrx-counter-pop qrx-stagger-${(idx % 6) + 1}`}
               >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   {c.label}

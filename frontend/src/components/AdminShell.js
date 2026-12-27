@@ -141,7 +141,7 @@ export default function AdminShell({ children }) {
   return (
     <>
       {/* Fixed Top Bar flush to top-left & top-right corners */}
-      <header className="fixed top-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur border-b border-cyan-200 px-3 sm:px-4 flex items-center justify-between gap-2 shadow-sm">
+      <header className="fixed top-0 left-0 right-0 z-40 h-16 bg-[#0a1526]/95 backdrop-blur-md border-b border-white/10 px-3 sm:px-4 flex items-center justify-between gap-2 shadow-lg text-white">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             ref={toggleBtnRef}
@@ -150,7 +150,7 @@ export default function AdminShell({ children }) {
             onMouseEnter={handleHoverOpen}
             onMouseLeave={handleHoverLeave}
             aria-label="Toggle Admin Menu"
-            className="shrink-0 inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-800 hover:bg-cyan-100 cursor-pointer"
+            className="shrink-0 inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-white/20 bg-white/10 text-white hover:bg-[#f05a40] hover:border-[#f05a40] cursor-pointer"
           >
             {menuOpen ? (
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -162,8 +162,8 @@ export default function AdminShell({ children }) {
               </svg>
             )}
           </button>
-          <span className="font-bold text-[15px] sm:text-lg text-[#0e2a33] tracking-tight flex items-center gap-2 whitespace-nowrap truncate">
-            <span className="shrink-0 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-xs sm:text-sm font-extrabold shadow-sm">
+          <span className="font-bold text-[15px] sm:text-lg text-white tracking-tight flex items-center gap-2 whitespace-nowrap truncate">
+            <span className="shrink-0 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-[#f05a40] to-[#d9482e] text-white text-xs sm:text-sm font-extrabold shadow-sm">
               A
             </span>
             <span className="truncate">Qorvexa Admin</span>
@@ -250,7 +250,7 @@ export default function AdminShell({ children }) {
           ref={sidebarRef}
           onMouseEnter={handleHoverOpen}
           onMouseLeave={handleHoverLeave}
-          className="fixed top-16 left-0 bottom-0 w-64 bg-gradient-to-b from-[#0e2a33] to-[#164e63] text-slate-100 border-r border-cyan-800 shadow-xl p-5 z-30 overflow-y-auto"
+          className="fixed top-16 left-0 bottom-0 w-64 bg-[#0a1526] text-slate-100 border-r border-white/10 shadow-2xl p-5 z-30 overflow-y-auto qrx-slide-left"
         >
           <div className="pb-4 mb-4 border-b border-cyan-800/80 flex items-center gap-3">
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-cyan-500 text-white font-extrabold text-sm">

@@ -113,10 +113,10 @@ export default function InternshipsClient({ initialInternships, categories }) {
         </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {internships.map((item) => (
+          {internships.map((item, idx) => (
             <div
               key={item._id}
-              className="bg-white border border-cyan-100 rounded-xl overflow-hidden shadow-sm flex flex-col justify-between"
+              className={`bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between qrx-card-interactive qrx-fade-up qrx-stagger-${(idx % 6) + 1}`}
             >
               <div>
                 <img
@@ -127,20 +127,20 @@ export default function InternshipsClient({ initialInternships, categories }) {
                 />
                 <div className="p-5 pb-3">
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="text-xs font-semibold bg-cyan-50 text-cyan-800 px-2.5 py-1 rounded-md">
+                    <span className="text-xs font-semibold bg-orange-50 text-[#e0482e] border border-orange-200 px-2.5 py-0.5 rounded-full">
                       {item.category}
                     </span>
                     <span className="text-xs text-slate-500">
                       {item.level} • {item.duration}
                     </span>
                   </div>
-                  <h2 className="font-bold text-base text-slate-900">{item.title}</h2>
+                  <h2 className="font-bold text-base text-[#0a1526]">{item.title}</h2>
                 </div>
               </div>
               <div className="px-5 pb-5 flex gap-2">
                 <Link
                   href={`/internships/${item.slug}`}
-                  className="flex-1 text-center bg-cyan-700 text-white text-sm font-medium py-2.5 px-4 rounded-lg hover:bg-cyan-800"
+                  className="flex-1 text-center bg-[#0a1526] text-white text-sm font-medium py-2.5 px-4 rounded-xl hover:bg-[#f05a40]"
                 >
                   View Details &amp; Phases →
                 </Link>
