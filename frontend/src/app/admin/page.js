@@ -62,11 +62,11 @@ export default function AdminDashboardPage() {
   return (
     <AdminShell>
       <div className="space-y-6">
-        <div className="relative overflow-hidden text-white rounded-2xl p-6 shadow-xl border border-white/15 qrx-tidewell-hero qrx-fade-up">
-          <div className="pointer-events-none absolute inset-0 qrx-fluted-glass opacity-75" />
+        <div className="relative overflow-hidden text-white rounded-2xl p-6 shadow-xl border border-white/15 qrx-tidewell-hero qrx-iris-in-1">
+          <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-glass-shimmer-1 opacity-75" />
           <div className="relative">
-            <h1 className="text-2xl font-extrabold">Admin Dashboard</h1>
-            <p className="text-xs text-slate-200 mt-1">
+            <h1 className="text-2xl font-extrabold qrx-text-track-1">Admin Dashboard</h1>
+            <p className="text-xs text-slate-200 mt-1 qrx-adm-row-reveal-2">
               Overview of students, phase approvals, payments, and issued certificates.
             </p>
           </div>
@@ -81,7 +81,7 @@ export default function AdminDashboardPage() {
             {cards.map((c, idx) => (
               <div
                 key={c.label}
-                className={`bg-white border border-slate-200 rounded-xl p-5 shadow-sm border-l-4 ${c.accent} qrx-card-interactive qrx-counter-pop qrx-stagger-${(idx % 6) + 1}`}
+                className={`bg-white border border-slate-200 rounded-xl p-5 shadow-sm border-l-4 ${c.accent} qrx-card-interactive qrx-adm-metric-pop-${idx + 1} qrx-stagger-${(idx % 6) + 1}`}
               >
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   {c.label}
@@ -92,11 +92,11 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        <div className="bg-white border border-cyan-100 rounded-xl p-5 shadow-sm flex flex-wrap gap-3 text-sm">
-          <Link href="/admin/submissions" className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-xs">
+        <div className="bg-white border border-cyan-100 rounded-xl p-5 shadow-sm flex flex-wrap gap-3 text-sm qrx-card-rise-3d-2">
+          <Link href="/admin/submissions" className="bg-cyan-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-cyan-700 shadow-xs qrx-cyan-orbit-2">
             Unlock / Review Phases
           </Link>
-          <Link href="/admin/payments" className="bg-[#0e2a33] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#164e63] shadow-xs">
+          <Link href="/admin/payments" className="bg-[#0e2a33] text-white px-4 py-2 rounded-lg font-medium hover:bg-[#164e63] shadow-xs qrx-coral-beam-3">
             Verify Payments
           </Link>
           <Link href="/admin/certificates" className="bg-cyan-50 border border-cyan-200 text-cyan-800 px-4 py-2 rounded-lg font-medium hover:bg-cyan-100">
@@ -132,7 +132,7 @@ export default function AdminDashboardPage() {
               const maxRev = Math.max(1, ...dailyTrend.map((d) => d.revenue));
               return (
                 <div className="grid grid-cols-7 gap-2 sm:gap-4 items-end h-44 pt-4 border-t border-cyan-50">
-                  {dailyTrend.map((d) => {
+                  {dailyTrend.map((d, idx) => {
                     const eH = Math.max(6, Math.round((d.enrollments / maxEnroll) * 100));
                     const rH = Math.max(6, Math.round((d.revenue / maxRev) * 100));
                     return (
@@ -140,12 +140,12 @@ export default function AdminDashboardPage() {
                         <div className="flex items-end gap-1.5 h-28 w-full justify-center">
                           <div
                             title={`${d.enrollments} enrollments`}
-                            className="w-3 sm:w-4 bg-cyan-500 rounded-t-md"
+                            className={`w-3 sm:w-4 bg-cyan-500 rounded-t-md qrx-adm-chart-grow-${idx + 1}`}
                             style={{ height: `${eH}%` }}
                           />
                           <div
                             title={`Rs ${d.revenue}`}
-                            className="w-3 sm:w-4 bg-emerald-500 rounded-t-md"
+                            className={`w-3 sm:w-4 bg-emerald-500 rounded-t-md qrx-adm-chart-grow-${idx + 10}`}
                             style={{ height: `${rH}%` }}
                           />
                         </div>
@@ -174,16 +174,16 @@ export default function AdminDashboardPage() {
             <div className="space-y-2.5">
               {(() => {
                 const maxCount = Math.max(1, ...funnel.map((f) => f.count));
-                return funnel.map((step) => {
+                return funnel.map((step, idx) => {
                   const pct = Math.round((step.count / maxCount) * 100);
                   return (
-                    <div key={step.label} className="grid grid-cols-12 items-center gap-3 text-xs">
+                    <div key={step.label} className={`grid grid-cols-12 items-center gap-3 text-xs qrx-adm-row-reveal-${(idx % 20) + 1}`}>
                       <span className="col-span-4 sm:col-span-3 font-medium text-slate-700 truncate">
                         {step.label}
                       </span>
                       <div className="col-span-6 sm:col-span-7 bg-cyan-50 rounded-full h-3 overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-cyan-600 to-teal-500 rounded-full"
+                          className={`h-full bg-gradient-to-r from-cyan-600 to-teal-500 rounded-full qrx-adm-bar-sweep-${idx + 1}`}
                           style={{ width: `${Math.max(step.count > 0 ? 4 : 0, pct)}%` }}
                         />
                       </div>
@@ -220,8 +220,8 @@ export default function AdminDashboardPage() {
             <p className="text-xs text-slate-500">No backup files found yet.</p>
           ) : (
             <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden">
-              {backups.slice(0, 6).map((b) => (
-                <div key={b.filename} className="flex items-center justify-between px-4 py-2.5 text-xs bg-white">
+              {backups.slice(0, 6).map((b, idx) => (
+                <div key={b.filename} className={`flex items-center justify-between px-4 py-2.5 text-xs bg-white qrx-adm-row-reveal-${idx + 3}`}>
                   <div>
                     <p className="font-mono font-semibold text-[#0e2a33]">{b.filename}</p>
                     <p className="text-slate-500">
@@ -251,8 +251,8 @@ export default function AdminDashboardPage() {
                   { label: 'SMTP Email', ok: health.smtpConfigured, okText: 'Configured', failText: 'Dev Console Mode' },
                   { label: 'Razorpay Gateway', ok: health.razorpayConfigured, okText: 'Configured', failText: 'Keys Missing' },
                   { label: 'Git Auto-Inspect', ok: health.autoInspect, okText: 'Enabled (Link Only)', failText: 'Manual' },
-                ].map((item) => (
-                  <div key={item.label} className="border border-slate-200 rounded-lg p-3">
+                ].map((item, idx) => (
+                  <div key={item.label} className={`border border-slate-200 rounded-lg p-3 qrx-tilt-x-${idx + 1} qrx-card-interactive`}>
                     <p className="text-slate-500 font-medium">{item.label}</p>
                     <p className={`font-bold mt-1 ${item.ok ? 'text-emerald-700' : 'text-amber-600'}`}>
                       {item.ok ? item.okText : item.failText}
@@ -270,11 +270,11 @@ export default function AdminDashboardPage() {
             <div className="bg-white border border-cyan-100 rounded-2xl p-6 shadow-sm space-y-3">
               <h2 className="text-lg font-bold text-[#0e2a33]">Payment &amp; Security Alerts</h2>
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="border border-amber-200 bg-amber-50/70 rounded-lg p-3">
+                <div className={`border border-amber-200 bg-amber-50/70 rounded-lg p-3 ${alerts.pendingPayments > 0 ? 'qrx-adm-alert-pulse-1' : 'qrx-adm-metric-pop-4'}`}>
                   <p className="text-amber-800 font-medium">Pending Manual Payments</p>
                   <p className="text-xl font-extrabold text-amber-700 mt-0.5">{alerts.pendingPayments}</p>
                 </div>
-                <div className="border border-red-200 bg-red-50/70 rounded-lg p-3">
+                <div className={`border border-red-200 bg-red-50/70 rounded-lg p-3 ${alerts.rejectedPayments24h > 0 ? 'qrx-adm-alert-pulse-4' : 'qrx-adm-metric-pop-5'}`}>
                   <p className="text-red-800 font-medium">Rejected Payments (24h)</p>
                   <p className="text-xl font-extrabold text-red-700 mt-0.5">{alerts.rejectedPayments24h}</p>
                 </div>

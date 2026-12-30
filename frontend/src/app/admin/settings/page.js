@@ -30,6 +30,18 @@ export default function AdminSettingsPage() {
   const [sigFile, setSigFile] = useState(null);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  const [team, setTeam] = useState(null);
+  const [coAdminForm, setCoAdminForm] = useState({ name: '', email: '' });
+  const [teamBusy, setTeamBusy] = useState(false);
+
+  async function loadTeam() {
+    try {
+      const t = await apiFetch('/admin/team');
+      setTeam(t);
+    } catch {
+      setTeam(null);
+    }
+  }
 
   async function loadSettings() {
     try {
@@ -63,7 +75,44 @@ export default function AdminSettingsPage() {
 
   useEffect(() => {
     loadSettings();
+    loadTeam();
   }, []);
+
+  async function handleCreateCoAdmin(e) {
+    e.preventDefault();
+    setMsg('');
+    setErr('');
+    setTeamBusy(true);
+    try {
+      const res = await apiFetch('/admin/co-admin', {
+        method: 'POST',
+        body: JSON.stringify(coAdminForm),
+      });
+      setCoAdminForm({ name: '', email: '' });
+      setMsg(res.message);
+      await loadTeam();
+    } catch (e2) {
+      setErr(e2.message);
+    } finally {
+      setTeamBusy(false);
+    }
+  }
+
+  async function handleRemoveCoAdmin() {
+    if (!window.confirm('Remove the Co-Admin account and revoke their access immediately?')) return;
+    setMsg('');
+    setErr('');
+    setTeamBusy(true);
+    try {
+      const res = await apiFetch('/admin/co-admin', { method: 'DELETE' });
+      setMsg(res.message);
+      await loadTeam();
+    } catch (e2) {
+      setErr(e2.message);
+    } finally {
+      setTeamBusy(false);
+    }
+  }
 
   async function handleSaveSettings(e) {
     e.preventDefault();
@@ -121,6 +170,134 @@ export default function AdminSettingsPage() {
 
         {err && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded">{err}</p>}
         {msg && <p className="text-sm text-green-700 bg-green-50 border border-green-200 p-3 rounded">{msg}</p>}
+
+        {/* Admin Team & Co-Admin Hard Limit Card */}
+        {team && (
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 text-sm shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-bold text-base text-[#0a1526]">Admin Team Access (Strict Limit: 2 Max)</h2>
+                <p className="text-xs text-slate-500">
+                  1 Main Admin Gmail + max 1 Co-Admin Gmail. Both use the same User ID (<span className="font-mono">{team.sharedUserId}</span>) &amp; Password — their Gmail determines their role &amp; OTP.
+                </p>
+              </div>
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-bold ${
+                  team.usedSlots >= team.maxAdmins
+                    ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                    : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                }`}
+              >
+                {team.usedSlots} / {team.maxAdmins} Slots Used
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Main Admin Slot */}
+              <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">Slot 1 • Main Admin</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900">Protected</span>
+                </div>
+                {team.mainAdmin ? (
+                  <>
+                    <p className="font-bold text-[#0a1526]">{team.mainAdmin.name}</p>
+                    <p className="text-xs font-mono text-slate-600">{team.mainAdmin.userId}</p>
+                    <p className="text-xs text-slate-500">{team.mainAdmin.emailMasked || 'No Gmail linked'}</p>
+                  </>
+                ) : (
+                  <p className="text-xs text-slate-500">Not configured</p>
+                )}
+              </div>
+
+              {/* Single Co-Admin Slot */}
+              <div className="rounded-xl border border-cyan-200 bg-cyan-50/40 p-3.5 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-900">Slot 2 • Co-Admin</span>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      team.coAdmin ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700'
+                    }`}
+                  >
+                    {team.coAdmin ? 'Filled (Locked)' : 'Open (1 left)'}
+                  </span>
+                </div>
+                {team.coAdmin ? (
+                  <>
+                    <p className="font-bold text-[#0a1526]">{team.coAdmin.name}</p>
+                    <p className="text-xs font-mono text-slate-600">{team.coAdmin.userId}</p>
+                    <p className="text-xs text-slate-500">{team.coAdmin.emailMasked || 'No Gmail linked'}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {team.coAdmin.isEmailVerified ? '✓ Gmail OTP Verified' : '⏳ Pending first OTP login'}
+                    </p>
+                    {team.currentRole === 'main' && (
+                      <button
+                        type="button"
+                        disabled={teamBusy}
+                        onClick={handleRemoveCoAdmin}
+                        className="mt-2 bg-gradient-to-r from-[#ff2a2a] to-[#e11d48] text-white px-3 py-1 rounded-lg text-xs font-bold hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                      >
+                        Remove Co-Admin
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-xs text-slate-600 pt-1">
+                    No Co-Admin yet. {team.currentRole === 'main' ? 'Use the form below to create the single Co-Admin.' : 'Only Main Admin can create one.'}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {team.canCreateCoAdmin && (
+              <form onSubmit={handleCreateCoAdmin} className="border-t border-slate-200 pt-4 space-y-3">
+                <h3 className="font-bold text-sm text-[#0a1526]">Add the Single Co-Admin Gmail</h3>
+                <p className="text-xs text-slate-500">
+                  They will log in with the same Admin User ID (<span className="font-mono font-semibold text-slate-700">{team.sharedUserId}</span>) &amp; Password, enter this Gmail, verify via OTP, and see their <strong>Co-Admin</strong> badge automatically.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium mb-1">Co-Admin Full Name</label>
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={80}
+                      placeholder="e.g. Priya Sharma"
+                      value={coAdminForm.name}
+                      onChange={(e) => setCoAdminForm({ ...coAdminForm, name: e.target.value })}
+                      className="w-full border border-slate-300 rounded px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium mb-1">Co-Admin Gmail Address</label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="coadmin@gmail.com"
+                      value={coAdminForm.email}
+                      onChange={(e) => setCoAdminForm({ ...coAdminForm, email: e.target.value })}
+                      className="w-full border border-slate-300 rounded px-3 py-2 text-xs"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={teamBusy}
+                  className="bg-[#0a1526] text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer"
+                >
+                  {teamBusy ? 'Saving...' : 'Add Co-Admin Gmail (1/1 Slot)'}
+                </button>
+              </form>
+            )}
+
+            {team.coAdmin && (
+              <p className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                Admin creation is locked (2/2 slots filled). No additional admin account can be formed or log in.
+              </p>
+            )}
+          </section>
+        )}
 
         <form onSubmit={handleSaveSettings} className="bg-white border border-slate-200 rounded p-6 space-y-4 text-sm">
           <div>

@@ -8,9 +8,14 @@ const User = require('../models/User');
 const Enrollment = require('../models/Enrollment');
 const BlogPost = require('../models/BlogPost');
 const { sanitizePublicSettings } = require('../utils/sanitize');
-const { contactLimiter } = require('../middleware/rateLimit');
+const { INDIAN_UNIVERSITIES } = require('../data/indianUniversities');
+const {
+  contactLimiter,
+  publicVerifyLimiter,
+  universitySearchLimiter,
+} = require('../middleware/rateLimit');
 const { validateBody } = require('../middleware/validate');
-const { sendEmail } = require('../services/email');
+const { sendEmail, escapeHtml, renderEmailTemplate } = require('../services/email');
 
 const router = express.Router();
 
@@ -28,7 +33,7 @@ router.get('/internships', async (req, res, next) => {
     }
 
     if (search && String(search).trim()) {
-      const q = String(search).trim();
+      const q = String(search).trim().slice(0, 120).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.$or = [
         { title: { $regex: q, $options: 'i' } },
         { description: { $regex: q, $options: 'i' } },
@@ -37,7 +42,7 @@ router.get('/internships', async (req, res, next) => {
     }
 
     const pageNum = Math.max(1, Number(page) || 1);
-    const limitNum = Math.min(100, Math.max(1, Number(limit) || 60));
+    const limitNum = Math.min(500, Math.max(1, Number(limit) || 250));
 
     const [items, total] = await Promise.all([
       Internship.find(filter)
@@ -105,14 +110,65 @@ router.get('/blogs/:slug', async (req, res, next) => {
 
 router.get('/settings', async (_req, res, next) => {
   try {
-    const s = await Settings.getGlobal();
-    return res.json(sanitizePublicSettings(s));
+    const [s, totalInternships] = await Promise.all([
+      Settings.getGlobal(),
+      Internship.countDocuments({ isActive: true }),
+    ]);
+    return res.json({
+      ...sanitizePublicSettings(s),
+      totalInternships,
+      totalCategories: Internship.CATEGORIES.length,
+    });
   } catch (err) {
     return next(err);
   }
 });
 
-router.get('/verify/:certificateNumber', async (req, res, next) => {
+router.get('/universities', universitySearchLimiter, async (req, res) => {
+  const q = String(req.query.q || '').trim().slice(0, 100);
+  if (!q) {
+    return res.json({ universities: [], total: 0 });
+  }
+  const qLower = q.toLowerCase();
+
+  const localMatches = INDIAN_UNIVERSITIES.filter((u) => u.toLowerCase().includes(qLower));
+
+  let externalMatches = [];
+  if (q.length >= 3) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      const apiRes = await fetch(
+        `http://universities.hipolabs.com/search?country=India&name=${encodeURIComponent(q)}`,
+        { signal: controller.signal }
+      );
+      clearTimeout(timer);
+      if (apiRes.ok) {
+        const list = await apiRes.json();
+        if (Array.isArray(list)) {
+          externalMatches = list.map((item) => String(item?.name || '').trim()).filter(Boolean);
+        }
+      }
+    } catch {
+      // Fall back gracefully to built-in Indian universities directory
+    }
+  }
+
+  const seen = new Set();
+  const merged = [];
+  for (const name of [...localMatches, ...externalMatches]) {
+    const key = name.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(name);
+    }
+    if (merged.length >= 40) break;
+  }
+
+  return res.json({ universities: merged, total: merged.length });
+});
+
+router.get('/verify/:certificateNumber', publicVerifyLimiter, async (req, res, next) => {
   try {
     const certNumber = String(req.params.certificateNumber || '').trim().toUpperCase();
     if (!certNumber) {
@@ -170,13 +226,18 @@ router.post('/contact', contactLimiter, validateBody(contactSchema), async (req,
 
     const emailRes = await sendEmail({
       to: settings.contactEmail,
-      subject: `[Qorvexa Contact] ${subject}`,
-      html: `
-        <p><strong>From:</strong> ${name} (${email})</p>
-        <p><strong>Subject:</strong> ${subject}</p>
-        <p><strong>Message:</strong></p>
-        <p>${message}</p>
-      `,
+      subject: `[Contact] ${subject}`,
+      html: renderEmailTemplate({
+        variant: 'admin',
+        badge: 'Contact Inbox',
+        title: subject,
+        metaRows: [
+          { label: 'From', value: `${name} (${email})` },
+          { label: 'Subject', value: subject },
+        ],
+        intro: escapeHtml(message).replace(/\n/g, '<br/>'),
+        footerText: 'Qorvexa Contact Form Alert',
+      }),
     });
 
     await ContactMessage.create({
@@ -195,7 +256,7 @@ router.post('/contact', contactLimiter, validateBody(contactSchema), async (req,
   }
 });
 
-router.get('/portfolio/:code', async (req, res, next) => {
+router.get('/portfolio/:code', publicVerifyLimiter, async (req, res, next) => {
   try {
     const code = String(req.params.code || '').trim().toUpperCase();
     if (!code) return res.status(400).json({ error: 'Portfolio code is required.' });
@@ -222,7 +283,9 @@ router.get('/portfolio/:code', async (req, res, next) => {
         category: e.internshipId?.category || '',
         slug: e.internshipId?.slug || '',
         allPhasesPassed: Boolean(e.allPhasesPassed),
-        githubUrls: [e.phase1?.githubUrl, e.phase2?.githubUrl, e.phase3?.githubUrl].filter(Boolean),
+        githubUrls: Array.isArray(e.phases)
+          ? e.phases.map((p) => p?.githubUrl).filter(Boolean)
+          : [],
       }))
       .filter((p) => p.githubUrls.length > 0 || p.allPhasesPassed);
 
@@ -237,6 +300,55 @@ router.get('/portfolio/:code', async (req, res, next) => {
       certificates,
       projects,
     });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Public-safe leaderboard (display name, college, cert count, portfolio code only — no emails/phones/IDs)
+router.get('/leaderboard', publicVerifyLimiter, async (_req, res, next) => {
+  try {
+    const certAgg = await Certificate.aggregate([
+      { $match: { status: 'Valid', studentId: { $ne: null } } },
+      {
+        $group: {
+          _id: '$studentId',
+          certCount: { $sum: 1 },
+          lastIssuedAt: { $max: '$issueDate' },
+        },
+      },
+      { $sort: { certCount: -1, lastIssuedAt: -1 } },
+      { $limit: 50 },
+    ]);
+
+    const studentIds = certAgg.map((row) => row._id);
+    const students = await User.find({ _id: { $in: studentIds }, isEmailVerified: true })
+      .select('name college referralCode loginStreak')
+      .lean();
+    const byId = new Map(students.map((u) => [String(u._id), u]));
+
+    const leaders = certAgg
+      .map((row) => {
+        const u = byId.get(String(row._id));
+        if (!u) return null;
+        return {
+          name: u.name,
+          college: u.college || 'Independent Learner',
+          certCount: row.certCount,
+          streak: u.loginStreak || 0,
+          portfolioCode: u.referralCode || '',
+          lastIssuedAt: row.lastIssuedAt,
+        };
+      })
+      .filter(Boolean)
+      .slice(0, 25);
+
+    const [totalValidCerts, totalActiveTracks] = await Promise.all([
+      Certificate.countDocuments({ status: 'Valid' }),
+      Internship.countDocuments({ isActive: true }),
+    ]);
+
+    return res.json({ leaders, totalValidCerts, totalActiveTracks });
   } catch (err) {
     return next(err);
   }

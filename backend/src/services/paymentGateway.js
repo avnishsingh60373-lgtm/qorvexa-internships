@@ -4,12 +4,18 @@ const env = require('../config/env');
 const Payment = require('../models/Payment');
 const Settings = require('../models/Settings');
 const Notification = require('../models/Notification');
+const { timingSafeEqualStr } = require('../middleware/auth');
+const { calculateDiscountedFee } = require('../utils/pricing');
 const { issueCertificate } = require('./certificate');
+const Enrollment = require('../models/Enrollment');
+const User = require('../models/User');
 
 function getEffectiveAmount(enrollment, settings) {
-  return enrollment.internshipId && typeof enrollment.internshipId.feeInr === 'number'
-    ? enrollment.internshipId.feeInr
-    : settings.feeInr;
+  const baseFee =
+    enrollment.internshipId && typeof enrollment.internshipId.feeInr === 'number'
+      ? enrollment.internshipId.feeInr
+      : settings.feeInr;
+  return calculateDiscountedFee(baseFee, settings).finalFee;
 }
 
 function getRazorpayClient() {
@@ -130,65 +136,233 @@ async function verifyRazorpayPayment({
     .update(`${razorpayOrderId}|${razorpayPaymentId}`)
     .digest('hex');
 
-  if (expected !== razorpaySignature) {
+  if (!timingSafeEqualStr(expected, razorpaySignature)) {
     const err = new Error('Razorpay payment signature verification failed.');
     err.status = 400;
     throw err;
   }
 
-  const payment = await Payment.findOne({
+  const existing = await Payment.findOne({
     enrollmentId: enrollment._id,
     studentId: student._id,
     razorpayOrderId,
     gateway: 'razorpay',
   });
 
-  if (!payment) {
+  if (!existing) {
     const err = new Error('Matching Razorpay order not found.');
     err.status = 404;
     throw err;
   }
 
-  if (payment.status === 'Certificate Issued') {
-    return { payment, alreadyIssued: true };
+  if (existing.status === 'Certificate Issued') {
+    return { payment: existing, alreadyIssued: true };
   }
 
-  payment.razorpayPaymentId = razorpayPaymentId;
-  payment.razorpaySignature = razorpaySignature;
-  payment.status = 'Verified';
-  payment.verifiedBy = 'razorpay_auto';
-  payment.verifiedAt = new Date();
-  await payment.save();
+  // Server-side verification with Razorpay API: confirm order, amount, currency & captured status
+  const client = getRazorpayClient();
+  const rzpPayment = await client.payments.fetch(razorpayPaymentId);
+  if (
+    !rzpPayment ||
+    rzpPayment.order_id !== razorpayOrderId ||
+    rzpPayment.currency !== 'INR' ||
+    Number(rzpPayment.amount) !== Math.round(Number(existing.amount) * 100) ||
+    rzpPayment.status !== 'captured'
+  ) {
+    const err = new Error('Razorpay payment verification failed (status/amount/order mismatch).');
+    err.status = 400;
+    throw err;
+  }
 
-  const { certificate } = await issueCertificate({
-    type: 'Paid',
-    studentId: student._id,
-    studentName: student.name,
-    studentEmail: student.email,
-    internship: enrollment.internshipId,
-    enrollmentId: enrollment._id,
-    paymentId: payment._id,
-    startDate: enrollment.enrolledAt,
-    completionDate: enrollment.completedAt || new Date(),
-    issuedByAdmin: 'razorpay_auto',
-    sendMail: true,
+  // Atomic state claim prevents duplicate certificates when browser verify and webhook race
+  const payment = await Payment.findOneAndUpdate(
+    { _id: existing._id, status: 'Pending' },
+    {
+      $set: {
+        razorpayPaymentId,
+        razorpaySignature,
+        status: 'Verified',
+        verifiedBy: 'razorpay_auto',
+        verifiedAt: new Date(),
+      },
+    },
+    { new: true }
+  );
+
+  if (!payment) {
+    const latest = await Payment.findById(existing._id);
+    return { payment: latest || existing, alreadyIssued: true };
+  }
+
+  try {
+    const { certificate } = await issueCertificate({
+      type: 'Paid',
+      studentId: student._id,
+      studentName: student.name,
+      studentEmail: student.email,
+      internship: enrollment.internshipId,
+      enrollmentId: enrollment._id,
+      paymentId: payment._id,
+      startDate: enrollment.enrolledAt,
+      completionDate: enrollment.completedAt || new Date(),
+      issuedByAdmin: 'razorpay_auto',
+      sendMail: true,
+    });
+
+    payment.status = 'Certificate Issued';
+    await payment.save();
+
+    await Notification.create({
+      userId: student._id,
+      title: 'Payment Verified & Certificate Issued',
+      message: `Razorpay payment (${razorpayPaymentId}) verified automatically. Certificate ${certificate.certificateNumber} is ready!`,
+      type: 'success',
+    });
+
+    return { payment, certificate };
+  } catch (err) {
+    // Allow safe retry if issuing threw before completion (unless cert already exists)
+    if (err.status === 409) {
+      payment.status = 'Certificate Issued';
+      await payment.save().catch(() => {});
+      return { payment, alreadyIssued: true };
+    }
+    await Payment.findByIdAndUpdate(payment._id, {
+      $set: { status: 'Pending', verifiedBy: null, verifiedAt: null },
+    }).catch(() => {});
+    throw err;
+  }
+}
+
+async function handleRazorpayWebhook(rawBody, signature) {
+  if (!env.razorpay.webhookSecret) {
+    const err = new Error('Razorpay webhook secret is not configured.');
+    err.status = 503;
+    throw err;
+  }
+  if (!signature || typeof signature !== 'string' || !Buffer.isBuffer(rawBody)) {
+    const err = new Error('Missing webhook signature or payload.');
+    err.status = 400;
+    throw err;
+  }
+
+  const expected = crypto
+    .createHmac('sha256', env.razorpay.webhookSecret)
+    .update(rawBody)
+    .digest('hex');
+
+  if (!timingSafeEqualStr(expected, signature)) {
+    const err = new Error('Invalid Razorpay webhook signature.');
+    err.status = 400;
+    throw err;
+  }
+
+  let event;
+  try {
+    event = JSON.parse(rawBody.toString('utf8'));
+  } catch {
+    const err = new Error('Malformed webhook JSON.');
+    err.status = 400;
+    throw err;
+  }
+
+  // Only fulfill on captured payments; ignore failed/authorized/other events
+  if (event?.event !== 'payment.captured') {
+    return { ignored: true, event: event?.event || 'unknown' };
+  }
+
+  const entity = event?.payload?.payment?.entity;
+  if (!entity?.order_id || !entity?.id) {
+    return { ignored: true, reason: 'missing_entity_fields' };
+  }
+
+  const existing = await Payment.findOne({
+    razorpayOrderId: entity.order_id,
+    gateway: 'razorpay',
   });
+  if (!existing) {
+    return { ignored: true, reason: 'order_not_found' };
+  }
+  if (
+    entity.currency !== 'INR' ||
+    Number(entity.amount) !== Math.round(Number(existing.amount) * 100)
+  ) {
+    return { ignored: true, reason: 'amount_or_currency_mismatch' };
+  }
+  if (existing.status === 'Certificate Issued') {
+    return { alreadyIssued: true };
+  }
 
-  payment.status = 'Certificate Issued';
-  await payment.save();
+  // Atomic state claim prevents duplicate certs on webhook retries or race with browser verify
+  const claimed = await Payment.findOneAndUpdate(
+    { _id: existing._id, status: 'Pending' },
+    {
+      $set: {
+        razorpayPaymentId: entity.id,
+        status: 'Verified',
+        verifiedBy: 'razorpay_webhook',
+        verifiedAt: new Date(),
+      },
+    },
+    { new: true }
+  );
+  if (!claimed) {
+    return { alreadyIssued: true };
+  }
 
-  await Notification.create({
-    userId: student._id,
-    title: 'Payment Verified & Certificate Issued',
-    message: `Razorpay payment (${razorpayPaymentId}) verified automatically. Certificate ${certificate.certificateNumber} is ready!`,
-    type: 'success',
-  });
+  try {
+    const [enrollment, student] = await Promise.all([
+      Enrollment.findById(claimed.enrollmentId).populate('internshipId'),
+      User.findById(claimed.studentId),
+    ]);
+    if (!enrollment || !student || !enrollment.allPhasesPassed) {
+      await Payment.findByIdAndUpdate(claimed._id, {
+        $set: { status: 'Pending', verifiedBy: null, verifiedAt: null },
+      }).catch(() => {});
+      return { ignored: true, reason: 'enrollment_not_eligible' };
+    }
 
-  return { payment, certificate };
+    const { certificate } = await issueCertificate({
+      type: 'Paid',
+      studentId: student._id,
+      studentName: student.name,
+      studentEmail: student.email,
+      internship: enrollment.internshipId,
+      enrollmentId: enrollment._id,
+      paymentId: claimed._id,
+      startDate: enrollment.enrolledAt,
+      completionDate: enrollment.completedAt || new Date(),
+      issuedByAdmin: 'razorpay_webhook',
+      sendMail: true,
+    });
+
+    claimed.status = 'Certificate Issued';
+    await claimed.save();
+
+    await Notification.create({
+      userId: student._id,
+      title: 'Payment Verified & Certificate Issued',
+      message: `Razorpay payment (${entity.id}) verified. Certificate ${certificate.certificateNumber} is ready!`,
+      type: 'success',
+    });
+
+    return { ok: true, certificateNumber: certificate.certificateNumber };
+  } catch (err) {
+    if (err.status === 409) {
+      claimed.status = 'Certificate Issued';
+      await claimed.save().catch(() => {});
+      return { alreadyIssued: true };
+    }
+    await Payment.findByIdAndUpdate(claimed._id, {
+      $set: { status: 'Pending', verifiedBy: null, verifiedAt: null },
+    }).catch(() => {});
+    throw err;
+  }
 }
 
 module.exports = {
   createManualUpiPayment,
   createRazorpayOrder,
   verifyRazorpayPayment,
+  handleRazorpayWebhook,
 };

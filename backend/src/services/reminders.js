@@ -1,7 +1,7 @@
 const Enrollment = require('../models/Enrollment');
 const Notification = require('../models/Notification');
 const env = require('../config/env');
-const { sendEmail } = require('./email');
+const { sendEmail, escapeHtml, renderEmailTemplate } = require('./email');
 
 const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
@@ -35,14 +35,15 @@ async function runPhase1Reminders() {
     const workspaceUrl = `${env.frontendUrl.replace(/\/$/, '')}/dashboard/enrollments/${enr._id}`;
     await sendEmail({
       to: student.email,
-      subject: `Reminder: Start Phase 1 for ${internship.title}`,
-      html: `
-        <p>Hello ${student.name},</p>
-        <p>You enrolled in <strong>${internship.title}</strong> 3 days ago, and Phase 1 is ready for your submission.</p>
-        <p>Watch the Hindi or English tutorial video in your workspace and submit your public GitHub repository to unlock Phase 2:</p>
-        <p><a href="${workspaceUrl}">${workspaceUrl}</a></p>
-        <p>— Qorvexa Internships</p>
-      `,
+      subject: `Keep going — ${internship.title}`,
+      html: renderEmailTemplate({
+        badge: 'Reminder',
+        title: 'Ready to submit Phase 1?',
+        greeting: `Hi ${student.name},`,
+        intro: `Your <strong>${escapeHtml(internship.title)}</strong> workspace is waiting. Submit your public GitHub link to unlock Phase 2 automatically.`,
+        ctaLabel: 'Open Workspace →',
+        ctaUrl: workspaceUrl,
+      }),
     });
 
     await Notification.create({

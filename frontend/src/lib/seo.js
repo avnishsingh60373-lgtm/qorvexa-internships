@@ -32,6 +32,9 @@ export function buildMetadata({
   const safeTitle = clampTitle(title);
   const safeDesc = clampDescription(description);
 
+  const ogImage = `${siteUrl}/opengraph-image`;
+  const twImage = `${siteUrl}/twitter-image`;
+
   return {
     title: safeTitle,
     description: safeDesc,
@@ -46,12 +49,22 @@ export function buildMetadata({
       description: safeDesc,
       url: canonical,
       siteName: 'Qorvexa Internships',
+      locale: 'en_IN',
       type,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: safeTitle,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: safeTitle,
       description: safeDesc,
+      images: [twImage],
     },
   };
 }

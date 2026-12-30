@@ -1,5 +1,6 @@
 const Notification = require('../models/Notification');
-const { sendEmail } = require('../services/email');
+const env = require('../config/env');
+const { sendEmail, escapeHtml, renderEmailTemplate } = require('../services/email');
 
 const STREAK_TARGET = 340;
 
@@ -43,8 +44,19 @@ async function awardDailyLoginCoin(userDoc) {
   if (userDoc.email) {
     sendEmail({
       to: userDoc.email,
-      subject: `Qorvexa Streak Update: ${userDoc.loginStreak}/${STREAK_TARGET} Days (+1 Coin)`,
-      html: `<p>Hi ${userDoc.name},</p><p>${unlockedMsg}</p><p>Keep logging in daily to maintain your streak!</p><p>— Qorvexa</p>`,
+      subject: `🔥 Streak ${userDoc.loginStreak}/${STREAK_TARGET} (+1 Coin)`,
+      html: renderEmailTemplate({
+        badge: 'Daily Streak',
+        title: userDoc.freeRewardUnlocked ? 'Free Certificate Unlocked!' : '+1 Login Coin Earned',
+        greeting: `Hi ${userDoc.name},`,
+        intro: escapeHtml(unlockedMsg),
+        metaRows: [
+          { label: 'Streak', value: `${userDoc.loginStreak} / ${STREAK_TARGET} days` },
+          { label: 'Total Coins', value: String(userDoc.coins) },
+        ],
+        ctaLabel: 'Open Vault →',
+        ctaUrl: `${env.frontendUrl.replace(/\/$/, '')}/vault`,
+      }),
     }).catch(() => {});
   }
 

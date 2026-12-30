@@ -26,6 +26,13 @@ const settingsSchema = new mongoose.Schema(
     signatoryName: { type: String, default: 'AS . Rathore', trim: true, maxlength: 80 },
     signatoryTitle: { type: String, default: 'Founder & Program Head', trim: true, maxlength: 120 },
     certificateTheme: { type: String, enum: ['navy', 'teal', 'gold'], default: 'navy' },
+    // Global Festival Discount (applies server-side to all internships when active)
+    festivalDiscountEnabled: { type: Boolean, default: false },
+    festivalName: { type: String, default: '', trim: true, maxlength: 80 },
+    festivalDiscountType: { type: String, enum: ['percent', 'flat'], default: 'percent' },
+    festivalDiscountValue: { type: Number, default: 0, min: 0, max: 100000 },
+    festivalStartsAt: { type: Date, default: null },
+    festivalEndsAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

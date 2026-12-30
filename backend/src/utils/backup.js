@@ -27,7 +27,7 @@ async function runDatabaseBackup({ manual = false } = {}) {
 
   const [users, internships, enrollments, payments, certificates, settings, blogPosts] =
     await Promise.all([
-      User.find().select('-passwordHash -otpHash -resetTokenHash').lean(),
+      User.find().select('-passwordHash -otpCodeHash -otpHash -resetTokenHash').lean(),
       Internship.find().lean(),
       Enrollment.find().lean(),
       Payment.find().lean(),
@@ -88,11 +88,15 @@ function startDailyBackupScheduler() {
     );
   }
   const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-  setInterval(() => {
+  const timer = setInterval(() => {
     runDatabaseBackup({ manual: false }).catch((err) =>
       console.error('Scheduled daily backup failed:', err.message)
     );
   }, ONE_DAY_MS);
+  if (typeof timer.unref === 'function') {
+    timer.unref();
+  }
+  return timer;
 }
 
 module.exports = {

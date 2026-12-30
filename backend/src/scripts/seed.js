@@ -4,6 +4,7 @@ const env = require('../config/env');
 const Admin = require('../models/Admin');
 const Settings = require('../models/Settings');
 const Internship = require('../models/Internship');
+const { EXTRA_INTERNSHIPS } = require('../data/extraInternships');
 
 function slugify(str) {
   return str
@@ -206,21 +207,36 @@ function buildPhases(title, category) {
 async function seed() {
   await connectDB();
 
-  // 1. Seed single Admin account from .env (sync if .env changed)
+  // 1. Seed single Main Admin account from .env (sync if .env changed; never touches Co-Admin)
+  if (!env.adminPassword) {
+    throw new Error('ADMIN_PASSWORD must be set in .env before running seed.');
+  }
   const passwordHash = await bcrypt.hash(env.adminPassword, 12);
-  const existingAdmin = await Admin.findOne();
+  const existingAdmin =
+    (await Admin.findOne({ role: 'main' })) || (await Admin.findOne({ userId: env.adminUserId }));
   if (!existingAdmin) {
     await Admin.create({
       userId: env.adminUserId,
       name: env.adminName,
+      role: 'main',
+      email: env.adminEmail || '',
       passwordHash,
     });
-    console.log('Seeded single admin account:', env.adminUserId);
+    console.log('Seeded single main admin account:', env.adminUserId);
   } else {
+    const passwordChanged = !(await bcrypt.compare(env.adminPassword, existingAdmin.passwordHash));
     existingAdmin.userId = env.adminUserId;
     existingAdmin.name = env.adminName;
-    existingAdmin.passwordHash = passwordHash;
+    existingAdmin.role = 'main';
+    if (env.adminEmail && !existingAdmin.email) {
+      existingAdmin.email = env.adminEmail;
+    }
+    if (passwordChanged) {
+      existingAdmin.passwordHash = passwordHash;
+      existingAdmin.tokenVersion = (existingAdmin.tokenVersion || 0) + 1;
+    }
     await existingAdmin.save();
+    await Admin.syncIndexes();
     console.log('Synced single admin account:', env.adminUserId);
   }
 
@@ -239,9 +255,10 @@ async function seed() {
     console.log('Seeded default global settings.');
   }
 
-  // 3. Seed 54 internships across 12 categories
+  // 3. Seed 230+ internships across 12 categories (every track has 3 phases with videos & questions)
+  const FULL_CATALOG = [...CATALOG, ...EXTRA_INTERNSHIPS];
   let inserted = 0;
-  for (const [title, category, level] of CATALOG) {
+  for (const [title, category, level] of FULL_CATALOG) {
     const slug = slugify(title);
     const exists = await Internship.findOne({ slug });
     if (!exists) {

@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const { z } = require('zod');
 const Admin = require('../models/Admin');
 const Internship = require('../models/Internship');
@@ -10,8 +11,8 @@ const Payment = require('../models/Payment');
 const Certificate = require('../models/Certificate');
 const Notification = require('../models/Notification');
 const Settings = require('../models/Settings');
-const { verifyStudent } = require('../middleware/auth');
-const { utrLimiter } = require('../middleware/rateLimit');
+const { verifyStudent, setStudentCookie } = require('../middleware/auth');
+const { utrLimiter, paymentOrderLimiter } = require('../middleware/rateLimit');
 const {
   validateBody,
   validateGitHubRepoUrl,
@@ -28,11 +29,12 @@ const {
   generateOfferLetterPdfBuffer,
   generateReceiptPdfBuffer,
 } = require('../services/pdf');
-const { sendEmail } = require('../services/email');
+const { sendEmail, escapeHtml, renderEmailTemplate } = require('../services/email');
 const {
   sanitizePaymentForStudent,
   sanitizeCertificateForStudent,
 } = require('../utils/sanitize');
+const { calculateDiscountedFee } = require('../utils/pricing');
 const { awardDailyLoginCoin } = require('../utils/coins');
 const { issueCertificate } = require('../services/certificate');
 
@@ -42,7 +44,7 @@ async function hasValidAdminCookie(req) {
   try {
     const token = req.cookies?.qorvexa_admin_token;
     if (!token) return false;
-    const decoded = jwt.verify(token, env.jwtAdminSecret);
+    const decoded = jwt.verify(token, env.jwtAdminSecret, { algorithms: ['HS256'] });
     if (!decoded || decoded.role !== 'admin') return false;
     const admin = await Admin.findById(decoded.id).select('_id tokenVersion').lean();
     if (!admin) return false;
@@ -53,6 +55,20 @@ async function hasValidAdminCookie(req) {
 }
 
 router.use(verifyStudent);
+
+// Validate any :id / :internshipId route param is a valid Mongo ObjectId
+router.param('id', (req, res, next, val) => {
+  if (!mongoose.isValidObjectId(val)) {
+    return res.status(400).json({ error: 'Invalid resource ID.' });
+  }
+  return next();
+});
+router.param('internshipId', (req, res, next, val) => {
+  if (!mongoose.isValidObjectId(val)) {
+    return res.status(400).json({ error: 'Invalid internship ID.' });
+  }
+  return next();
+});
 
 router.get('/dashboard', async (req, res, next) => {
   try {
@@ -77,28 +93,39 @@ router.get('/dashboard', async (req, res, next) => {
         .lean(),
     ]);
 
+    const userDoc = await User.findById(req.user._id).select('-passwordHash -otpCodeHash -resetTokenHash');
+    const coinResult = await awardDailyLoginCoin(userDoc);
+    const activeUser = userDoc ? userDoc.toObject() : req.user;
+
     const bookmarks = (userWithBookmarks?.bookmarks || []).filter((b) => b && b.isActive !== false);
     const enrolledIds = new Set(enrollments.map((e) => String(e.internshipId?._id || e.internshipId)));
-    const preferredCats = Array.from(new Set(enrollments.map((e) => e.internshipId?.category).filter(Boolean)));
-    const allActive = await Internship.find({ isActive: true })
-      .select('title slug category duration level')
-      .limit(40)
-      .lean();
-    const unEnrolled = allActive.filter((i) => !enrolledIds.has(String(i._id)));
-    const recommendations = [
-      ...unEnrolled.filter((i) => preferredCats.includes(i.category)),
-      ...unEnrolled.filter((i) => !preferredCats.includes(i.category)),
-    ].slice(0, 3);
+    const userPrefCats = Array.isArray(activeUser.preferredCategories)
+      ? activeUser.preferredCategories.filter((c) => Internship.CATEGORIES.includes(c))
+      : [];
+    const userPrefLevel = activeUser.preferredLevel || 'Any';
+
+    // Only recommend tracks AFTER the student explicitly tells us what they want
+    let recommendations = [];
+    if (userPrefCats.length > 0) {
+      const recFilter = {
+        isActive: true,
+        category: { $in: userPrefCats },
+      };
+      if (userPrefLevel !== 'Any') {
+        recFilter.level = userPrefLevel;
+      }
+      const matched = await Internship.find(recFilter)
+        .select('title slug category duration level description')
+        .limit(24)
+        .lean();
+      recommendations = matched.filter((i) => !enrolledIds.has(String(i._id))).slice(0, 6);
+    }
 
     const leaderboard = await User.find({ isEmailVerified: true, referralCount: { $gt: 0 } })
       .select('name college referralCount referralCode')
       .sort({ referralCount: -1 })
       .limit(5)
       .lean();
-
-    const userDoc = await User.findById(req.user._id).select('-passwordHash -otpCodeHash -resetTokenHash');
-    const coinResult = await awardDailyLoginCoin(userDoc);
-    const activeUser = userDoc ? userDoc.toObject() : req.user;
 
     return res.json({
       user: activeUser,
@@ -109,7 +136,35 @@ router.get('/dashboard', async (req, res, next) => {
       notifications,
       bookmarks,
       recommendations,
+      categories: Internship.CATEGORIES,
       leaderboard,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const preferencesSchema = z.object({
+  preferredCategories: z
+    .array(z.enum(Internship.CATEGORIES))
+    .max(12, 'Select up to 12 domains'),
+  preferredLevel: z.enum(['Any', 'Beginner', 'Intermediate', 'Advanced']).default('Any'),
+});
+
+router.put('/preferences', validateBody(preferencesSchema), async (req, res, next) => {
+  try {
+    const { preferredCategories, preferredLevel } = req.validatedBody;
+    const uniqueCats = Array.from(new Set(preferredCategories));
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { preferredCategories: uniqueCats, preferredLevel },
+      { new: true }
+    ).select('-passwordHash -otpCodeHash -resetTokenHash');
+    return res.json({
+      message: uniqueCats.length
+        ? 'Your learning goals are saved! Here are your personalized matches.'
+        : 'Recommendations cleared. Pick domains whenever you want suggestions.',
+      user,
     });
   } catch (err) {
     return next(err);
@@ -157,11 +212,18 @@ router.post('/bookmarks/:internshipId', async (req, res, next) => {
 
 const enrollSchema = z.object({
   internshipId: z.string().min(10, 'Valid internshipId is required'),
+  consentAccepted: z.literal(true, {
+    errorMap: () => ({ message: 'Please accept the enrollment terms & privacy consent.' }),
+  }),
+  offerEmailConsent: z.boolean().optional().default(true),
+  originalWorkConfirmed: z.literal(true, {
+    errorMap: () => ({ message: 'Please confirm you will submit original GitHub projects.' }),
+  }),
 });
 
 router.post('/enroll', validateBody(enrollSchema), async (req, res, next) => {
   try {
-    const { internshipId } = req.validatedBody;
+    const { internshipId, offerEmailConsent } = req.validatedBody;
     const internship = await Internship.findOne({ _id: internshipId, isActive: true });
     if (!internship) {
       return res.status(404).json({ error: 'Internship not found or inactive.' });
@@ -181,6 +243,9 @@ router.post('/enroll', validateBody(enrollSchema), async (req, res, next) => {
     const enrollment = await Enrollment.create({
       studentId: req.user._id,
       internshipId: internship._id,
+      consentAcceptedAt: new Date(),
+      offerEmailConsent: Boolean(offerEmailConsent),
+      originalWorkConfirmed: true,
       phases: [
         { phaseNumber: 1, status: 'Unlocked' },
         { phaseNumber: 2, status: 'Locked' },
@@ -191,12 +256,76 @@ router.post('/enroll', validateBody(enrollSchema), async (req, res, next) => {
     await Notification.create({
       userId: req.user._id,
       title: 'Enrolled in Internship',
-      message: `You enrolled in ${internship.title}. Phase 1 is unlocked.`,
+      message: `You enrolled in ${internship.title}. Phase 1 is unlocked and your Offer Letter PDF has been emailed once to ${req.user.email}.`,
       type: 'info',
     });
 
+    // Atomically send the Offer Letter PDF with a warm greeting message ONCE per enrollment
+    try {
+      const claimed = await Enrollment.findOneAndUpdate(
+        { _id: enrollment._id, offerLetterEmailSentAt: null },
+        { $set: { offerLetterEmailSentAt: new Date() } },
+        { new: true }
+      );
+      if (claimed) {
+        const settings = await Settings.getGlobal();
+        const offerRefId = `QRX-OFFER-${String(enrollment._id).slice(-8).toUpperCase()}`;
+        const pdfBuffer = await generateOfferLetterPdfBuffer({
+          studentName: req.user.name,
+          studentEmail: req.user.email,
+          college: req.user.college,
+          internshipTitle: internship.title,
+          category: internship.category,
+          duration: internship.duration || '4 Weeks',
+          enrolledAt: enrollment.createdAt,
+          offerRefId,
+          contactEmail: settings.contactEmail,
+          signaturePath: settings.signaturePath,
+          signatoryName: settings.signatoryName,
+          signatoryTitle: settings.signatoryTitle,
+        });
+
+        const workspaceUrl = `${env.frontendUrl.replace(/\/$/, '')}/dashboard/enrollments/${enrollment._id}`;
+        const emailRes = await sendEmail({
+          to: req.user.email,
+          subject: `Your Qorvexa Offer Letter — ${internship.title}`,
+          html: renderEmailTemplate({
+            badge: 'Offer Letter',
+            title: `Welcome aboard, ${req.user.name}!`,
+            intro: `You’re officially enrolled in <strong>${escapeHtml(internship.title)}</strong>. Your signed Offer Letter PDF is attached below.`,
+            metaRows: [
+              { label: 'Track', value: internship.title },
+              { label: 'Domain', value: internship.category },
+              { label: 'Reference ID', value: offerRefId },
+            ],
+            ctaLabel: 'Start Phase 1 →',
+            ctaUrl: workspaceUrl,
+            note: 'Submit your public GitHub link for each phase to unlock your verified QR certificate.',
+          }),
+          attachments: [
+            {
+              filename: `Qorvexa-Offer-Letter-${offerRefId}.pdf`,
+              content: pdfBuffer,
+              contentType: 'application/pdf',
+            },
+          ],
+        });
+
+        if (!emailRes.sent) {
+          await Enrollment.findByIdAndUpdate(enrollment._id, {
+            $set: { offerLetterEmailSentAt: null },
+          });
+        }
+      }
+    } catch (mailErr) {
+      console.error('[Offer Letter Email Error]:', mailErr.message);
+      await Enrollment.findByIdAndUpdate(enrollment._id, {
+        $set: { offerLetterEmailSentAt: null },
+      }).catch(() => {});
+    }
+
     return res.status(201).json({
-      message: 'Enrolled successfully! Phase 1 is unlocked.',
+      message: 'Enrolled successfully! Phase 1 is unlocked and your Offer Letter PDF has been emailed.',
       enrollment,
     });
   } catch (err) {
@@ -231,17 +360,22 @@ router.get('/enrollments/:id', async (req, res, next) => {
       Settings.getGlobal(),
     ]);
 
+    const baseFeeInr = enrollment.internshipId?.feeInr ?? settings.feeInr;
+    const festivalDiscount = calculateDiscountedFee(baseFeeInr, settings);
+
     return res.json({
       enrollment,
       payment: sanitizePaymentForStudent(payment),
       certificate: sanitizeCertificateForStudent(certificate),
       manualReview: settings.manualReview,
-      feeInr: enrollment.internshipId?.feeInr ?? settings.feeInr,
+      feeInr: festivalDiscount.finalFee,
+      baseFeeInr: festivalDiscount.baseFee,
+      festivalDiscount,
       upiId: settings.upiId,
       upiQrUrl: settings.upiQrPath ? `/uploads/${settings.upiQrPath}` : '',
-      razorpayEnabled: true,
+      razorpayEnabled: Boolean(settings.razorpayEnabled),
       razorpayKeysConfigured: Boolean(env.razorpay.keyId && env.razorpay.keySecret),
-      razorpayKeyId: env.razorpay.keyId || '',
+      razorpayKeyId: settings.razorpayEnabled ? env.razorpay.keyId || '' : '',
     });
   } catch (err) {
     return next(err);
@@ -311,7 +445,7 @@ router.post(
       }
 
       const settings = await Settings.getGlobal();
-      if (!settings.autoInspect || settings.manualReview) {
+      if (settings.autoInspect || settings.manualReview) {
         const repoCheck = await verifyGitHubRepoExists(parsedGithub.owner, parsedGithub.repo);
         if (!repoCheck.ok) {
           return res.status(400).json({
@@ -387,6 +521,9 @@ router.post(
 
 const paymentSchema = z.object({
   utr: z.string().regex(/^\d{12}$/, 'UTR must be exactly 12 digits'),
+  paymentConsentAccepted: z.literal(true, {
+    errorMap: () => ({ message: 'Please accept the Terms, Refund Policy & Privacy Policy before submitting payment.' }),
+  }),
 });
 
 router.post(
@@ -415,6 +552,8 @@ router.post(
         student: req.user,
         utr: req.validatedBody.utr,
       });
+      payment.termsAcceptedAt = new Date();
+      await payment.save().catch(() => {});
 
       await Notification.create({
         userId: req.user._id,
@@ -425,13 +564,19 @@ router.post(
 
       await sendEmail({
         to: req.user.email,
-        subject: `Qorvexa Payment Received (UTR: ${payment.utr}) - Pending Verification`,
-        html: `
-          <p>Hello ${req.user.name},</p>
-          <p>We received your payment submission for <strong>${enrollment.internshipId.title}</strong>.</p>
-          <p><strong>UTR:</strong> ${payment.utr}<br/><strong>Amount:</strong> Rs ${payment.amount}<br/><strong>Status:</strong> Pending Verification</p>
-          <p>Once verified against our bank/UPI statement, your certificate will be issued automatically.</p>
-        `,
+        subject: `Payment received (UTR: ${payment.utr})`,
+        html: renderEmailTemplate({
+          badge: 'Payment Pending',
+          title: 'We received your UTR',
+          greeting: `Hi ${req.user.name},`,
+          intro: `Your UPI payment for <strong>${escapeHtml(enrollment.internshipId.title)}</strong> is queued for verification.`,
+          metaRows: [
+            { label: 'UTR Number', value: payment.utr },
+            { label: 'Amount', value: `Rs ${payment.amount}` },
+            { label: 'Status', value: 'Pending Verification' },
+          ],
+          note: 'Once verified, your QR-verified certificate PDF will be emailed automatically.',
+        }),
       });
 
       return res.status(201).json({
@@ -444,7 +589,17 @@ router.post(
   }
 );
 
-router.post('/enrollments/:id/razorpay/order', async (req, res, next) => {
+const razorpayOrderSchema = z.object({
+  paymentConsentAccepted: z.literal(true, {
+    errorMap: () => ({ message: 'Please accept the Terms, Refund Policy & Privacy Policy before paying.' }),
+  }),
+});
+
+router.post(
+  '/enrollments/:id/razorpay/order',
+  paymentOrderLimiter,
+  validateBody(razorpayOrderSchema),
+  async (req, res, next) => {
   try {
     const enrollment = await Enrollment.findOne({
       _id: req.params.id,
@@ -465,6 +620,13 @@ router.post('/enrollments/:id/razorpay/order', async (req, res, next) => {
     if (!enrollment.allPhasesPassed) {
       return res.status(403).json({
         error: 'Payment is locked. You must pass all 3 project phases first.',
+      });
+    }
+
+    const settings = await Settings.getGlobal();
+    if (!settings.razorpayEnabled) {
+      return res.status(403).json({
+        error: 'Online Razorpay checkout is currently disabled by the administrator. Please use manual UPI QR payment.',
       });
     }
 
@@ -518,19 +680,42 @@ router.post(
 );
 
 router.get('/enrollments/:id/offer-letter', async (req, res, next) => {
+  let claimedId = null;
   try {
-    const enrollment = await Enrollment.findOne({
+    const existing = await Enrollment.findOne({
       _id: req.params.id,
       studentId: req.user._id,
-    })
+    }).select('_id offerLetterDownloadedAt').lean();
+
+    if (!existing) {
+      return res.status(404).json({ error: 'Enrollment not found.' });
+    }
+    if (existing.offerLetterDownloadedAt) {
+      return res.status(403).json({
+        error: 'Offer letter has already been downloaded once for this internship.',
+        alreadyDownloaded: true,
+      });
+    }
+
+    // Atomic single-use claim prevents concurrent double downloads
+    const enrollment = await Enrollment.findOneAndUpdate(
+      { _id: req.params.id, studentId: req.user._id, offerLetterDownloadedAt: null },
+      { $set: { offerLetterDownloadedAt: new Date() } },
+      { new: true }
+    )
       .populate('internshipId', 'title category duration')
       .lean();
 
     if (!enrollment) {
-      return res.status(404).json({ error: 'Enrollment not found.' });
+      return res.status(403).json({
+        error: 'Offer letter has already been downloaded once for this internship.',
+        alreadyDownloaded: true,
+      });
     }
+    claimedId = enrollment._id;
 
     const settings = await Settings.getGlobal();
+    const offerRefId = `QRX-OFFER-${String(enrollment._id).slice(-8).toUpperCase()}`;
     const pdfBuffer = await generateOfferLetterPdfBuffer({
       studentName: req.user.name,
       studentEmail: req.user.email,
@@ -539,25 +724,39 @@ router.get('/enrollments/:id/offer-letter', async (req, res, next) => {
       category: enrollment.internshipId?.category || 'Technology',
       duration: enrollment.internshipId?.duration || '4 Weeks',
       enrolledAt: enrollment.createdAt,
+      offerRefId,
+      contactEmail: settings.contactEmail,
       signaturePath: settings.signaturePath,
       signatoryName: settings.signatoryName,
       signatoryTitle: settings.signatoryTitle,
     });
 
+    await Notification.create({
+      userId: req.user._id,
+      title: 'Offer Letter Downloaded',
+      message: `Your one-time Offer Letter PDF (${offerRefId}) for ${enrollment.internshipId?.title || 'your internship'} has been downloaded.`,
+      type: 'info',
+    }).catch(() => {});
+
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename="Qorvexa-Offer-Letter-${enrollment._id}.pdf"`
+      `attachment; filename="Qorvexa-Offer-Letter-${offerRefId}.pdf"`
     );
     return res.send(pdfBuffer);
   } catch (err) {
+    if (claimedId) {
+      await Enrollment.findByIdAndUpdate(claimedId, {
+        $set: { offerLetterDownloadedAt: null },
+      }).catch(() => {});
+    }
     return next(err);
   }
 });
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
-  newPassword: z.string().min(6, 'New password must be at least 6 characters'),
+  newPassword: z.string().min(8, 'New password must be at least 8 characters').max(100),
 });
 
 router.post('/change-password', validateBody(changePasswordSchema), async (req, res, next) => {
@@ -575,21 +774,16 @@ router.post('/change-password', validateBody(changePasswordSchema), async (req, 
     user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
 
+    setStudentCookie(res, user._id.toString(), user.tokenVersion);
     return res.json({ message: 'Password updated successfully.' });
   } catch (err) {
     return next(err);
   }
 });
 
-router.post('/enrollments/:id/claim-streak-reward', async (req, res, next) => {
+router.post('/enrollments/:id/claim-streak-reward', paymentOrderLimiter, async (req, res, next) => {
+  let claimedUser = null;
   try {
-    const user = await User.findById(req.user._id);
-    if (!user || !user.freeRewardUnlocked || user.freeRewardUsed) {
-      return res.status(403).json({
-        error: '340-day continuous login reward is not available or has already been claimed.',
-      });
-    }
-
     const enrollment = await Enrollment.findOne({
       _id: req.params.id,
       studentId: req.user._id,
@@ -600,26 +794,40 @@ router.post('/enrollments/:id/claim-streak-reward', async (req, res, next) => {
       return res.status(400).json({ error: 'Complete all 3 phases first before claiming your free certificate.' });
     }
 
-    const cert = await issueCertificate({
+    // Atomic single-use claim prevents concurrent double redemption
+    claimedUser = await User.findOneAndUpdate(
+      { _id: req.user._id, freeRewardUnlocked: true, freeRewardUsed: { $ne: true } },
+      { $set: { freeRewardUsed: true } },
+      { new: true }
+    );
+    if (!claimedUser) {
+      return res.status(403).json({
+        error: '340-day continuous login reward is not available or has already been claimed.',
+      });
+    }
+
+    const { certificate } = await issueCertificate({
       type: 'Complimentary',
-      studentId: user._id,
-      studentName: user.name,
-      studentEmail: user.email,
+      studentId: claimedUser._id,
+      studentName: claimedUser.name,
+      studentEmail: claimedUser.email,
       internship: enrollment.internshipId,
-      enrollment,
-      startDate: enrollment.createdAt,
-      completionDate: new Date(),
+      enrollmentId: enrollment._id,
+      startDate: enrollment.enrolledAt || enrollment.createdAt,
+      completionDate: enrollment.completedAt || new Date(),
       reasonNote: '340-Day Continuous Login Coin Reward',
     });
 
-    user.freeRewardUsed = true;
-    await user.save();
-
     return res.json({
       message: '340-Day Streak Reward claimed! Your free verified certificate is ready.',
-      certificate: sanitizeCertificateForStudent(cert),
+      certificate: sanitizeCertificateForStudent(certificate),
     });
   } catch (err) {
+    if (claimedUser) {
+      await User.findByIdAndUpdate(claimedUser._id, {
+        $set: { freeRewardUsed: false },
+      }).catch(() => {});
+    }
     return next(err);
   }
 });
@@ -664,7 +872,10 @@ router.get('/certificates/:id/download', async (req, res, next) => {
   try {
     const cert = await Certificate.findOne({
       _id: req.params.id,
-      $or: [{ studentId: req.user._id }, { studentEmail: req.user.email }],
+      $or: [
+        { studentId: req.user._id },
+        { studentId: null, studentEmail: req.user.email },
+      ],
     });
 
     if (!cert) {
@@ -690,6 +901,78 @@ router.post('/notifications/read', async (req, res, next) => {
   try {
     await Notification.updateMany({ userId: req.user._id, isRead: false }, { isRead: true });
     return res.json({ message: 'Notifications marked as read.' });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post(
+  '/email-preferences',
+  validateBody(z.object({ emailOptOut: z.boolean() })),
+  async (req, res, next) => {
+    try {
+      await User.findByIdAndUpdate(req.user._id, {
+        $set: { emailOptOut: Boolean(req.validatedBody.emailOptOut) },
+      });
+      return res.json({
+        message: req.validatedBody.emailOptOut
+          ? 'You have unsubscribed from optional Qorvexa announcement emails.'
+          : 'Optional announcement emails re-enabled.',
+        emailOptOut: Boolean(req.validatedBody.emailOptOut),
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+// Self-service Right to Erasure / Delete Account
+const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Current password is required to delete your account.'),
+  confirmDelete: z.literal(true, {
+    errorMap: () => ({ message: 'Please check the confirmation box to permanently delete your account.' }),
+  }),
+});
+
+router.delete('/account', validateBody(deleteAccountSchema), async (req, res, next) => {
+  try {
+    const { password } = req.validatedBody;
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ error: 'Account not found.' });
+    }
+    const ok = await bcrypt.compare(password, user.passwordHash);
+    if (!ok) {
+      return res.status(401).json({ error: 'Incorrect password. Account was not deleted.' });
+    }
+
+    const userEmail = user.email;
+    const userName = user.name;
+    const userId = user._id;
+
+    await Promise.all([
+      Notification.deleteMany({ userId }),
+      Enrollment.deleteMany({ studentId: userId, status: { $ne: 'Completed' } }),
+      Payment.updateMany({ studentId: userId }, { $set: { studentId: null } }),
+      Certificate.updateMany({ studentId: userId }, { $set: { studentId: null, studentEmail: '' } }),
+      User.deleteOne({ _id: userId }),
+    ]);
+
+    res.clearCookie('qorvexa_student_token', { path: '/' });
+
+    sendEmail({
+      to: userEmail,
+      subject: 'Your Qorvexa account has been deleted',
+      html: renderEmailTemplate({
+        badge: 'Account Deleted',
+        title: 'Your data has been erased',
+        greeting: `Hi ${userName},`,
+        intro: 'As requested, your Qorvexa student account and personal profile data have been permanently deleted.',
+        note: 'If you did not request this, please contact support immediately.',
+      }),
+    }).catch(() => {});
+
+    return res.json({ message: 'Your account and personal data have been permanently deleted.' });
   } catch (err) {
     return next(err);
   }

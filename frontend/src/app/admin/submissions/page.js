@@ -7,42 +7,16 @@ import { apiFetch } from '../../../lib/api';
 export default function AdminSubmissionsPage() {
   const [enrollments, setEnrollments] = useState([]);
   const [search, setSearch] = useState('');
-  const [phaseFilter, setPhaseFilter] = useState('All');
-  const [comments, setComments] = useState({});
-  const [msg, setMsg] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
 
-  async function loadSubmissions() {
-    try {
-      const d = await apiFetch('/admin/submissions');
-      setEnrollments(d.enrollments || []);
-    } catch (e) {
-      setErr(e.message);
-    }
-  }
-
   useEffect(() => {
-    loadSubmissions();
+    apiFetch('/admin/submissions')
+      .then((d) => setEnrollments(d.enrollments || []))
+      .catch((e) => setErr(e.message))
+      .finally(() => setLoading(false));
   }, []);
-
-  async function handleReview(enrollmentId, phaseNumber, action) {
-    setMsg('');
-    setErr('');
-    const key = `${enrollmentId}_${phaseNumber}`;
-    try {
-      const res = await apiFetch(
-        `/admin/submissions/${enrollmentId}/phases/${phaseNumber}/review`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ action, comment: comments[key] || '' }),
-        }
-      );
-      setMsg(res.message);
-      await loadSubmissions();
-    } catch (e) {
-      setErr(e.message);
-    }
-  }
 
   const filtered = enrollments.filter((enr) => {
     const q = search.trim().toLowerCase();
@@ -50,166 +24,169 @@ export default function AdminSubmissionsPage() {
       !q ||
       (enr.studentId?.name || '').toLowerCase().includes(q) ||
       (enr.studentId?.email || '').toLowerCase().includes(q) ||
-      (enr.internshipId?.title || '').toLowerCase().includes(q);
+      (enr.studentId?.college || '').toLowerCase().includes(q) ||
+      (enr.internshipId?.title || '').toLowerCase().includes(q) ||
+      (enr.internshipId?.category || '').toLowerCase().includes(q);
     if (!matchesSearch) return false;
-    if (phaseFilter === 'All') return true;
-    return enr.phases.some((p) => p.status === phaseFilter);
+    if (statusFilter === 'All') return true;
+    return enr.status === statusFilter;
   });
+
+  const completedCount = enrollments.filter((e) => e.status === 'Completed').length;
+  const inProgressCount = enrollments.length - completedCount;
 
   return (
     <AdminShell>
       <div className="space-y-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-          <h1 className="text-2xl font-bold">Student Enrollments &amp; Phases ({filtered.length})</h1>
-          <p className="text-sm text-slate-600 mt-0.5">
-            Phase 1 starts unlocked on enrollment. Inspect submitted GitHub links, and approve,
-            reject, or manually unlock phases.
-          </p>
+        <div className="relative overflow-hidden rounded-2xl p-6 sm:p-7 shadow-xl border border-white/15 bg-gradient-to-br from-[#0a1526] via-[#0e2a33] to-[#115e59] text-white flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="inline-block text-[10px] font-bold uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-white/15 text-cyan-200">
+              Admin-Only Overview • Auto-Approved GitHub Tracks
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              Student Enrollments ({filtered.length})
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-200 max-w-2xl">
+              Students submit valid public GitHub repository links for automatic approval.
+              Free preview access is restricted to Admin only.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span className="px-3.5 py-1.5 rounded-full bg-cyan-400/20 text-cyan-100 border border-cyan-300/30">
+              In Progress: {inProgressCount}
+            </span>
+            <span className="px-3.5 py-1.5 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">
+              Completed: {completedCount}
+            </span>
+          </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-wrap gap-3">
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap gap-3">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by student name, email, or internship..."
-            className="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-3 py-2 text-sm"
+            placeholder="Search by student name, email, college, or internship..."
+            className="flex-1 min-w-[220px] border-2 border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-cyan-600"
           />
           <select
-            value={phaseFilter}
-            onChange={(e) => setPhaseFilter(e.target.value)}
-            className="border border-slate-300 rounded-lg px-3 py-2 text-sm"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="border-2 border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-cyan-600"
           >
-            <option value="All">All Phases</option>
-            <option value="Locked">Locked</option>
-            <option value="Unlocked">Unlocked</option>
-            <option value="Pending Review">Pending Review</option>
-            <option value="Passed">Passed</option>
-            <option value="Rejected">Rejected</option>
+            <option value="All">All Enrollments</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
           </select>
         </div>
 
-        {err && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded-lg">{err}</p>}
-        {msg && <p className="text-sm text-green-700 bg-green-50 border border-green-200 p-3 rounded-lg">{msg}</p>}
-
-        {filtered.length === 0 ? (
-          <p className="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-600">
-            No matching student enrollments found.
+        {err && (
+          <p className="text-sm text-red-700 bg-red-50 border border-red-200 p-3.5 rounded-xl font-medium">
+            {err}
           </p>
+        )}
+
+        {loading ? (
+          <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
+            Loading student enrollments...
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-600">
+            No matching student enrollments found.
+          </div>
         ) : (
-          <div className="space-y-4">
-            {filtered.map((enr, idx) => (
-              <div key={enr._id} className="bg-white border border-slate-200 rounded-xl p-5 space-y-3 shadow-sm">
-                <div className="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-3">
-                  <div className="flex items-start gap-3">
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-bold shrink-0">
-                      {idx + 1}
-                    </span>
-                    <div>
-                      <p className="font-bold text-base text-slate-900">{enr.internshipId?.title}</p>
-                      <p className="text-xs text-slate-600">
-                        {enr.studentId?.name} ({enr.studentId?.email}) • {enr.studentId?.college}
-                      </p>
+          <div className="space-y-3">
+            {filtered.map((enr, idx) => {
+              const passedCount = (enr.phases || []).filter((p) => p.status === 'Passed').length;
+              const githubLinks = (enr.phases || [])
+                .map((p) => p.githubUrl)
+                .filter(Boolean);
+              const uniqueLinks = Array.from(new Set(githubLinks));
+              const pct = Math.round((passedCount / 3) * 100);
+
+              return (
+                <div
+                  key={enr._id}
+                  className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-900 text-white text-xs font-extrabold shrink-0">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-extrabold text-base text-slate-900 truncate">
+                            {enr.internshipId?.title || 'Internship'}
+                          </p>
+                          {enr.internshipId?.category && (
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-100">
+                              {enr.internshipId.category}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-700 font-medium">
+                          {enr.studentId?.name || 'Student'} ({enr.studentId?.email || '—'})
+                          {enr.studentId?.college ? ` • ${enr.studentId.college}` : ''}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Enrolled:{' '}
+                          {new Date(enr.enrolledAt || enr.createdAt).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      <span
+                        className={`text-xs px-3 py-1 rounded-full font-bold ${
+                          enr.status === 'Completed'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-sky-100 text-sky-800'
+                        }`}
+                      >
+                        {enr.status}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <div className="w-24 h-2 rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              pct === 100 ? 'bg-emerald-500' : 'bg-cyan-500'
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-bold text-slate-700">
+                          {passedCount}/3 Auto-Approved
+                        </span>
+                      </div>
                     </div>
                   </div>
-                  <span className="text-xs bg-slate-100 px-2.5 py-1 rounded-full h-fit font-semibold">
-                    {enr.status}
-                  </span>
+
+                  {uniqueLinks.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
+                        GitHub Links:
+                      </span>
+                      {uniqueLinks.map((url) => (
+                        <a
+                          key={url}
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center bg-slate-50 border border-slate-200 text-cyan-800 px-2.5 py-1 rounded-lg text-xs font-semibold hover:bg-cyan-50 hover:border-cyan-200 transition truncate max-w-full"
+                        >
+                          {url}
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
-
-                <div className="grid grid-cols-1 gap-2">
-                  {enr.phases.map((p) => {
-                    const key = `${enr._id}_${p.phaseNumber}`;
-                    return (
-                      <div key={p.phaseNumber} className="border border-slate-200 rounded-lg p-3.5 text-sm space-y-2 bg-slate-50/50">
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-slate-900">Phase {p.phaseNumber}</span>
-                          <span
-                            className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
-                              p.status === 'Passed'
-                                ? 'bg-green-100 text-green-800'
-                                : p.status === 'Rejected'
-                                ? 'bg-red-100 text-red-800'
-                                : p.status === 'Pending Review'
-                                ? 'bg-amber-100 text-amber-800'
-                                : p.status === 'Unlocked'
-                                ? 'bg-cyan-100 text-cyan-800'
-                                : 'bg-slate-200 text-slate-700'
-                            }`}
-                          >
-                            {p.status}
-                          </span>
-                        </div>
-
-                        {p.githubUrl ? (
-                          <div className="flex flex-wrap gap-4 text-xs">
-                            <a href={p.githubUrl} target="_blank" rel="noreferrer" className="inline-flex items-center bg-cyan-50 border border-cyan-200 text-cyan-800 px-2.5 py-1 rounded-md hover:bg-cyan-100 font-medium">
-                              GitHub: {p.githubUrl}
-                            </a>
-                            {p.submittedAt && (
-                              <span className="text-slate-500">
-                                Submitted: {new Date(p.submittedAt).toLocaleString()}
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <p className="text-xs text-slate-400">No GitHub link submitted yet.</p>
-                        )}
-
-                        {p.adminComment && (
-                          <p className="text-xs text-slate-600">
-                            <strong>Admin Comment:</strong> {p.adminComment}
-                          </p>
-                        )}
-
-                        <div className="flex flex-wrap gap-2 items-center pt-1">
-                          <input
-                            type="text"
-                            placeholder="Comment (required if rejecting)"
-                            value={comments[key] || ''}
-                            onChange={(e) => setComments({ ...comments, [key]: e.target.value })}
-                            className="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs"
-                          />
-                          {['Repository is private', 'Empty / starter repo only', 'Missing README'].map((preset) => (
-                            <button
-                              key={preset}
-                              type="button"
-                              onClick={() => setComments({ ...comments, [key]: preset })}
-                              className="bg-slate-100 hover:bg-cyan-50 text-slate-700 border border-slate-200 px-2 py-1 rounded text-[11px] cursor-pointer"
-                            >
-                              {preset}
-                            </button>
-                          ))}
-                          {p.status === 'Locked' && (
-                            <button
-                              type="button"
-                              onClick={() => handleReview(enr._id, p.phaseNumber, 'unlock')}
-                              className="bg-cyan-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer hover:bg-cyan-700"
-                            >
-                              Unlock Phase
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleReview(enr._id, p.phaseNumber, 'approve')}
-                            className="bg-green-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer hover:bg-green-800"
-                          >
-                            Approve Phase
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleReview(enr._id, p.phaseNumber, 'reject')}
-                            className="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer hover:bg-red-700"
-                          >
-                            Reject Phase
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

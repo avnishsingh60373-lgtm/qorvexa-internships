@@ -1,6 +1,23 @@
 import Link from 'next/link';
 import Breadcrumbs from '../../components/Breadcrumbs';
+import { API_BASE } from '../../lib/api';
 import { buildMetadata } from '../../lib/seo';
+
+export const revalidate = 30;
+
+async function getCatalogStats() {
+  try {
+    const res = await fetch(`${API_BASE}/public/settings`, { next: { revalidate: 30 } });
+    if (!res.ok) return { totalInternships: 0, totalCategories: 12 };
+    const data = await res.json();
+    return {
+      totalInternships: Number(data.totalInternships) || 0,
+      totalCategories: Number(data.totalCategories) || 12,
+    };
+  } catch {
+    return { totalInternships: 0, totalCategories: 12 };
+  }
+}
 
 export async function generateMetadata() {
   return buildMetadata({
@@ -11,7 +28,10 @@ export async function generateMetadata() {
   });
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { totalInternships, totalCategories } = await getCatalogStats();
+  const trackLabel = totalInternships > 0 ? `${Math.floor(totalInternships / 10) * 10}+` : '200+';
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <Breadcrumbs items={[{ label: 'About' }]} />
@@ -42,7 +62,7 @@ export default function AboutPage() {
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
           {[
-            { k: '62+ Tracks', v: 'Across 12 Tech Domains' },
+            { k: `${trackLabel} Tracks`, v: `Across ${totalCategories} Tech Domains` },
             { k: '3 Milestones', v: 'Sequential GitHub Phases' },
             { k: 'QR + Barcode', v: 'Instant Public Verification' },
           ].map((stat, idx) => (

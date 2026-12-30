@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="qrxAdminGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="qrxAdminInner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a1526" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0a1526" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#qrxAdminGrad)"/>
+  <rect x="24" y="24" width="464" height="464" rx="100" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="6"/>
+  <circle cx="406" cy="108" r="88" fill="#ffffff" fill-opacity="0.16"/>
+  <circle cx="96" cy="422" r="110" fill="url(#qrxAdminInner)"/>
+  <text x="256" y="346" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="286" font-weight="900" fill="#ffffff" letter-spacing="-8">A</text>
+</svg>

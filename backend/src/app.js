@@ -5,6 +5,11 @@ const cookieParser = require('cookie-parser');
 const env = require('./config/env');
 const { uploadsDir } = require('./middleware/upload');
 const { csrfTokenHandler, verifyCsrf } = require('./middleware/csrf');
+const { globalApiLimiter } = require('./middleware/rateLimit');
+const { observabilityMiddleware } = require('./middleware/observability');
+const brotliMiddleware = require('./middleware/compress');
+const wafGuard = require('./middleware/wafGuard');
+const { handleRazorpayWebhook } = require('./services/paymentGateway');
 const errorHandler = require('./middleware/errorHandler');
 
 const authRoutes = require('./routes/auth');
@@ -14,6 +19,9 @@ const adminRoutes = require('./routes/admin');
 
 const app = express();
 app.set('trust proxy', 1);
+app.use(observabilityMiddleware);
+app.use(wafGuard);
+app.use(brotliMiddleware);
 
 app.use(
   helmet({
@@ -35,7 +43,9 @@ app.use(
       ) {
         return callback(null, true);
       }
-      return callback(new Error('Not allowed by CORS'));
+      const corsErr = new Error('Not allowed by CORS');
+      corsErr.status = 403;
+      return callback(corsErr);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -43,16 +53,37 @@ app.use(
   })
 );
 
+// Razorpay webhook MUST use raw body for HMAC verification and runs outside CSRF
+app.post(
+  '/api/webhooks/razorpay',
+  globalApiLimiter,
+  express.raw({ type: 'application/json', limit: '256kb' }),
+  async (req, res, next) => {
+    try {
+      const signature = req.headers['x-razorpay-signature'];
+      const result = await handleRazorpayWebhook(req.body, signature);
+      return res.json(result);
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(cookieParser());
 
-// Serve uploaded UPI QR and signature images
-app.use('/uploads', express.static(uploadsDir));
+// Serve uploaded UPI QR and signature images (non-SVG image files only, cached 7 days)
+app.use(
+  '/uploads',
+  express.static(uploadsDir, { dotfiles: 'ignore', index: false, maxAge: '7d', etag: true })
+);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'Qorvexa Internships API' });
 });
+
+app.use('/api', globalApiLimiter);
 
 app.get('/api/csrf-token', csrfTokenHandler);
 

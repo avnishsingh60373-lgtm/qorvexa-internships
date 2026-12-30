@@ -1,6 +1,8 @@
 const express = require('express');
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const QRCode = require('qrcode');
 const { z } = require('zod');
 const { parse } = require('csv-parse/sync');
@@ -14,25 +16,34 @@ const Certificate = require('../models/Certificate');
 const Settings = require('../models/Settings');
 const Notification = require('../models/Notification');
 const AuditLog = require('../models/AuditLog');
+const EmailLog = require('../models/EmailLog');
 const BlogPost = require('../models/BlogPost');
 const ContactMessage = require('../models/ContactMessage');
-const { verifyAdmin } = require('../middleware/auth');
-const { adminLoginLimiter } = require('../middleware/rateLimit');
-const { validateBody, extractYouTubeVideoId } = require('../middleware/validate');
+const { verifyAdmin, requireMainAdmin, isAllowedAdminRole, timingSafeEqualStr } = require('../middleware/auth');
+const { adminLoginLimiter, otpLimiter } = require('../middleware/rateLimit');
+const { validateBody, extractYouTubeVideoId, githubBreaker } = require('../middleware/validate');
+const { getLatencyMetrics } = require('../middleware/observability');
 const { uploadImage, uploadCsv, verifyImageMagicBytes } = require('../middleware/upload');
 const { issueCertificate } = require('../services/certificate');
 const { generateCertificatePdfBuffer } = require('../services/pdf');
-const { sendEmail } = require('../services/email');
+const { sendEmail, escapeHtml, renderEmailTemplate } = require('../services/email');
 const { logAudit } = require('../services/audit');
 const { runPhase1Reminders } = require('../services/reminders');
 const { runDatabaseBackup, listBackups, getBackupFilePath } = require('../utils/backup');
+const { calculateDiscountedFee } = require('../utils/pricing');
+const { decryptField } = require('../utils/crypto');
 
 const router = express.Router();
 
-function setAdminCookie(res, adminId, tokenVersion = 0) {
-  const token = jwt.sign({ id: adminId, role: 'admin', tokenVersion }, env.jwtAdminSecret, {
-    expiresIn: env.adminJwtExpiresIn,
-  });
+function setAdminCookie(res, adminId, tokenVersion = 0, sessionRole = 'main', sessionEmail = '') {
+  const token = jwt.sign(
+    { id: adminId, role: 'admin', sessionRole, sessionEmail, tokenVersion },
+    env.jwtAdminSecret,
+    {
+      algorithm: 'HS256',
+      expiresIn: env.adminJwtExpiresIn,
+    }
+  );
   res.cookie('qorvexa_admin_token', token, {
     httpOnly: true,
     sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
@@ -40,6 +51,18 @@ function setAdminCookie(res, adminId, tokenVersion = 0) {
     path: '/',
     maxAge: 8 * 60 * 60 * 1000,
   });
+}
+
+function escapeRegex(value) {
+  return String(value ?? '').slice(0, 120).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function safeCsvCell(value) {
+  let str = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  return `"${str.replace(/"/g, '""')}"`;
 }
 
 function slugify(str) {
@@ -50,18 +73,105 @@ function slugify(str) {
     .replace(/^-+|-+$/g, '');
 }
 
+function hashOtp(val) {
+  return crypto.createHash('sha256').update(String(val)).digest('hex');
+}
+
+function generateAdminOtp() {
+  return String(crypto.randomInt(100000, 999999));
+}
+
+function maskEmail(email) {
+  const [local, domain] = String(email || '').split('@');
+  if (!local || !domain) return '';
+  const visible = local.length <= 2 ? local[0] : local.slice(0, 2);
+  return `${visible}${'*'.repeat(Math.max(2, Math.min(5, local.length - visible.length)))}@${domain}`;
+}
+
+function sendCoAdminLoginAlert(mainAdmin, req) {
+  const mainEmail = (mainAdmin?.email || env.adminEmail || '').trim().toLowerCase();
+  if (!mainEmail) return;
+  const ip =
+    String(req.headers['x-forwarded-for'] || req.ip || 'Unknown').split(',')[0].trim();
+  const when = new Date().toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Kolkata',
+  });
+  sendEmail({
+    to: mainEmail,
+    variant: 'admin',
+    subject: 'Security Alert: Co-Admin Signed In',
+    html: renderEmailTemplate({
+      variant: 'admin',
+      badge: 'Security Alert',
+      title: 'Co-Admin just signed in',
+      greeting: `Hi ${mainAdmin.name || 'Main Admin'},`,
+      intro: 'Your single <strong>Co-Admin</strong> logged into the Qorvexa Admin Portal.',
+      metaRows: [
+        { label: 'Co-Admin Name', value: mainAdmin.coAdminName || 'Co-Admin' },
+        { label: 'Co-Admin Gmail', value: maskEmail(mainAdmin.coAdminEmail) },
+        { label: 'Time (IST)', value: when },
+        { label: 'IP Address', value: ip },
+      ],
+      note: 'If you did not expect this login, open <strong>Admin → Settings</strong> and click <strong>Remove Co-Admin</strong> to revoke access immediately.',
+      footerText: 'Qorvexa Admin Security • Instant Login Notice',
+    }),
+  }).catch(() => {});
+}
+
 const adminLoginSchema = z.object({
   userId: z.string().min(1, 'User ID is required'),
   password: z.string().min(1, 'Password is required'),
+  email: z.string().email('Valid Gmail/email is required').optional().or(z.literal('')),
 });
 
 router.post('/login', adminLoginLimiter, validateBody(adminLoginSchema), async (req, res, next) => {
   try {
-    const { userId, password } = req.validatedBody;
+    const { userId, password, email } = req.validatedBody;
     const admin = await Admin.findOne({ userId: userId.trim() });
 
     if (!admin) {
       return res.status(401).json({ error: 'Invalid admin credentials.' });
+    }
+
+    if (!isAllowedAdminRole(admin)) {
+      await logAudit({
+        actorType: 'system',
+        actorId: admin.userId,
+        action: 'ADMIN_LOGIN_BLOCKED_ROLE',
+        targetType: 'Admin',
+        targetId: admin._id,
+        details: { role: admin.role || 'unknown' },
+        req,
+      });
+      return res.status(403).json({
+        error: 'Access denied: Only the Main Admin and the single Co-Admin can log in.',
+      });
+    }
+
+    const totalAdmins = await Admin.countDocuments();
+    if (totalAdmins > 2) {
+      const allowedDocs = await Admin.find({ role: { $in: ['main', 'co_admin'] } })
+        .sort({ createdAt: 1 })
+        .limit(2)
+        .select('_id')
+        .lean();
+      const allowedIds = new Set(allowedDocs.map((d) => String(d._id)));
+      if (!allowedIds.has(String(admin._id))) {
+        await logAudit({
+          actorType: 'system',
+          actorId: admin.userId,
+          action: 'ADMIN_LOGIN_BLOCKED_LIMIT',
+          targetType: 'Admin',
+          targetId: admin._id,
+          details: { totalAdmins },
+          req,
+        });
+        return res.status(403).json({
+          error: 'Admin limit reached (1 Main Admin + 1 Co-Admin). Additional admin logins are blocked.',
+        });
+      }
     }
 
     if (admin.isLocked()) {
@@ -86,6 +196,28 @@ router.post('/login', adminLoginLimiter, validateBody(adminLoginSchema), async (
           details: { failedAttempts: admin.failedLoginAttempts },
           req,
         });
+        const alertEmail = (admin.email || env.adminEmail || '').trim().toLowerCase();
+        if (alertEmail) {
+          const ip = String(req.headers['x-forwarded-for'] || req.ip || 'Unknown').split(',')[0].trim();
+          sendEmail({
+            to: alertEmail,
+            variant: 'admin',
+            subject: 'Security Alert: Admin Account Locked (5 Failed Attempts)',
+            html: renderEmailTemplate({
+              variant: 'admin',
+              badge: 'Lockout Alert',
+              title: 'Admin login temporarily locked',
+              greeting: `Hi ${admin.name || 'Main Admin'},`,
+              intro: 'Someone entered the wrong admin password <strong>5 times</strong>. Login is paused for 15 minutes.',
+              metaRows: [
+                { label: 'Account', value: admin.userId },
+                { label: 'IP Address', value: ip },
+                { label: 'Lock Duration', value: '15 minutes' },
+              ],
+              note: 'If this was not you, rotate your <code>ADMIN_PASSWORD</code> and re-run seed.',
+            }),
+          }).catch(() => {});
+        }
         return res.status(423).json({
           error: 'Account locked for 15 minutes after 5 consecutive failed login attempts.',
         });
@@ -98,23 +230,352 @@ router.post('/login', adminLoginLimiter, validateBody(adminLoginSchema), async (
 
     admin.failedLoginAttempts = 0;
     admin.lockUntil = null;
-    admin.lastLoginAt = new Date();
+
+    const requireOtp = admin.requireEmailOtp !== false;
+    const providedEmail = (email || '').trim().toLowerCase();
+    const mainEmail = (admin.email || env.adminEmail || '').trim().toLowerCase();
+    const coEmail = (admin.coAdminEmail || '').trim().toLowerCase();
+
+    // Determine whether this sign-in is Main Admin or the single Co-Admin
+    let sessionRole = admin.role; // 'main' (or legacy separate 'co_admin')
+    let targetEmail = mainEmail;
+    let greetingName = admin.name;
+
+    if (admin.role === 'main') {
+      if (providedEmail) {
+        if (coEmail && providedEmail === coEmail) {
+          sessionRole = 'co_admin';
+          targetEmail = coEmail;
+          greetingName = admin.coAdminName || 'Co-Admin';
+        } else if (mainEmail && providedEmail === mainEmail) {
+          sessionRole = 'main';
+          targetEmail = mainEmail;
+          greetingName = admin.name;
+        } else if (!mainEmail) {
+          // Initial first-time link for Main Admin Gmail
+          sessionRole = 'main';
+          targetEmail = providedEmail;
+          admin.email = providedEmail;
+        } else {
+          await logAudit({
+            actorType: 'system',
+            actorId: admin.userId,
+            action: 'ADMIN_LOGIN_UNAUTHORIZED_EMAIL',
+            targetType: 'Admin',
+            targetId: admin._id,
+            details: { emailMasked: maskEmail(providedEmail) },
+            req,
+          });
+          return res.status(403).json({
+            error:
+              'This Gmail is not authorized. Only the Main Admin Gmail and the single Co-Admin Gmail can log in.',
+          });
+        }
+      }
+    }
+
+    if (requireOtp) {
+      if (!targetEmail) {
+        await admin.save();
+        return res.json({
+          requiresEmailSetup: true,
+          message: 'Enter your Admin Gmail address to link and receive a 6-digit verification OTP.',
+        });
+      }
+
+      const isCoAdminSlot = admin.role === 'main' && sessionRole === 'co_admin';
+      const otp = generateAdminOtp();
+      const otpHashVal = hashOtp(otp);
+      const otpExp = new Date(Date.now() + 10 * 60 * 1000);
+
+      if (isCoAdminSlot) {
+        admin.coAdminOtpCodeHash = otpHashVal;
+        admin.coAdminOtpExpiresAt = otpExp;
+        admin.coAdminOtpAttempts = 0;
+      } else {
+        admin.otpCodeHash = otpHashVal;
+        admin.otpExpiresAt = otpExp;
+        admin.otpAttempts = 0;
+      }
+      await admin.save();
+
+      const emailResult = await sendEmail({
+        to: targetEmail,
+        subject: `${isCoAdminSlot ? 'Co-Admin' : 'Admin'} Login OTP — ${otp}`,
+        html: renderEmailTemplate({
+          variant: 'admin',
+          badge: isCoAdminSlot ? 'Co-Admin Security' : 'Admin Security',
+          title: isCoAdminSlot ? 'Co-Admin sign-in code' : 'Admin sign-in code',
+          greeting: `Hi ${greetingName},`,
+          intro: `Enter this code to access Qorvexa as <strong>${isCoAdminSlot ? 'Co-Admin' : 'Main Admin'}</strong>:`,
+          otpCode: otp,
+          note: 'Expires in <strong>10 minutes</strong>. Not you? Contact the Main Admin immediately.',
+          footerText: 'Qorvexa Admin Portal • 2-Step Verification',
+        }),
+      });
+
+      await logAudit({
+        actorType: 'admin',
+        actorId: admin.userId,
+        action: isCoAdminSlot ? 'CO_ADMIN_OTP_SENT' : 'ADMIN_OTP_SENT',
+        targetType: 'Admin',
+        targetId: admin._id,
+        details: {
+          sessionRole,
+          emailMasked: maskEmail(targetEmail),
+          smtpConfigured: Boolean(emailResult.smtpConfigured),
+        },
+        req,
+      });
+
+      if (emailResult.smtpConfigured && !emailResult.sent) {
+        if (isCoAdminSlot) {
+          admin.coAdminOtpCodeHash = null;
+          admin.coAdminOtpExpiresAt = null;
+        } else {
+          admin.otpCodeHash = null;
+          admin.otpExpiresAt = null;
+        }
+        await admin.save();
+        return res.status(502).json({
+          error: 'Could not send Admin OTP email. Gmail rejected SMTP login — verify your 16-char App Password in .env and restart the backend.',
+        });
+      }
+
+      const response = {
+        requiresOtp: true,
+        sessionRole,
+        emailMasked: maskEmail(targetEmail),
+        message: `A 6-digit ${isCoAdminSlot ? 'Co-Admin' : 'Main Admin'} OTP has been sent to ${maskEmail(targetEmail)}.`,
+      };
+      if (!emailResult.smtpConfigured && env.nodeEnv !== 'production') {
+        response.devOtp = otp;
+        response.devOtpNotice = 'SMTP is not configured in .env — use this development OTP.';
+        console.log(`[DEV ${isCoAdminSlot ? 'CO-ADMIN' : 'ADMIN'} OTP] ${targetEmail} => ${otp}`);
+      }
+      return res.json(response);
+    }
+
+    const isCoAdminSlot = admin.role === 'main' && sessionRole === 'co_admin';
+    if (isCoAdminSlot) {
+      admin.coAdminLastLoginAt = new Date();
+    } else {
+      admin.lastLoginAt = new Date();
+    }
     await admin.save();
 
-    setAdminCookie(res, admin._id.toString(), admin.tokenVersion || 0);
+    setAdminCookie(
+      res,
+      admin._id.toString(),
+      isCoAdminSlot ? admin.coAdminTokenVersion || 0 : admin.tokenVersion || 0,
+      sessionRole,
+      targetEmail
+    );
     await logAudit({
       actorType: 'admin',
       actorId: admin.userId,
-      action: 'ADMIN_LOGIN',
+      action: isCoAdminSlot ? 'CO_ADMIN_LOGIN' : 'ADMIN_LOGIN',
       targetType: 'Admin',
       targetId: admin._id,
+      details: { sessionRole, emailMasked: maskEmail(targetEmail) },
       req,
     });
 
+    if (isCoAdminSlot) {
+      sendCoAdminLoginAlert(admin, req);
+    }
+
     return res.json({
-      message: 'Admin logged in successfully.',
-      admin: { userId: admin.userId, name: admin.name },
+      message: `${isCoAdminSlot ? 'Co-Admin' : 'Admin'} logged in successfully.`,
+      admin: { userId: admin.userId, name: greetingName, role: sessionRole, email: targetEmail },
     });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const adminVerifyOtpSchema = z.object({
+  userId: z.string().min(1, 'User ID is required'),
+  otp: z.string().regex(/^\d{6}$/, 'OTP must be exactly 6 digits'),
+  email: z.string().email('Valid Gmail/email is required').optional().or(z.literal('')),
+});
+
+router.post('/verify-otp', otpLimiter, validateBody(adminVerifyOtpSchema), async (req, res, next) => {
+  try {
+    const { userId, otp, email } = req.validatedBody;
+    const admin = await Admin.findOne({ userId: userId.trim() });
+    if (!admin) {
+      return res.status(401).json({ error: 'Invalid admin session.' });
+    }
+    if (!isAllowedAdminRole(admin)) {
+      return res.status(403).json({
+        error: 'Access denied: Only the Main Admin and the single Co-Admin can log in.',
+      });
+    }
+
+    const providedEmail = (email || '').trim().toLowerCase();
+    const coEmail = (admin.coAdminEmail || '').trim().toLowerCase();
+    const isCoAdminSlot = Boolean(admin.role === 'main' && coEmail && providedEmail && providedEmail === coEmail);
+
+    const hashField = isCoAdminSlot ? 'coAdminOtpCodeHash' : 'otpCodeHash';
+    const expiresField = isCoAdminSlot ? 'coAdminOtpExpiresAt' : 'otpExpiresAt';
+    const attemptsField = isCoAdminSlot ? 'coAdminOtpAttempts' : 'otpAttempts';
+
+    const storedHash = admin[hashField];
+    const storedExpires = admin[expiresField];
+    const storedAttempts = admin[attemptsField] || 0;
+
+    if (!storedHash || !storedExpires || storedExpires.getTime() < Date.now()) {
+      return res.status(400).json({ error: 'OTP has expired. Please request a new OTP.' });
+    }
+    if (storedAttempts >= 5) {
+      await Admin.updateOne(
+        { _id: admin._id },
+        { $set: { [hashField]: null, [expiresField]: null } }
+      );
+      return res.status(429).json({ error: 'Too many invalid OTP attempts. Please sign in again to get a new code.' });
+    }
+    const otpHash = hashOtp(otp);
+    if (!timingSafeEqualStr(otpHash, storedHash)) {
+      const bumped = await Admin.findByIdAndUpdate(
+        admin._id,
+        { $inc: { [attemptsField]: 1 } },
+        { new: true }
+      );
+      const count = bumped ? bumped[attemptsField] || 0 : storedAttempts + 1;
+      if (count >= 5) {
+        await Admin.updateOne(
+          { _id: admin._id },
+          { $set: { [hashField]: null, [expiresField]: null } }
+        );
+        return res.status(429).json({ error: 'OTP locked after 5 failed attempts. Please sign in again.' });
+      }
+      return res.status(400).json({ error: `Invalid OTP code. (${Math.max(0, 5 - count)} attempt(s) left)` });
+    }
+
+    // Atomic single-use OTP claim
+    const setPayload = isCoAdminSlot
+      ? {
+          coAdminVerified: true,
+          coAdminOtpCodeHash: null,
+          coAdminOtpExpiresAt: null,
+          coAdminOtpAttempts: 0,
+          coAdminLastLoginAt: new Date(),
+        }
+      : {
+          isEmailVerified: true,
+          otpCodeHash: null,
+          otpExpiresAt: null,
+          otpAttempts: 0,
+          lastLoginAt: new Date(),
+        };
+
+    const verifiedAdmin = await Admin.findOneAndUpdate(
+      {
+        _id: admin._id,
+        [hashField]: otpHash,
+        [expiresField]: { $gt: new Date() },
+      },
+      { $set: setPayload },
+      { new: true }
+    );
+    if (!verifiedAdmin) {
+      return res.status(400).json({ error: 'OTP has already been used or expired.' });
+    }
+
+    const sessionRole = isCoAdminSlot ? 'co_admin' : verifiedAdmin.role;
+    const sessionEmail = isCoAdminSlot ? verifiedAdmin.coAdminEmail : verifiedAdmin.email;
+    const sessionName = isCoAdminSlot ? verifiedAdmin.coAdminName || 'Co-Admin' : verifiedAdmin.name;
+    const tokenVer = isCoAdminSlot ? verifiedAdmin.coAdminTokenVersion || 0 : verifiedAdmin.tokenVersion || 0;
+
+    setAdminCookie(res, verifiedAdmin._id.toString(), tokenVer, sessionRole, sessionEmail || '');
+    await logAudit({
+      actorType: 'admin',
+      actorId: verifiedAdmin.userId,
+      action: isCoAdminSlot ? 'CO_ADMIN_LOGIN_OTP_VERIFIED' : 'ADMIN_LOGIN_OTP_VERIFIED',
+      targetType: 'Admin',
+      targetId: verifiedAdmin._id,
+      details: { sessionRole, emailMasked: maskEmail(sessionEmail) },
+      req,
+    });
+
+    if (isCoAdminSlot) {
+      sendCoAdminLoginAlert(verifiedAdmin, req);
+    }
+
+    return res.json({
+      message: `${isCoAdminSlot ? 'Co-Admin' : 'Main Admin'} verified and logged in successfully.`,
+      admin: {
+        userId: verifiedAdmin.userId,
+        name: sessionName,
+        role: sessionRole,
+        email: sessionEmail || '',
+        isEmailVerified: true,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const adminResendOtpSchema = z.object({
+  userId: z.string().min(1, 'User ID is required'),
+  email: z.string().email('Valid Gmail/email is required').optional().or(z.literal('')),
+});
+
+router.post('/resend-otp', otpLimiter, validateBody(adminResendOtpSchema), async (req, res, next) => {
+  try {
+    const admin = await Admin.findOne({ userId: req.validatedBody.userId.trim() });
+    const genericRes = {
+      message: 'If your admin account has a pending verification, a new 6-digit OTP has been sent.',
+    };
+    const providedEmail = (req.validatedBody.email || '').trim().toLowerCase();
+    const isCoAdminSlot = Boolean(
+      admin && admin.role === 'main' && admin.coAdminEmail && providedEmail && providedEmail === admin.coAdminEmail.toLowerCase()
+    );
+    const targetEmail = isCoAdminSlot ? admin?.coAdminEmail : admin?.email;
+    const hashField = isCoAdminSlot ? 'coAdminOtpCodeHash' : 'otpCodeHash';
+    const expiresField = isCoAdminSlot ? 'coAdminOtpExpiresAt' : 'otpExpiresAt';
+    const attemptsField = isCoAdminSlot ? 'coAdminOtpAttempts' : 'otpAttempts';
+
+    if (admin && targetEmail && admin[hashField]) {
+      const remainingMs = admin[expiresField] ? admin[expiresField].getTime() - Date.now() : 0;
+      if (remainingMs > 9 * 60 * 1000) {
+        return res.json(genericRes);
+      }
+      const otp = generateAdminOtp();
+      admin[hashField] = hashOtp(otp);
+      admin[expiresField] = new Date(Date.now() + 10 * 60 * 1000);
+      if (remainingMs <= 0) {
+        admin[attemptsField] = 0;
+      }
+      await admin.save();
+
+      const emailResult = await sendEmail({
+        to: targetEmail,
+        subject: `New ${isCoAdminSlot ? 'Co-Admin' : 'Admin'} OTP — ${otp}`,
+        html: renderEmailTemplate({
+          variant: 'admin',
+          badge: isCoAdminSlot ? 'New Co-Admin OTP' : 'New Admin OTP',
+          title: 'Your fresh sign-in code',
+          intro: `Enter this 6-digit code to sign in as <strong>${isCoAdminSlot ? 'Co-Admin' : 'Main Admin'}</strong>:`,
+          otpCode: otp,
+          note: 'Expires in <strong>10 minutes</strong>. Previous codes are invalid.',
+          footerText: 'Qorvexa Admin Portal • 2-Step Verification',
+        }),
+      });
+      if (emailResult.smtpConfigured && !emailResult.sent) {
+        return res.status(502).json({
+          error: 'Could not resend Admin OTP email. Gmail rejected SMTP login — verify your App Password in .env.',
+        });
+      }
+      if (!emailResult.smtpConfigured && env.nodeEnv !== 'production') {
+        genericRes.devOtp = otp;
+        genericRes.devOtpNotice = 'SMTP is not configured in .env — use this development OTP.';
+        console.log(`[DEV ${isCoAdminSlot ? 'CO-ADMIN' : 'ADMIN'} OTP RESEND] ${targetEmail} => ${otp}`);
+      }
+    }
+    return res.json(genericRes);
   } catch (err) {
     return next(err);
   }
@@ -123,23 +584,54 @@ router.post('/login', adminLoginLimiter, validateBody(adminLoginSchema), async (
 // Every route below requires the admin JWT
 router.use(verifyAdmin);
 
-router.post('/logout', (req, res) => {
+router.param('id', (req, res, next, val) => {
+  if (!mongoose.isValidObjectId(val)) {
+    return res.status(400).json({ error: 'Invalid resource ID.' });
+  }
+  return next();
+});
+router.param('enrollmentId', (req, res, next, val) => {
+  if (!mongoose.isValidObjectId(val)) {
+    return res.status(400).json({ error: 'Invalid enrollment ID.' });
+  }
+  return next();
+});
+
+router.post('/logout', async (req, res) => {
+  try {
+    const incField =
+      req.admin?.role === 'co_admin' ? { coAdminTokenVersion: 1 } : { tokenVersion: 1 };
+    if (req.admin?._id) {
+      await Admin.findByIdAndUpdate(req.admin._id, { $inc: incField });
+    }
+  } catch {
+    // Still clear the browser cookie even if DB bump fails
+  }
   res.clearCookie('qorvexa_admin_token', { path: '/' });
-  return res.json({ message: 'Admin logged out.' });
+  return res.json({ message: 'Admin logged out and session revoked.' });
 });
 
 router.post('/logout-all', async (req, res, next) => {
   try {
-    await Admin.findByIdAndUpdate(req.admin._id, { $inc: { tokenVersion: 1 } });
+    const incFields =
+      req.admin.role === 'main'
+        ? { tokenVersion: 1, coAdminTokenVersion: 1 }
+        : { coAdminTokenVersion: 1 };
+    await Admin.findByIdAndUpdate(req.admin._id, { $inc: incFields });
     await logAudit({
       actorId: req.admin.userId,
-      action: 'LOGOUT_ALL_ADMIN_SESSIONS',
+      action: req.admin.role === 'main' ? 'LOGOUT_ALL_ADMIN_SESSIONS' : 'LOGOUT_ALL_CO_ADMIN_SESSIONS',
       targetType: 'Admin',
       targetId: req.admin._id,
       req,
     });
     res.clearCookie('qorvexa_admin_token', { path: '/' });
-    return res.json({ message: 'All admin sessions invalidated.' });
+    return res.json({
+      message:
+        req.admin.role === 'main'
+          ? 'All Main Admin and Co-Admin sessions invalidated.'
+          : 'All Co-Admin sessions invalidated.',
+    });
   } catch (err) {
     return next(err);
   }
@@ -155,6 +647,216 @@ router.get('/me', async (req, res, next) => {
     return res.json({
       admin: req.admin,
       counts: { pendingSubmissions, pendingPayments, pendingMessages },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const adminEmailSchema = z.object({
+  email: z.string().email('Valid Gmail/email address is required'),
+  currentPassword: z.string().min(1, 'Current admin password is required'),
+  requireEmailOtp: z.boolean().optional().default(true),
+});
+
+router.put('/security-email', requireMainAdmin, validateBody(adminEmailSchema), async (req, res, next) => {
+  try {
+    const { email, currentPassword, requireEmailOtp } = req.validatedBody;
+    const admin = await Admin.findById(req.admin._id);
+    if (!admin) return res.status(404).json({ error: 'Admin account not found.' });
+    const passwordOk = await bcrypt.compare(currentPassword, admin.passwordHash);
+    if (!passwordOk) {
+      return res.status(401).json({ error: 'Current admin password is incorrect.' });
+    }
+    admin.email = email.trim().toLowerCase();
+    admin.requireEmailOtp = Boolean(requireEmailOtp);
+    await admin.save();
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'UPDATE_ADMIN_EMAIL',
+      targetType: 'Admin',
+      targetId: admin._id,
+      details: { emailMasked: maskEmail(admin.email), requireEmailOtp: admin.requireEmailOtp },
+      req,
+    });
+    return res.json({
+      message: 'Admin Gmail verification settings updated.',
+      email: admin.email,
+      requireEmailOtp: admin.requireEmailOtp,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- ADMIN TEAM (HARD CAP: 1 MAIN ADMIN + 1 CO-ADMIN GMAIL = 2 TOTAL) ---
+const createCoAdminSchema = z.object({
+  name: z.string().trim().min(2, 'Full name is required').max(80),
+  email: z.string().trim().email('Valid Gmail/email address is required'),
+});
+
+router.get('/team', async (req, res, next) => {
+  try {
+    const mainDoc = await Admin.findOne({ role: 'main' })
+      .select(
+        'userId name role email isEmailVerified lastLoginAt createdAt coAdminEmail coAdminName coAdminVerified coAdminLastLoginAt coAdminCreatedAt'
+      )
+      .lean();
+    const hasCoAdmin = Boolean(mainDoc && mainDoc.coAdminEmail);
+    const usedSlots = (mainDoc ? 1 : 0) + (hasCoAdmin ? 1 : 0);
+
+    return res.json({
+      maxAdmins: 2,
+      maxCoAdmins: 1,
+      usedSlots,
+      sharedUserId: mainDoc ? mainDoc.userId : env.adminUserId,
+      canCreateCoAdmin: req.admin.role === 'main' && !hasCoAdmin,
+      currentRole: req.admin.role,
+      mainAdmin: mainDoc
+        ? {
+            userId: mainDoc.userId,
+            name: mainDoc.name,
+            role: 'main',
+            emailMasked: maskEmail(mainDoc.email),
+            isEmailVerified: Boolean(mainDoc.isEmailVerified),
+            lastLoginAt: mainDoc.lastLoginAt,
+            createdAt: mainDoc.createdAt,
+          }
+        : null,
+      coAdmin: hasCoAdmin
+        ? {
+            userId: mainDoc.userId,
+            name: mainDoc.coAdminName || 'Co-Admin',
+            role: 'co_admin',
+            emailMasked: maskEmail(mainDoc.coAdminEmail),
+            isEmailVerified: Boolean(mainDoc.coAdminVerified),
+            lastLoginAt: mainDoc.coAdminLastLoginAt,
+            createdAt: mainDoc.coAdminCreatedAt,
+          }
+        : null,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/co-admin', requireMainAdmin, validateBody(createCoAdminSchema), async (req, res, next) => {
+  try {
+    const { name, email } = req.validatedBody;
+    const normalizedEmail = email.toLowerCase();
+
+    const mainAdmin = await Admin.findOne({ role: 'main' });
+    if (!mainAdmin) {
+      return res.status(404).json({ error: 'Main Admin account not found.' });
+    }
+    if (mainAdmin.email && normalizedEmail === mainAdmin.email.toLowerCase()) {
+      return res.status(400).json({ error: 'Co-Admin Gmail must be different from the Main Admin Gmail.' });
+    }
+
+    // Atomic single-slot claim: only succeeds if coAdminEmail is currently empty
+    const updated = await Admin.findOneAndUpdate(
+      { _id: mainAdmin._id, $or: [{ coAdminEmail: '' }, { coAdminEmail: null }, { coAdminEmail: { $exists: false } }] },
+      {
+        $set: {
+          coAdminEmail: normalizedEmail,
+          coAdminName: name,
+          coAdminVerified: false,
+          coAdminOtpCodeHash: null,
+          coAdminOtpExpiresAt: null,
+          coAdminOtpAttempts: 0,
+          coAdminCreatedAt: new Date(),
+        },
+        $inc: { coAdminTokenVersion: 1 },
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      return res.status(409).json({
+        error: 'Limit reached: only 1 Co-Admin Gmail is allowed (2 total admins max). Remove the existing Co-Admin first to replace it.',
+      });
+    }
+
+    await logAudit({
+      actorType: 'admin',
+      actorId: req.admin.userId,
+      action: 'CO_ADMIN_EMAIL_ADDED',
+      targetType: 'Admin',
+      targetId: updated._id,
+      details: { coAdminName: name, emailMasked: maskEmail(normalizedEmail) },
+      req,
+    });
+
+    const loginUrl = `${env.frontendUrl || 'http://localhost:3000'}/admin/login`;
+    await sendEmail({
+      to: normalizedEmail,
+      subject: 'Your Qorvexa Co-Admin Access is Ready',
+      html: renderEmailTemplate({
+        variant: 'admin',
+        badge: 'Co-Admin Access',
+        title: 'You are now the Co-Admin',
+        greeting: `Hi ${name},`,
+        intro: 'The Main Admin added your Gmail as the single <strong>Co-Admin</strong> for Qorvexa.',
+        details: [
+          { label: 'Login User ID', value: updated.userId },
+          { label: 'Your Gmail', value: normalizedEmail },
+          { label: 'Role', value: 'Co-Admin (OTP Required)' },
+        ],
+        ctaLabel: 'Open Admin Login',
+        ctaUrl: loginUrl,
+        note: 'Use the shared Admin User ID & Password along with your Gmail above. Your 6-digit OTP will be sent here.',
+        footerText: 'Qorvexa Admin Portal • Strictly 1 Main Admin + 1 Co-Admin',
+      }),
+    }).catch(() => {});
+
+    return res.status(201).json({
+      message: 'Co-Admin Gmail added! Admin team limit is now full (2/2).',
+      coAdmin: {
+        userId: updated.userId,
+        name: updated.coAdminName,
+        role: 'co_admin',
+        emailMasked: maskEmail(updated.coAdminEmail),
+        isEmailVerified: false,
+        createdAt: updated.coAdminCreatedAt,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/co-admin', requireMainAdmin, async (req, res, next) => {
+  try {
+    const mainAdmin = await Admin.findOne({ role: 'main' });
+    if (!mainAdmin || !mainAdmin.coAdminEmail) {
+      return res.status(404).json({ error: 'No Co-Admin Gmail is currently configured.' });
+    }
+    const oldMasked = maskEmail(mainAdmin.coAdminEmail);
+    await Admin.findByIdAndUpdate(mainAdmin._id, {
+      $set: {
+        coAdminEmail: '',
+        coAdminName: '',
+        coAdminVerified: false,
+        coAdminOtpCodeHash: null,
+        coAdminOtpExpiresAt: null,
+        coAdminOtpAttempts: 0,
+        coAdminLastLoginAt: null,
+        coAdminCreatedAt: null,
+      },
+      $inc: { coAdminTokenVersion: 1 },
+    });
+    await logAudit({
+      actorType: 'admin',
+      actorId: req.admin.userId,
+      action: 'CO_ADMIN_REMOVED',
+      targetType: 'Admin',
+      targetId: mainAdmin._id,
+      details: { emailMasked: oldMasked },
+      req,
+    });
+    return res.json({
+      message: `Co-Admin (${oldMasked}) removed and logged out immediately. The single Co-Admin slot is now open.`,
     });
   } catch (err) {
     return next(err);
@@ -189,6 +891,7 @@ router.get('/students', async (req, res, next) => {
 
     const students = users.map((u) => ({
       ...u,
+      phone: decryptField(u.phone),
       enrollmentsCount: enrollMap.get(String(u._id)) || 0,
       certificatesCount: certMap.get(String(u._id)) || 0,
     }));
@@ -215,13 +918,13 @@ router.get('/students/export', async (_req, res, next) => {
     const enrollMap = new Map(enrollCounts.map((e) => [String(e._id), e.count]));
     const certMap = new Map(certCounts.map((c) => [String(c._id), c.count]));
 
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = safeCsvCell;
     const header = ['Name', 'Email', 'Phone', 'College', 'Verified', 'Enrollments', 'Certificates', 'Joined'];
     const rows = users.map((u) =>
       [
         esc(u.name),
         esc(u.email),
-        esc(u.phone),
+        esc(decryptField(u.phone)),
         esc(u.college),
         esc(u.isEmailVerified ? 'Yes' : 'No'),
         esc(enrollMap.get(String(u._id)) || 0),
@@ -319,8 +1022,8 @@ router.get('/dashboard', async (_req, res, next) => {
       User.countDocuments(),
       User.countDocuments({ isEmailVerified: true }),
       Enrollment.countDocuments(),
-      Enrollment.countDocuments({ 'phase1.status': 'passed' }),
-      Enrollment.countDocuments({ 'phase2.status': 'passed' }),
+      Enrollment.countDocuments({ phases: { $elemMatch: { phaseNumber: 1, status: 'Passed' } } }),
+      Enrollment.countDocuments({ phases: { $elemMatch: { phaseNumber: 2, status: 'Passed' } } }),
       Enrollment.countDocuments({ allPhasesPassed: true }),
       Payment.countDocuments({ status: 'Pending' }),
       Payment.countDocuments({ status: { $in: ['Verified', 'Certificate Issued'] } }),
@@ -408,7 +1111,7 @@ router.get('/dashboard', async (_req, res, next) => {
       },
       health: {
         mongoConnected: User.db.readyState === 1,
-        smtpConfigured: Boolean(env.smtp?.host && env.smtp?.user),
+        smtpConfigured: Boolean(env.smtp?.host && env.smtp?.user && env.smtp?.pass),
         razorpayConfigured: Boolean(env.razorpay?.keyId && env.razorpay?.keySecret),
         autoInspect: settingsDoc?.autoInspect !== false,
         lastBackupAt: listBackups()[0]?.updatedAt || null,
@@ -579,7 +1282,7 @@ router.delete('/internships/:id', async (req, res, next) => {
 router.get('/internships/export-csv', async (_req, res, next) => {
   try {
     const items = await Internship.find().sort({ category: 1, title: 1 }).lean();
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = safeCsvCell;
     const header = [
       'slug', 'title', 'category', 'duration', 'level', 'isActive', 'description',
       'phase1Title', 'phase1Question', 'phase1Task', 'phase1YoutubeHindi', 'phase1YoutubeEnglish',
@@ -611,8 +1314,16 @@ router.post('/internships/import-csv', uploadCsv.single('file'), async (req, res
     if (!req.file) {
       return res.status(400).json({ error: 'CSV file is required.' });
     }
+    const UNSAFE_CSV_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
     const records = parse(req.file.buffer.toString('utf8'), {
-      columns: true,
+      columns: (header) =>
+        header.map((col) => {
+          const clean = String(col || '').trim();
+          if (UNSAFE_CSV_KEYS.has(clean)) {
+            throw Object.assign(new Error(`Disallowed CSV column name: "${clean}"`), { status: 400 });
+          }
+          return clean;
+        }),
       skip_empty_lines: true,
       trim: true,
     });
@@ -628,6 +1339,16 @@ router.post('/internships/import-csv', uploadCsv.single('file'), async (req, res
     for (let i = 0; i < records.length; i += 1) {
       const row = records[i];
       try {
+        [1, 2, 3].forEach((num) => {
+          const hUrl = row[`phase${num}YoutubeHindi`];
+          const eUrl = row[`phase${num}YoutubeEnglish`];
+          if (hUrl && !extractYouTubeVideoId(hUrl)) {
+            throw new Error(`Invalid phase${num}YoutubeHindi URL`);
+          }
+          if (eUrl && !extractYouTubeVideoId(eUrl)) {
+            throw new Error(`Invalid phase${num}YoutubeEnglish URL`);
+          }
+        });
         const existing = row.slug ? await Internship.findOne({ slug: row.slug.trim() }) : null;
         if (existing) {
           if (row.title) existing.title = row.title;
@@ -803,8 +1524,16 @@ router.post(
 
       await sendEmail({
         to: enrollment.studentId.email,
-        subject: `Phase ${phaseNumber} ${phase.status} - ${enrollment.internshipId.title}`,
-        html: `<p>Hello ${enrollment.studentId.name},</p><p>Your Phase ${phaseNumber} status for <strong>${enrollment.internshipId.title}</strong> is now <strong>${phase.status}</strong>.</p>${comment ? `<p><strong>Admin Comment:</strong> ${comment}</p>` : ''}`,
+        subject: `Phase ${phaseNumber} ${phase.status} — ${enrollment.internshipId.title}`,
+        html: renderEmailTemplate({
+          badge: `Phase ${phaseNumber}`,
+          title: `Phase ${phaseNumber}: ${phase.status}`,
+          greeting: `Hi ${enrollment.studentId.name},`,
+          intro: `Update for <strong>${escapeHtml(enrollment.internshipId.title)}</strong>.`,
+          metaRows: comment ? [{ label: 'Note', value: comment }] : [],
+          ctaLabel: 'Open Dashboard →',
+          ctaUrl: `${env.frontendUrl.replace(/\/$/, '')}/dashboard`,
+        }),
       });
 
       await logAudit({
@@ -829,7 +1558,10 @@ router.get('/payments', async (req, res, next) => {
     const { status = '', utr = '' } = req.query;
     const filter = {};
     if (status && status !== 'All') filter.status = String(status);
-    if (utr && String(utr).trim()) filter.utr = { $regex: String(utr).trim(), $options: 'i' };
+    if (utr && String(utr).trim()) {
+      const safeUtr = escapeRegex(String(utr).trim());
+      filter.utr = { $regex: safeUtr, $options: 'i' };
+    }
 
     const payments = await Payment.find(filter)
       .populate('studentId', 'name email phone college')
@@ -845,7 +1577,7 @@ router.get('/payments', async (req, res, next) => {
     if (!status || status === 'All' || status === 'Certificate Issued') {
       const freeFilter = { type: 'Complimentary' };
       if (utr && String(utr).trim()) {
-        const q = String(utr).trim();
+        const q = escapeRegex(String(utr).trim());
         freeFilter.$or = [
           { certificateNumber: { $regex: q, $options: 'i' } },
           { studentName: { $regex: q, $options: 'i' } },
@@ -894,7 +1626,7 @@ router.get('/payments/export-csv', async (_req, res, next) => {
           p.status,
           p.createdAt ? new Date(p.createdAt).toISOString() : '',
           p.verifiedAt ? new Date(p.verifiedAt).toISOString() : '',
-        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
+        ].map((v) => safeCsvCell(v));
         return cols.join(',');
       })
       .join('\n');
@@ -909,20 +1641,28 @@ router.get('/payments/export-csv', async (_req, res, next) => {
 
 router.post('/payments/:id/approve', async (req, res, next) => {
   try {
-    const payment = await Payment.findById(req.params.id)
+    // Atomic claim prevents double-approval race conditions (10039/10040)
+    const claimed = await Payment.findOneAndUpdate(
+      { _id: req.params.id, status: 'Pending' },
+      {
+        $set: {
+          status: 'Verified',
+          verifiedBy: req.admin.userId,
+          verifiedAt: new Date(),
+        },
+      },
+      { new: true }
+    );
+    if (!claimed) {
+      const existing = await Payment.findById(req.params.id).select('status').lean();
+      if (!existing) return res.status(404).json({ error: 'Payment not found.' });
+      return res.status(400).json({ error: `Payment is already ${existing.status}.` });
+    }
+
+    const payment = await Payment.findById(claimed._id)
       .populate('studentId')
       .populate('internshipId')
       .populate('enrollmentId');
-
-    if (!payment) return res.status(404).json({ error: 'Payment not found.' });
-    if (payment.status !== 'Pending') {
-      return res.status(400).json({ error: `Payment is already ${payment.status}.` });
-    }
-
-    payment.status = 'Verified';
-    payment.verifiedBy = req.admin.userId;
-    payment.verifiedAt = new Date();
-    await payment.save();
 
     await Notification.create({
       userId: payment.studentId._id,
@@ -1003,8 +1743,19 @@ router.post('/payments/:id/reject', validateBody(rejectPaymentSchema), async (re
 
     await sendEmail({
       to: payment.studentId.email,
-      subject: `Payment Rejected (UTR: ${payment.utr}) - Qorvexa Internships`,
-      html: `<p>Hello ${payment.studentId.name},</p><p>Your payment submission (UTR: ${payment.utr}) for <strong>${payment.internshipId.title}</strong> was rejected.</p><p><strong>Reason:</strong> ${payment.rejectionReason}</p><p>You may submit a valid UTR from your dashboard.</p>`,
+      subject: `Payment rejected (UTR: ${payment.utr})`,
+      html: renderEmailTemplate({
+        badge: 'Action Needed',
+        title: 'Payment could not be verified',
+        greeting: `Hi ${payment.studentId.name},`,
+        intro: `Your submission for <strong>${escapeHtml(payment.internshipId.title)}</strong> was rejected.`,
+        metaRows: [
+          { label: 'UTR Number', value: payment.utr },
+          { label: 'Reason', value: payment.rejectionReason },
+        ],
+        ctaLabel: 'Resubmit UTR →',
+        ctaUrl: `${env.frontendUrl.replace(/\/$/, '')}/dashboard`,
+      }),
     });
 
     await logAudit({
@@ -1030,7 +1781,7 @@ router.get('/certificates', async (req, res, next) => {
     if (type && type !== 'All') filter.type = String(type);
     if (status && status !== 'All') filter.status = String(status);
     if (search && String(search).trim()) {
-      const q = String(search).trim();
+      const q = String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.$or = [
         { certificateNumber: { $regex: q, $options: 'i' } },
         { studentName: { $regex: q, $options: 'i' } },
@@ -1075,9 +1826,8 @@ router.post('/free-certificates', validateBody(freeCertSchema), async (req, res,
 
     const start = new Date(startDate);
     const completion = new Date(completionDate);
-    const now = new Date();
-    // Allow today's date up to end of current day
-    const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    // Allow today's date across IST/UTC timezone differences
+    const endOfToday = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     if (Number.isNaN(start.getTime()) || Number.isNaN(completion.getTime())) {
       return res.status(400).json({ error: 'Invalid start or completion date.' });
@@ -1186,7 +1936,11 @@ router.post('/certificates/:id/revoke', validateBody(revokeSchema), async (req, 
   }
 });
 
-router.post('/certificates/:id/reissue', async (req, res, next) => {
+const reissueSchema = z.object({
+  reasonNote: z.string().max(300).optional().default(''),
+});
+
+router.post('/certificates/:id/reissue', validateBody(reissueSchema), async (req, res, next) => {
   try {
     const oldCert = await Certificate.findById(req.params.id);
     if (!oldCert) return res.status(404).json({ error: 'Certificate not found.' });
@@ -1211,7 +1965,7 @@ router.post('/certificates/:id/reissue', async (req, res, next) => {
       paymentId: oldCert.paymentId,
       startDate: oldCert.startDate,
       completionDate: oldCert.completionDate,
-      reasonNote: req.body?.reasonNote || `Reissued from ${oldCert.certificateNumber}`,
+      reasonNote: req.validatedBody.reasonNote || `Reissued from ${oldCert.certificateNumber}`,
       issuedByAdmin: req.admin.userId,
       reissuedFrom: oldCert._id,
       sendMail: true,
@@ -1477,7 +2231,7 @@ router.delete('/blogs/:id', async (req, res, next) => {
 router.get('/audit-logs/export', async (_req, res, next) => {
   try {
     const logs = await AuditLog.find().sort({ createdAt: -1 }).limit(1000).lean();
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = safeCsvCell;
     const header = ['Time', 'ActorType', 'ActorId', 'Action', 'TargetType', 'TargetId', 'Details', 'IP'];
     const rows = logs.map((l) =>
       [
@@ -1547,13 +2301,22 @@ const broadcastSchema = z.object({
 router.post('/broadcast', validateBody(broadcastSchema), async (req, res, next) => {
   try {
     const { subject, message } = req.validatedBody;
-    const students = await User.find({ isEmailVerified: true }).select('email name').lean();
+    const students = await User.find({ isEmailVerified: true, emailOptOut: { $ne: true } }).select('email name').lean();
+    const unsubUrl = `${env.frontendUrl.replace(/\/$/, '')}/data-deletion`;
     let sentCount = 0;
     for (const st of students) {
       const result = await sendEmail({
         to: st.email,
         subject,
-        html: `<p>Hi ${st.name},</p><p>${message.replace(/\n/g, '<br/>')}</p><p>— Qorvexa Internships</p>`,
+        html: renderEmailTemplate({
+          badge: 'Announcement',
+          title: subject,
+          greeting: `Hi ${st.name},`,
+          intro: escapeHtml(message).replace(/\n/g, '<br/>'),
+          ctaLabel: 'Open Qorvexa →',
+          ctaUrl: env.frontendUrl.replace(/\/$/, ''),
+          note: `Don't want announcement emails? <a href="${escapeHtml(unsubUrl)}" style="color:#0284c7;">Unsubscribe / manage preferences</a>.`,
+        }),
       });
       if (result.sent) sentCount += 1;
     }
@@ -1577,22 +2340,204 @@ router.post('/broadcast', validateBody(broadcastSchema), async (req, res, next) 
 // --- PRINTABLE QR POSTER ---
 router.get('/poster-qr', async (req, res, next) => {
   try {
-    const targetUrl = String(req.query.url || env.frontendUrl || 'http://localhost:3000').trim();
+    const rawUrl = String(req.query.url || env.frontendUrl || 'http://localhost:3000').trim();
+    let parsed;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      return res.status(400).json({ error: 'Invalid URL for QR code.' });
+    }
+    if ((parsed.protocol !== 'https:' && parsed.protocol !== 'http:') || rawUrl.length > 500) {
+      return res.status(400).json({ error: 'Only http/https URLs up to 500 chars are allowed.' });
+    }
+    const targetUrl = parsed.toString();
     const dataUrl = await QRCode.toDataURL(targetUrl, {
       width: 320,
       margin: 2,
       color: { dark: '#0e2a33', light: '#ffffff' },
     });
-    const settings = await Settings.getGlobal();
+    const [settings, totalInternships] = await Promise.all([
+      Settings.getGlobal(),
+      Internship.countDocuments({ isActive: true }),
+    ]);
     return res.json({
       qrDataUrl: dataUrl,
       targetUrl,
       siteTitle: settings.siteTitle || 'Qorvexa',
       feeInr: settings.feeInr ?? 59,
+      totalInternships,
+      totalCategories: Internship.CATEGORIES.length,
     });
   } catch (err) {
     return next(err);
   }
+});
+
+// --- FESTIVAL DISCOUNT PORTAL (GLOBAL FOR ALL INTERNSHIPS) ---
+const festivalDiscountSchema = z
+  .object({
+    festivalDiscountEnabled: z.boolean(),
+    festivalName: z.string().trim().max(80).optional().default(''),
+    festivalDiscountType: z.enum(['percent', 'flat']),
+    festivalDiscountValue: z.coerce.number().min(0).max(100000),
+    festivalStartsAt: z.string().optional().nullable().default(null),
+    festivalEndsAt: z.string().optional().nullable().default(null),
+  })
+  .superRefine((data, ctx) => {
+    if (data.festivalDiscountType === 'percent' && data.festivalDiscountValue > 99) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['festivalDiscountValue'],
+        message: 'Percentage discount cannot exceed 99%.',
+      });
+    }
+    if (data.festivalDiscountEnabled && data.festivalDiscountValue <= 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['festivalDiscountValue'],
+        message: 'Enter a discount value greater than 0 when enabling the offer.',
+      });
+    }
+    if (data.festivalStartsAt && data.festivalEndsAt) {
+      const s = new Date(data.festivalStartsAt);
+      const e = new Date(data.festivalEndsAt);
+      if (!Number.isNaN(s.getTime()) && !Number.isNaN(e.getTime()) && e < s) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['festivalEndsAt'],
+          message: 'End date must be on or after the start date.',
+        });
+      }
+    }
+  });
+
+router.get('/discount', async (_req, res, next) => {
+  try {
+    const [settings, totalInternships] = await Promise.all([
+      Settings.getGlobal(),
+      Internship.countDocuments({ isActive: true }),
+    ]);
+    const preview = calculateDiscountedFee(settings.feeInr ?? 59, settings);
+    return res.json({
+      discount: {
+        festivalDiscountEnabled: Boolean(settings.festivalDiscountEnabled),
+        festivalName: settings.festivalName || '',
+        festivalDiscountType: settings.festivalDiscountType || 'percent',
+        festivalDiscountValue: Number(settings.festivalDiscountValue) || 0,
+        festivalStartsAt: settings.festivalStartsAt ? settings.festivalStartsAt.toISOString() : '',
+        festivalEndsAt: settings.festivalEndsAt ? settings.festivalEndsAt.toISOString() : '',
+      },
+      preview,
+      baseFeeInr: settings.feeInr ?? 59,
+      totalInternships,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.put('/discount', validateBody(festivalDiscountSchema), async (req, res, next) => {
+  try {
+    const d = req.validatedBody;
+    const settings = await Settings.getGlobal();
+
+    let startsAt = null;
+    if (d.festivalStartsAt && String(d.festivalStartsAt).trim()) {
+      const parsed = new Date(d.festivalStartsAt);
+      if (Number.isNaN(parsed.getTime())) {
+        return res.status(400).json({ error: 'Invalid start date.' });
+      }
+      startsAt = parsed;
+    }
+
+    let endsAt = null;
+    if (d.festivalEndsAt && String(d.festivalEndsAt).trim()) {
+      const rawEnd = String(d.festivalEndsAt).trim();
+      const parsed = new Date(rawEnd.length === 10 ? `${rawEnd}T23:59:59.999Z` : rawEnd);
+      if (Number.isNaN(parsed.getTime())) {
+        return res.status(400).json({ error: 'Invalid end date.' });
+      }
+      endsAt = parsed;
+    }
+
+    settings.festivalDiscountEnabled = Boolean(d.festivalDiscountEnabled);
+    settings.festivalName = d.festivalName || '';
+    settings.festivalDiscountType = d.festivalDiscountType;
+    settings.festivalDiscountValue = Number(d.festivalDiscountValue) || 0;
+    settings.festivalStartsAt = startsAt;
+    settings.festivalEndsAt = endsAt;
+    await settings.save();
+
+    const preview = calculateDiscountedFee(settings.feeInr ?? 59, settings);
+
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'UPDATE_FESTIVAL_DISCOUNT',
+      targetType: 'Settings',
+      targetId: 'global',
+      details: {
+        enabled: settings.festivalDiscountEnabled,
+        festivalName: settings.festivalName,
+        type: settings.festivalDiscountType,
+        value: settings.festivalDiscountValue,
+        status: preview.status,
+        baseFee: preview.baseFee,
+        finalFee: preview.finalFee,
+      },
+      req,
+    });
+
+    return res.json({
+      message: preview.active
+        ? `Festival discount "${preview.festivalName}" (${preview.label}) is now LIVE across all internships!`
+        : preview.status === 'scheduled'
+        ? `Festival discount "${preview.festivalName}" scheduled and will activate automatically.`
+        : 'Festival discount settings saved (currently inactive).',
+      preview,
+      discount: {
+        festivalDiscountEnabled: Boolean(settings.festivalDiscountEnabled),
+        festivalName: settings.festivalName || '',
+        festivalDiscountType: settings.festivalDiscountType || 'percent',
+        festivalDiscountValue: Number(settings.festivalDiscountValue) || 0,
+        festivalStartsAt: settings.festivalStartsAt ? settings.festivalStartsAt.toISOString() : '',
+        festivalEndsAt: settings.festivalEndsAt ? settings.festivalEndsAt.toISOString() : '',
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- EMAIL DELIVERY LOGS ---
+router.get('/email-logs', async (req, res, next) => {
+  try {
+    const statusFilter = String(req.query.status || '').trim();
+    const filter = {};
+    if (['sent', 'failed', 'dev'].includes(statusFilter)) {
+      filter.status = statusFilter;
+    }
+    const [logs, sentCount, failedCount, devCount] = await Promise.all([
+      EmailLog.find(filter).sort({ createdAt: -1 }).limit(150).lean(),
+      EmailLog.countDocuments({ status: 'sent' }),
+      EmailLog.countDocuments({ status: 'failed' }),
+      EmailLog.countDocuments({ status: 'dev' }),
+    ]);
+    return res.json({
+      logs,
+      stats: { sent: sentCount, failed: failedCount, dev: devCount, total: sentCount + failedCount + devCount },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- API METRICS & P95 LATENCY ---
+router.get('/metrics', async (_req, res) => {
+  return res.json({
+    latency: getLatencyMetrics(),
+    circuitBreakers: [githubBreaker.status()],
+    memoryMb: Number((process.memoryUsage().rss / (1024 * 1024)).toFixed(1)),
+  });
 });
 
 // --- BACKUPS ---
@@ -1604,7 +2549,7 @@ router.get('/backups', async (_req, res, next) => {
   }
 });
 
-router.post('/backups/run', async (req, res, next) => {
+router.post('/backups/run', requireMainAdmin, async (req, res, next) => {
   try {
     const result = await runDatabaseBackup({ manual: true });
     await logAudit({
@@ -1620,7 +2565,7 @@ router.post('/backups/run', async (req, res, next) => {
   }
 });
 
-router.get('/backups/:filename', async (req, res, next) => {
+router.get('/backups/:filename', requireMainAdmin, async (req, res, next) => {
   try {
     const filePath = getBackupFilePath(req.params.filename);
     if (!filePath) return res.status(404).json({ error: 'Backup file not found.' });

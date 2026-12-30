@@ -1,13 +1,43 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { apiFetch } from '../../lib/api';
 
 export default function ContactClient() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [loggedInUser, setLoggedInUser] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const syncUser = () => {
+      apiFetch('/auth/me')
+        .then((res) => {
+          if (!active) return;
+          if (res?.user) {
+            setLoggedInUser(res.user);
+            setForm((prev) => ({
+              ...prev,
+              name: prev.name || res.user.name || '',
+              email: res.user.email || prev.email || '',
+            }));
+          } else {
+            setLoggedInUser(null);
+          }
+        })
+        .catch(() => {
+          if (active) setLoggedInUser(null);
+        });
+    };
+    syncUser();
+    window.addEventListener('qorvexa-auth-changed', syncUser);
+    return () => {
+      active = false;
+      window.removeEventListener('qorvexa-auth-changed', syncUser);
+    };
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -20,7 +50,12 @@ export default function ContactClient() {
         body: JSON.stringify(form),
       });
       setSuccess(data.message);
-      setForm({ name: '', email: '', subject: '', message: '' });
+      setForm({
+        name: loggedInUser?.name || '',
+        email: loggedInUser?.email || '',
+        subject: '',
+        message: '',
+      });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -59,21 +94,31 @@ export default function ContactClient() {
             placeholder="Your name"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm"
+            className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-[#020617]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
-            Email Address
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Email Address
+            </label>
+            {loggedInUser && (
+              <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+                Signed in
+              </span>
+            )}
+          </div>
           <input
             type="email"
             required
+            readOnly={Boolean(loggedInUser?.email)}
             placeholder="you@example.com"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
-            className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm"
+            className={`w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-[#020617] ${
+              loggedInUser?.email ? 'bg-slate-50 cursor-not-allowed font-medium' : ''
+            }`}
           />
         </div>
       </div>
@@ -88,7 +133,7 @@ export default function ContactClient() {
           placeholder="How can we help?"
           value={form.subject}
           onChange={(e) => setForm({ ...form, subject: e.target.value })}
-          className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm"
+          className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-[#020617]"
         />
       </div>
 
@@ -102,7 +147,7 @@ export default function ContactClient() {
           placeholder="Write your message here..."
           value={form.message}
           onChange={(e) => setForm({ ...form, message: e.target.value })}
-          className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm"
+          className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-[#020617]"
         />
       </div>
 

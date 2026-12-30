@@ -1,3 +1,7 @@
+const CircuitBreaker = require('../utils/circuitBreaker');
+
+const githubBreaker = new CircuitBreaker('github-api', { failureThreshold: 4, cooldownMs: 30000 });
+
 function sanitizeText(value) {
   if (typeof value !== 'string') return value;
   return value
@@ -66,6 +70,9 @@ function validateGitHubRepoUrl(rawUrl) {
 }
 
 async function verifyGitHubRepoExists(owner, repo) {
+  if (githubBreaker.isOpen()) {
+    return { ok: true };
+  }
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
@@ -75,15 +82,27 @@ async function verifyGitHubRepoExists(owner, repo) {
     });
     clearTimeout(timer);
     if (res.status === 200) {
+      githubBreaker.recordSuccess();
       const data = await res.json();
-      return { ok: !data.private };
+      if (data.private) {
+        return { ok: false, reason: 'GitHub repository is private. Make it public before submitting.' };
+      }
+      if (data.size === 0) {
+        return { ok: false, reason: 'GitHub repository appears to be empty. Push your code before submitting.' };
+      }
+      return { ok: true };
     }
     if (res.status === 404) {
+      githubBreaker.recordSuccess();
       return { ok: false, reason: 'GitHub repository does not exist or is private.' };
+    }
+    if (res.status >= 500) {
+      githubBreaker.recordFailure();
     }
     // If GitHub rate-limits (403/429) or network unavailable, allow valid URL format
     return { ok: true };
   } catch {
+    githubBreaker.recordFailure();
     return { ok: true };
   }
 }
@@ -122,4 +141,5 @@ module.exports = {
   validateGitHubRepoUrl,
   verifyGitHubRepoExists,
   extractYouTubeVideoId,
+  githubBreaker,
 };

@@ -21,7 +21,7 @@ export default function PasswordInput({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={`w-full border border-slate-300 rounded-lg px-3.5 py-2 pr-10 text-sm ${className}`}
+        className={`w-full qrx-input-luxe rounded-xl px-4 py-3 pr-11 text-sm ${className}`}
       />
       <button
         type="button"

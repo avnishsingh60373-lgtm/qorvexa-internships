@@ -1,20 +1,44 @@
+const crypto = require('crypto');
 const path = require('path');
 const dotenv = require('dotenv');
 
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+const isProd = nodeEnv === 'production';
+
+function requireSecret(name, { allowEphemeralInDev = false } = {}) {
+  const val = String(process.env[name] || '').trim();
+  if (isProd) {
+    if (!val || val.length < 16) {
+      throw new Error(
+        `[Security] Missing or weak production secret "${name}". Set a strong random value (16+ chars) in environment.`
+      );
+    }
+    return val;
+  }
+  if (val) return val;
+  if (allowEphemeralInDev) {
+    console.warn(`[Security] "${name}" not set in .env; generating ephemeral dev secret for this process.`);
+    return crypto.randomBytes(32).toString('hex');
+  }
+  return '';
+}
+
 const env = {
   port: Number(process.env.PORT) || 5000,
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/qorvexa_internships',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
-  jwtStudentSecret: process.env.JWT_STUDENT_SECRET || 'dev_student_secret_change_me',
-  jwtAdminSecret: process.env.JWT_ADMIN_SECRET || 'dev_admin_secret_change_me',
+  jwtStudentSecret: requireSecret('JWT_STUDENT_SECRET', { allowEphemeralInDev: true }),
+  jwtAdminSecret: requireSecret('JWT_ADMIN_SECRET', { allowEphemeralInDev: true }),
+  dataEncryptionKey: String(process.env.DATA_ENCRYPTION_KEY || '').trim(),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   adminJwtExpiresIn: process.env.ADMIN_JWT_EXPIRES_IN || '8h',
   adminUserId: process.env.ADMIN_USER_ID || 'qorvexa_admin',
-  adminPassword: process.env.ADMIN_PASSWORD || 'QorvexaAdmin@2026!',
+  adminPassword: requireSecret('ADMIN_PASSWORD', { allowEphemeralInDev: false }),
   adminName: process.env.ADMIN_NAME || 'Qorvexa Administrator',
+  adminEmail: (process.env.ADMIN_EMAIL || '').trim().toLowerCase(),
   defaultUpiId: process.env.DEFAULT_UPI_ID || 'qorvexa@upi',
   defaultFeeInr: Number(process.env.DEFAULT_FEE_INR) || 59,
   defaultContactEmail: process.env.DEFAULT_CONTACT_EMAIL || 'support@qorvexa.in',

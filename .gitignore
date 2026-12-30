@@ -2,6 +2,7 @@ node_modules/
 .next/
 .env
 .mongodb-data/
+backups/
 backend/uploads/*
 !backend/uploads/.gitkeep
 *.log

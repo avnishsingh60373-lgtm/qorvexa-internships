@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const paymentSchema = new mongoose.Schema(
   {
     enrollmentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Enrollment', required: true },
-    studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: false, default: null },
     internshipId: { type: mongoose.Schema.Types.ObjectId, ref: 'Internship', required: true },
     utr: {
       type: String,
@@ -26,6 +26,7 @@ const paymentSchema = new mongoose.Schema(
     rejectionReason: { type: String, default: '' },
     verifiedBy: { type: String, default: null },
     verifiedAt: { type: Date, default: null },
+    termsAcceptedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

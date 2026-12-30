@@ -10,6 +10,7 @@ const certificateSchema = new mongoose.Schema(
     studentEmail: { type: String, required: true, lowercase: true, trim: true },
     internshipId: { type: mongoose.Schema.Types.ObjectId, ref: 'Internship', required: true },
     internshipTitle: { type: String, required: true, trim: true },
+    duration: { type: String, default: '4 Weeks', trim: true },
     phasesSnapshot: {
       type: [String],
       validate: {

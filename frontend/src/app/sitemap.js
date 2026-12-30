@@ -10,6 +10,7 @@ export default async function sitemap() {
   const staticRoutes = [
     '/',
     '/internships',
+    '/leaderboard',
     '/blog',
     '/how-it-works',
     '/verify',
@@ -19,6 +20,9 @@ export default async function sitemap() {
     '/privacy',
     '/terms',
     '/refund-policy',
+    '/cookies',
+    '/data-deletion',
+    '/licenses',
   ].map((route) => ({
     url: `${siteUrl}${route}`,
     lastModified: now,
@@ -31,7 +35,7 @@ export default async function sitemap() {
 
   try {
     const [intRes, blogRes] = await Promise.all([
-      fetch(`${API_BASE}/public/internships?limit=200`, { cache: 'no-store' }),
+      fetch(`${API_BASE}/public/internships?limit=500`, { cache: 'no-store' }),
       fetch(`${API_BASE}/public/blogs`, { cache: 'no-store' }),
     ]);
 

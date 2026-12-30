@@ -77,10 +77,10 @@ export default function VaultPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="relative overflow-hidden rounded-2xl p-7 text-white shadow-xl border border-white/15 qrx-tidewell-hero qrx-ent-fade-up">
-        <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-fluted-flow-2 opacity-80" />
+      <div className="relative overflow-hidden rounded-2xl p-7 text-white shadow-xl border border-white/15 qrx-tidewell-hero qrx-iris-in-2">
+        <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-glass-shimmer-3 opacity-80" />
         <div className="relative">
-          <span className="inline-block text-xs font-semibold uppercase tracking-wider qrx-glass-pill px-3 py-1 rounded-full mb-3">
+          <span className="inline-block text-xs font-semibold uppercase tracking-wider qrx-glass-pill qrx-gold-foil-1 px-3 py-1 rounded-full mb-3">
             Qorvexa Coin Vault
           </span>
           <h1 className="text-3xl font-extrabold qrx-text-track-1">Your Coins &amp; 340-Day Streak</h1>
@@ -91,24 +91,24 @@ export default function VaultPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white border border-amber-200 rounded-xl p-5 shadow-xs">
+        <div className="bg-white border border-amber-200 rounded-xl p-5 shadow-xs qrx-card-interactive qrx-stu-streak-glow-1 qrx-card-rise-3d-1">
           <p className="text-xs font-bold uppercase text-amber-800">Total Coins</p>
-          <p className="text-4xl font-extrabold text-amber-600 mt-2">{coins}</p>
+          <p className="text-4xl font-extrabold text-amber-600 mt-2 qrx-gold-foil-2">{coins}</p>
           <p className="text-xs text-slate-500 mt-1">+1 coin awarded on first login each day</p>
         </div>
-        <div className="bg-white border border-cyan-200 rounded-xl p-5 shadow-xs">
+        <div className="bg-white border border-cyan-200 rounded-xl p-5 shadow-xs qrx-card-interactive qrx-cyan-orbit-5 qrx-card-rise-3d-2">
           <p className="text-xs font-bold uppercase text-cyan-800">Continuous Streak</p>
           <p className="text-4xl font-extrabold text-cyan-700 mt-2">
             {streak} <span className="text-base font-semibold text-slate-500">/ 340 days</span>
           </p>
           <div className="w-full h-2.5 bg-cyan-50 rounded-full overflow-hidden border border-cyan-100 mt-3">
             <div
-              className="h-full bg-gradient-to-r from-amber-500 to-cyan-600 rounded-full"
+              className="h-full bg-gradient-to-r from-amber-500 to-cyan-600 rounded-full qrx-stu-progress-flow-3"
               style={{ width: `${Math.max(streak ? 3 : 0, pct)}%` }}
             />
           </div>
         </div>
-        <div className="bg-white border border-emerald-200 rounded-xl p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-white border border-emerald-200 rounded-xl p-5 shadow-xs flex flex-col justify-between qrx-card-interactive qrx-stu-card-float-2 qrx-card-rise-3d-3">
           <div>
             <p className="text-xs font-bold uppercase text-emerald-800">340-Day Free Reward</p>
             <p className="text-lg font-extrabold text-[#0e2a33] mt-2">

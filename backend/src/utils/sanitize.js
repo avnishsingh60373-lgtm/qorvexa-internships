@@ -1,3 +1,6 @@
+const env = require('../config/env');
+const { calculateDiscountedFee } = require('./pricing');
+
 function sanitizePaymentForStudent(payment) {
   if (!payment) return null;
   const p = typeof payment.toObject === 'function' ? payment.toObject() : payment;
@@ -35,11 +38,17 @@ function sanitizeCertificateForStudent(cert) {
 
 function sanitizePublicSettings(settings) {
   if (!settings) return null;
+  const festivalDiscount = calculateDiscountedFee(settings.feeInr ?? 59, settings);
+  const rawContact = String(settings.contactEmail || '').trim().toLowerCase();
+  const isPersonalAdminEmail = Boolean(env.adminEmail && rawContact === env.adminEmail.toLowerCase());
   return {
     upiId: settings.upiId,
     upiQrUrl: settings.upiQrPath ? `/uploads/${settings.upiQrPath}` : '',
-    feeInr: settings.feeInr,
+    feeInr: festivalDiscount.finalFee,
+    baseFeeInr: festivalDiscount.baseFee,
+    festivalDiscount,
     manualReview: settings.manualReview,
+    contactEmail: isPersonalAdminEmail ? '' : settings.contactEmail || '',
     accreditationText: settings.accreditationText || '',
     announcementEnabled: Boolean(settings.announcementEnabled),
     announcementText: settings.announcementText || '',

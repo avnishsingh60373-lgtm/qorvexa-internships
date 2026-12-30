@@ -31,6 +31,9 @@ export default function EnrollmentPaymentPage() {
   const [claimingStreak, setClaimingStreak] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [paymentTermsAccepted, setPaymentTermsAccepted] = useState(false);
+  const [paymentDetailsConfirmed, setPaymentDetailsConfirmed] = useState(false);
+  const paymentConsentAccepted = paymentTermsAccepted && paymentDetailsConfirmed;
 
   async function loadData() {
     try {
@@ -57,6 +60,10 @@ export default function EnrollmentPaymentPage() {
   }, [id]);
 
   async function handleRazorpayPay() {
+    if (!paymentConsentAccepted) {
+      setError('Please check both consent checkboxes before proceeding to payment.');
+      return;
+    }
     setRzpLoading(true);
     setError('');
     setMessage('');
@@ -68,6 +75,7 @@ export default function EnrollmentPaymentPage() {
 
       const orderRes = await apiFetch(`/student/enrollments/${id}/razorpay/order`, {
         method: 'POST',
+        body: JSON.stringify({ paymentConsentAccepted: true }),
       });
 
       const options = {
@@ -110,13 +118,17 @@ export default function EnrollmentPaymentPage() {
 
   async function handleSubmitUtr(e) {
     e.preventDefault();
+    if (!paymentConsentAccepted) {
+      setError('Please check both consent checkboxes before submitting your UTR.');
+      return;
+    }
     setSubmitting(true);
     setError('');
     setMessage('');
     try {
       const res = await apiFetch(`/student/enrollments/${id}/payment`, {
         method: 'POST',
-        body: JSON.stringify({ utr }),
+        body: JSON.stringify({ utr, paymentConsentAccepted: true }),
       });
       setMessage(res.message);
       setUtr('');
@@ -131,7 +143,20 @@ export default function EnrollmentPaymentPage() {
   if (loading) return <p className="text-sm text-slate-600">Loading payment details...</p>;
   if (!data) return <p className="text-sm text-red-600">{error || 'Enrollment not found.'}</p>;
 
-  const { enrollment, payment, certificate, feeInr, upiId, upiQrUrl, razorpayKeysConfigured } = data;
+  const {
+    enrollment,
+    payment,
+    certificate,
+    feeInr,
+    baseFeeInr,
+    festivalDiscount,
+    upiId,
+    upiQrUrl,
+    razorpayEnabled,
+    razorpayKeysConfigured,
+  } = data;
+  const showRazorpay = Boolean(razorpayEnabled && razorpayKeysConfigured);
+  const hasFestivalDiscount = Boolean(festivalDiscount?.active && festivalDiscount.discountAmount > 0);
 
   if (!enrollment.allPhasesPassed) {
     return (
@@ -256,7 +281,63 @@ export default function EnrollmentPaymentPage() {
           </div>
         )}
 
-        {canPay && razorpayKeysConfigured && (
+        {canPay && hasFestivalDiscount && (
+          <div className="bg-gradient-to-r from-rose-600 to-orange-500 text-white rounded-xl p-4 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+            <div>
+              <p className="font-extrabold text-sm">
+                🎉 {festivalDiscount.festivalName} — {festivalDiscount.label}!
+              </p>
+              <p className="text-xs text-rose-50">
+                You save Rs {festivalDiscount.discountAmount} automatically on this certificate.
+              </p>
+            </div>
+            <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold">
+              Rs {baseFeeInr} → Rs {feeInr}
+            </span>
+          </div>
+        )}
+
+        {canPay && (
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2.5 text-xs text-slate-700">
+            <label className="flex items-start gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={paymentTermsAccepted}
+                onChange={(e) => setPaymentTermsAccepted(e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-[#f05a40] shrink-0 cursor-pointer"
+              />
+              <span>
+                I accept the{' '}
+                <Link href="/terms" target="_blank" className="font-bold text-cyan-800 underline">
+                  Terms of Service
+                </Link>
+                ,{' '}
+                <Link href="/refund-policy" target="_blank" className="font-bold text-cyan-800 underline">
+                  Refund Policy
+                </Link>
+                , and{' '}
+                <Link href="/privacy" target="_blank" className="font-bold text-cyan-800 underline">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+            <label className="flex items-start gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={paymentDetailsConfirmed}
+                onChange={(e) => setPaymentDetailsConfirmed(e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-[#f05a40] shrink-0 cursor-pointer"
+              />
+              <span>
+                I confirm my profile name, internship track, and payment amount (<strong>Rs {feeInr}</strong>)
+                are correct for digital certificate issuance.
+              </span>
+            </label>
+          </div>
+        )}
+
+        {canPay && showRazorpay && (
           <div className="bg-cyan-50 border border-cyan-200 rounded-xl p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -268,6 +349,9 @@ export default function EnrollmentPaymentPage() {
               </div>
               <div className="text-right shrink-0">
                 <p className="text-xs text-slate-500">Total Fee</p>
+                {hasFestivalDiscount && (
+                  <p className="text-xs line-through text-slate-400 font-semibold">Rs {baseFeeInr}</p>
+                )}
                 <p className="text-2xl font-extrabold text-[#0e2a33]">Rs {feeInr}</p>
               </div>
             </div>
@@ -275,7 +359,7 @@ export default function EnrollmentPaymentPage() {
             <button
               type="button"
               onClick={handleRazorpayPay}
-              disabled={rzpLoading}
+              disabled={rzpLoading || !paymentConsentAccepted}
               className="w-full sm:w-auto bg-cyan-600 text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-sm"
             >
               {rzpLoading ? 'Opening Razorpay...' : `Pay Rs ${feeInr} with Razorpay`}
@@ -283,7 +367,7 @@ export default function EnrollmentPaymentPage() {
           </div>
         )}
 
-        {canPay && !razorpayKeysConfigured && (
+        {canPay && !showRazorpay && (
           <div className="space-y-4">
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col sm:flex-row gap-6 items-center">
               {upiQrUrl ? (
@@ -302,6 +386,9 @@ export default function EnrollmentPaymentPage() {
               <div className="space-y-2 text-sm">
                 <p>
                   <span className="text-slate-500">Exact Amount:</span>{' '}
+                  {hasFestivalDiscount && (
+                    <span className="line-through text-slate-400 mr-1.5">Rs {baseFeeInr}</span>
+                  )}
                   <strong className="text-lg text-slate-900">Rs {feeInr}</strong>
                 </p>
                 <p>
@@ -333,7 +420,7 @@ export default function EnrollmentPaymentPage() {
               </div>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || !paymentConsentAccepted}
                 className="bg-slate-900 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? 'Submitting UTR...' : 'Submit UTR for Verification'}

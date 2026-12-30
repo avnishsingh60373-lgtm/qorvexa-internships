@@ -16,8 +16,13 @@ import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ToastContainer from '../components/Toast';
 import ServiceWorkerRegister from '../components/ServiceWorkerRegister';
+import CookieConsentBanner from '../components/CookieConsentBanner';
 import { API_BASE } from '../lib/api';
 import { clampDescription, clampTitle, getSiteUrl } from '../lib/seo';
+
+export const viewport = {
+  themeColor: '#0a1526',
+};
 
 export async function generateMetadata() {
   const siteUrl = getSiteUrl();
@@ -44,20 +49,30 @@ export async function generateMetadata() {
     description: clampDescription(defaultDesc),
     manifest: '/manifest.json',
     icons: {
-      icon: '/icon.svg',
-      apple: '/icon.svg',
+      icon: '/icon.svg?v=3',
+      apple: '/icon.svg?v=3',
     },
     openGraph: {
       title: clampTitle(siteTitle),
       description: clampDescription(defaultDesc),
       url: siteUrl,
       siteName: siteTitle,
+      locale: 'en_IN',
       type: 'website',
+      images: [
+        {
+          url: `${siteUrl}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: `${siteTitle} — Project-Based Virtual Internships`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: clampTitle(siteTitle),
       description: clampDescription(defaultDesc),
+      images: [`${siteUrl}/twitter-image`],
     },
   };
 
@@ -72,9 +87,16 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${plusJakarta.variable} ${spaceGrotesk.variable}`}>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[10000] focus:bg-[#0a1526] focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold focus:shadow-xl"
+        >
+          Skip to main content
+        </a>
         <Navbar />
-        <main className="flex-1 min-h-[calc(100dvh-4rem)] w-full max-w-6xl mx-auto px-4 py-8">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 min-h-[calc(100dvh-4rem)] w-full max-w-6xl mx-auto px-4 py-8 focus:outline-none">{children}</main>
         <Footer />
+        <CookieConsentBanner />
         <ToastContainer />
         <ServiceWorkerRegister />
       </body>

@@ -1,6 +1,23 @@
 import Link from 'next/link';
 import Breadcrumbs from '../../components/Breadcrumbs';
+import { API_BASE } from '../../lib/api';
 import { buildMetadata } from '../../lib/seo';
+
+export const revalidate = 30;
+
+async function getCatalogStats() {
+  try {
+    const res = await fetch(`${API_BASE}/public/settings`, { next: { revalidate: 30 } });
+    if (!res.ok) return { totalInternships: 0, totalCategories: 12 };
+    const data = await res.json();
+    return {
+      totalInternships: Number(data.totalInternships) || 0,
+      totalCategories: Number(data.totalCategories) || 12,
+    };
+  } catch {
+    return { totalInternships: 0, totalCategories: 12 };
+  }
+}
 
 export async function generateMetadata() {
   return buildMetadata({
@@ -11,7 +28,10 @@ export async function generateMetadata() {
   });
 }
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage() {
+  const { totalInternships, totalCategories } = await getCatalogStats();
+  const trackLabel = totalInternships > 0 ? `${Math.floor(totalInternships / 10) * 10}+` : '200+';
+
   const steps = [
     {
       num: '01',
@@ -21,7 +41,7 @@ export default function HowItWorksPage() {
     {
       num: '02',
       title: 'Enroll in an Internship Track',
-      desc: 'Browse 50+ internships across 12 domains and enroll in the track that matches your goals.',
+      desc: `Browse ${trackLabel} internships across ${totalCategories} domains and enroll in the track that matches your goals.`,
     },
     {
       num: '03',

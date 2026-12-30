@@ -2,15 +2,28 @@ import Link from 'next/link';
 import { API_BASE } from '../lib/api';
 import { buildMetadata, getSiteUrl } from '../lib/seo';
 import IntroSplash from '../components/IntroSplash';
-import { getCategoryImage } from '../lib/categoryImages';
+import InternshipCardBanner, { getDomainTagClass } from '../components/InternshipCardBanner';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
+  let trackLabel = '200+';
+  let domainCount = 12;
+  try {
+    const res = await fetch(`${API_BASE}/public/settings`, { next: { revalidate: 30 } });
+    if (res.ok) {
+      const data = await res.json();
+      if (Number(data.totalInternships) > 0) {
+        trackLabel = `${Math.floor(Number(data.totalInternships) / 10) * 10}+`;
+      }
+      if (Number(data.totalCategories) > 0) {
+        domainCount = Number(data.totalCategories);
+      }
+    }
+  } catch {}
   return buildMetadata({
     title: 'Qorvexa Internships | Project-Based Virtual Internships',
-    description:
-      'Complete 3 structured GitHub & YouTube project phases across 50+ domains and earn a QR-verified completion certificate.',
+    description: `Complete 3 structured GitHub & YouTube project phases across ${trackLabel} tracks and ${domainCount} tech domains to earn a QR-verified completion certificate.`,
     path: '/',
   });
 }
@@ -43,17 +56,33 @@ export default async function HomePage() {
     '@type': 'Organization',
     name: settingsData.siteTitle || 'Qorvexa Internships',
     url: siteUrl,
-    email: settingsData.contactEmail || 'support@qorvexa.in',
+    ...(settingsData.contactEmail ? { email: settingsData.contactEmail } : {}),
     description:
       settingsData.defaultMetaDescription ||
       'Project-based virtual internships with 3 GitHub & YouTube phases and QR-verified certificates.',
+  };
+
+  const websiteJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: settingsData.siteTitle || 'Qorvexa Internships',
+    url: siteUrl,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${siteUrl}/internships?search={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
   };
 
   return (
     <div className="space-y-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, '\\u003c') }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }}
       />
 
       <IntroSplash />
@@ -84,7 +113,8 @@ export default async function HomePage() {
             </h1>
 
             <p className="text-slate-200/90 max-w-xl text-base md:text-lg leading-relaxed qrx-blur-reveal">
-              Build 3 real GitHub project phases across {internshipsData.total || '60+'} tech tracks
+              Build 3 real GitHub project phases across{' '}
+              {internshipsData.total > 0 ? `${internshipsData.total} ` : ''}tech tracks
               with Hindi &amp; English video guides, and earn a QR &amp; barcode-verified certificate.
             </p>
 
@@ -126,7 +156,9 @@ export default async function HomePage() {
               <div className="space-y-2.5">
                 <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 flex items-center justify-between hover:bg-white/10 transition">
                   <div>
-                    <p className="text-sm font-bold text-white">{internshipsData.total || '62'} Tech Tracks</p>
+                    <p className="text-sm font-bold text-white">
+                      {internshipsData.total > 0 ? `${internshipsData.total} Live Tech Tracks` : 'Live Tech Tracks'}
+                    </p>
                     <p className="text-[11px] text-slate-300">Web, Python, Java, AI, Cloud, Cyber</p>
                   </div>
                   <span className="text-xs font-semibold text-slate-200 bg-white/10 px-2.5 py-1 rounded-full">
@@ -182,40 +214,43 @@ export default async function HomePage() {
       </section>
 
       {/* Popular Domains */}
-      <section className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-4 qrx-fade-up">
+      <section className="relative overflow-hidden bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-md space-y-5 qrx-card-rise-3d-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#f05a40]">12 Categories</p>
-            <h2 className="text-xl font-bold text-[#0a1526]">Explore Tech Domains</h2>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#f05a40]">
+              {(internshipsData.categories?.length || settingsData.totalCategories || '')} High-Demand Categories
+            </p>
+            <h2 className="text-2xl font-extrabold text-[#0a1526]">Explore Tech Domains</h2>
           </div>
           <Link
             href="/internships"
-            className="qrx-btn-coral px-4 py-1.5 rounded-full text-xs font-semibold"
+            className="qrx-btn-coral-luxe px-5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
           >
             All Categories →
           </Link>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
           {[
-            'Web Dev',
-            'Python',
-            'Java',
-            'C/DSA',
-            'Data Science',
-            'ML',
-            'Flutter',
-            'Android',
-            'AWS/Cloud',
-            'Cyber Security',
-            'UI/UX',
-            'Digital Marketing',
-          ].map((cat) => (
+            { name: 'Web Dev', dot: 'bg-orange-500' },
+            { name: 'Python', dot: 'bg-amber-500' },
+            { name: 'Java', dot: 'bg-red-500' },
+            { name: 'C/DSA', dot: 'bg-sky-500' },
+            { name: 'Data Science', dot: 'bg-teal-500' },
+            { name: 'ML', dot: 'bg-purple-500' },
+            { name: 'Flutter', dot: 'bg-cyan-500' },
+            { name: 'Android', dot: 'bg-emerald-500' },
+            { name: 'AWS/Cloud', dot: 'bg-blue-500' },
+            { name: 'Cyber Security', dot: 'bg-green-600' },
+            { name: 'UI/UX', dot: 'bg-pink-500' },
+            { name: 'Digital Marketing', dot: 'bg-rose-500' },
+          ].map((cat, idx) => (
             <Link
-              key={cat}
-              href={`/internships?category=${encodeURIComponent(cat)}`}
-              className="px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-[#0a1526] text-xs font-semibold hover:bg-[#0a1526] hover:text-white hover:border-[#0a1526] shadow-xs"
+              key={cat.name}
+              href={`/internships?category=${encodeURIComponent(cat.name)}`}
+              className={`group flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-[#0a1526] text-xs font-semibold hover:bg-[#0a1526] hover:text-white hover:border-[#0a1526] hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 qrx-tilt-x-${(idx % 12) + 1}`}
             >
-              {cat}
+              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${cat.dot} group-hover:scale-125 transition-transform`} />
+              <span className="truncate">{cat.name}</span>
             </Link>
           ))}
         </div>
@@ -227,32 +262,36 @@ export default async function HomePage() {
           {
             step: '01',
             title: 'Enroll & Get Offer Letter',
-            desc: 'Pick any of the 62 tracks for free and download your official Offer Letter PDF immediately.',
+            desc: 'Pick any live internship track for free and download your official Offer Letter PDF immediately.',
+            gradient: 'from-[#f05a40] to-amber-500',
           },
           {
             step: '02',
             title: 'Build 3 Project Phases',
             desc: 'Watch the Hindi or English tutorial videos and submit your public GitHub repository for each phase.',
+            gradient: 'from-cyan-500 to-blue-600',
           },
           {
             step: '03',
             title: 'Earn Verified Certificate',
             desc: 'After passing all 3 phases, verify payment and download your QR & barcode-verified PDF certificate.',
+            gradient: 'from-emerald-500 to-teal-600',
           },
         ].map((item, idx) => (
           <div
             key={item.step}
-            className={`bg-white border border-slate-200 border-t-4 border-t-[#f05a40] rounded-2xl p-6 shadow-sm space-y-2.5 qrx-card-interactive qrx-fade-up qrx-stagger-${idx + 1}`}
+            className={`relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3 qrx-card-interactive qrx-card-rise-3d-${idx + 2}`}
           >
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0a1526] text-white text-xs font-extrabold shadow-xs">
+            <div className={`h-1.5 w-full absolute top-0 left-0 right-0 bg-gradient-to-r ${item.gradient}`} />
+            <div className="flex items-center gap-3 pt-1">
+              <span className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br ${item.gradient} text-white text-sm font-extrabold shadow-md`}>
                 {item.step}
               </span>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#f05a40]">
-                Milestone
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                Step {item.step} • Milestone
               </span>
             </div>
-            <h3 className="font-bold text-lg text-[#0a1526]">{item.title}</h3>
+            <h3 className="font-extrabold text-lg text-[#0a1526]">{item.title}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
           </div>
         ))}
@@ -260,47 +299,57 @@ export default async function HomePage() {
 
       {/* Featured Internships */}
       {internshipsData.internships?.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-[#0a1526]">Featured Internships</h2>
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#f05a40]">Hand-Picked Tracks</p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a1526]">Featured Internships</h2>
+            </div>
             <Link
               href="/internships"
-              className="bg-[#0a1526] text-white px-4 py-1.5 rounded-full text-xs font-semibold hover:bg-[#132944]"
+              className="qrx-btn-navy-luxe px-5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
             >
               View all ({internshipsData.total}) →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {internshipsData.internships.map((item, idx) => (
               <div
                 key={item._id}
-                className={`bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between qrx-card-interactive qrx-fade-up qrx-stagger-${(idx % 6) + 1}`}
+                className={`group bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-md flex flex-col justify-between qrx-card-interactive qrx-card-rise-3d-${(idx % 6) + 1}`}
               >
                 <div>
-                  <img
-                    src={getCategoryImage(item.category, item.slug)}
-                    alt={`${item.title} - ${item.category} Internship`}
-                    loading="lazy"
-                    className="w-full h-36 object-cover"
+                  <InternshipCardBanner
+                    category={item.category}
+                    title={item.title}
+                    level={item.level}
+                    duration={item.duration}
+                    index={idx}
                   />
-                  <div className="p-5 pb-3">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="inline-block text-xs font-semibold bg-orange-50 text-[#e0482e] border border-orange-200 px-2.5 py-0.5 rounded-full">
+                  <div className="p-5 pb-3 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`inline-block text-[11px] font-bold border px-2.5 py-0.5 rounded-full ${getDomainTagClass(item.category)}`}>
                         {item.category}
                       </span>
-                      <span className="text-xs text-slate-500">
-                        {item.level} • {item.duration}
+                      <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                        Free Enroll
                       </span>
                     </div>
-                    <h3 className="font-bold text-base text-[#0a1526]">{item.title}</h3>
+                    <h3 className="font-extrabold text-base text-[#0a1526] leading-snug group-hover:text-[#e0482e] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      {item.description || 'Build 3 structured GitHub project phases with Hindi & English tutorials.'}
+                    </p>
                   </div>
                 </div>
-                <div className="px-5 pb-5">
+                <div className="px-5 pb-5 pt-2">
                   <Link
                     href={`/internships/${item.slug}`}
-                    className="inline-block w-full text-center bg-[#0a1526] text-white text-sm font-medium py-2.5 px-4 rounded-xl hover:bg-[#f05a40]"
+                    className="qrx-btn-navy-luxe inline-flex items-center justify-center gap-2 w-full text-sm font-semibold py-2.5 px-4 rounded-xl"
                   >
-                    View 3 Phases &amp; Enroll →
+                    <span>View 3 Phases &amp; Enroll</span>
+                    <span className="group-hover:translate-x-1 transition-transform">→</span>
                   </Link>
                 </div>
               </div>

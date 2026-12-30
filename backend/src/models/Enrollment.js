@@ -35,6 +35,11 @@ const enrollmentSchema = new mongoose.Schema(
     enrolledAt: { type: Date, default: Date.now },
     completedAt: { type: Date, default: null },
     phase1ReminderSentAt: { type: Date, default: null },
+    offerLetterEmailSentAt: { type: Date, default: null },
+    offerLetterDownloadedAt: { type: Date, default: null },
+    consentAcceptedAt: { type: Date, default: null },
+    offerEmailConsent: { type: Boolean, default: false },
+    originalWorkConfirmed: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

@@ -52,7 +52,7 @@ export default function FaqPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
       />
       <Breadcrumbs items={[{ label: 'FAQ' }]} />
 

@@ -10,9 +10,9 @@ export default function VerifyClient({ initialCert = '' }) {
   const [error, setError] = useState('');
 
   async function lookup(code) {
-    const trimmed = String(code || '').trim();
+    const trimmed = String(code || '').trim().toUpperCase();
     if (!trimmed) {
-      setError('Please enter a certificate number (e.g. QRX-2026-000001).');
+      setError('Please enter your certificate number.');
       return;
     }
     setLoading(true);
@@ -41,31 +41,52 @@ export default function VerifyClient({ initialCert = '' }) {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSubmit} className="bg-white border border-cyan-100 rounded-xl p-4 flex gap-3 shadow-xs">
+      <form onSubmit={handleSubmit} className="bg-white border-2 border-slate-300 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 shadow-md">
         <input
           type="text"
           value={certInput}
-          onChange={(e) => setCertInput(e.target.value)}
-          placeholder="QRX-2026-000001"
-          className="flex-1 border border-cyan-200 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:border-cyan-500"
+          onChange={(e) => setCertInput(e.target.value.toUpperCase())}
+          aria-label="Certificate Number"
+          className="flex-1 qrx-input-luxe border-2 border-slate-300 rounded-xl px-4 py-2.5 text-sm font-mono font-semibold text-[#0f172a] uppercase"
         />
         <button
           type="submit"
           disabled={loading}
-          className="qrx-btn-coral px-5 py-2 rounded-xl text-sm font-semibold disabled:opacity-50 cursor-pointer"
+          className="qrx-btn-coral-luxe px-6 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 cursor-pointer"
         >
-          {loading ? 'Checking...' : 'Verify'}
+          {loading ? 'Checking...' : 'Verify →'}
         </button>
       </form>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded text-sm">
+        <div className="bg-red-50 border-2 border-red-300 text-red-800 p-4 rounded-xl text-sm font-medium">
           {error}
         </div>
       )}
 
       {result && (
-        <div className="bg-white border border-slate-200 rounded p-6 space-y-4">
+        <div
+          className={`bg-white border-2 rounded-2xl p-6 space-y-4 shadow-md qrx-card-rise-3d-1 ${
+            result.status === 'Revoked' ? 'border-red-400' : 'border-slate-300'
+          }`}
+        >
+          {result.status === 'Revoked' && (
+            <div className="bg-red-600 text-white rounded-xl p-4 flex items-start gap-3 shadow-sm">
+              <span className="text-xl leading-none" aria-hidden="true">⚠</span>
+              <div className="space-y-0.5 text-sm">
+                <p className="font-extrabold uppercase tracking-wider text-xs">Certificate Revoked — Invalid</p>
+                <p className="text-red-50 text-xs sm:text-sm">
+                  {result.revokeReason || 'This certificate has been revoked by Qorvexa Administration and is no longer valid.'}
+                </p>
+                {result.revokedAt && (
+                  <p className="text-[11px] text-red-100">
+                    Revoked on {new Date(result.revokedAt).toLocaleDateString('en-IN')}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div>
               <p className="text-xs text-slate-500 uppercase">Document</p>

@@ -4,11 +4,11 @@
   "description": "Project-based virtual internships with 3 GitHub & video phases and QR-verified certificates.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ecfeff",
-  "theme_color": "#0e7490",
+  "background_color": "#0a1526",
+  "theme_color": "#f05a40",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/icon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

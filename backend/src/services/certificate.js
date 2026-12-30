@@ -2,7 +2,8 @@ const Counter = require('../models/Counter');
 const Certificate = require('../models/Certificate');
 const Settings = require('../models/Settings');
 const { generateCertificatePdfBuffer } = require('./pdf');
-const { sendEmail } = require('./email');
+const env = require('../config/env');
+const { sendEmail, escapeHtml, renderEmailTemplate } = require('./email');
 
 async function generateCertificateNumber() {
   const year = new Date().getFullYear();
@@ -62,6 +63,7 @@ async function issueCertificate({
     studentEmail: normalizedEmail,
     internshipId: internship._id,
     internshipTitle: internship.title,
+    duration: internship.duration || '4 Weeks',
     phasesSnapshot,
     enrollmentId,
     paymentId,
@@ -73,27 +75,45 @@ async function issueCertificate({
     reissuedFrom,
   });
 
-  const settings = await Settings.getGlobal();
-  const pdfBuffer = await generateCertificatePdfBuffer(cert, settings);
+  let pdfBuffer = null;
+  try {
+    const settings = await Settings.getGlobal();
+    pdfBuffer = await generateCertificatePdfBuffer(cert, settings);
+  } catch (err) {
+    console.error(`[Certificate PDF Error] ${cert.certificateNumber}:`, err.message);
+  }
 
   if (sendMail) {
+    const verifyUrl = `${env.frontendUrl.replace(/\/$/, '')}/verify?cert=${encodeURIComponent(
+      cert.certificateNumber
+    )}`;
     await sendEmail({
       to: normalizedEmail,
-      subject: `Your Qorvexa Internship Certificate (${cert.certificateNumber})`,
-      html: `
-        <p>Dear ${cert.studentName},</p>
-        <p>Congratulations! Your Certificate of Completion for <strong>${cert.internshipTitle}</strong> has been issued.</p>
-        <p><strong>Certificate Number:</strong> ${cert.certificateNumber}</p>
-        <p>Your certificate PDF is attached to this email.</p>
-        <p>Regards,<br/>Qorvexa Internships</p>
-      `,
-      attachments: [
-        {
-          filename: `${cert.certificateNumber}.pdf`,
-          content: pdfBuffer,
-          contentType: 'application/pdf',
-        },
-      ],
+      subject: `Your Qorvexa Certificate — ${cert.certificateNumber}`,
+      html: renderEmailTemplate({
+        badge: 'Certificate Issued',
+        title: 'Congratulations, you graduated!',
+        greeting: `Hi ${cert.studentName},`,
+        intro: `Your verified Certificate of Completion for <strong>${escapeHtml(cert.internshipTitle)}</strong> is ready.`,
+        metaRows: [
+          { label: 'Certificate ID', value: cert.certificateNumber },
+          { label: 'Track', value: cert.internshipTitle },
+        ],
+        ctaLabel: 'Verify Certificate →',
+        ctaUrl: verifyUrl,
+        note: pdfBuffer
+          ? 'Your high-resolution certificate PDF is attached to this email.'
+          : 'Download your certificate PDF anytime from your dashboard.',
+      }),
+      attachments: pdfBuffer
+        ? [
+            {
+              filename: `${cert.certificateNumber}.pdf`,
+              content: pdfBuffer,
+              contentType: 'application/pdf',
+            },
+          ]
+        : [],
     });
   }
 

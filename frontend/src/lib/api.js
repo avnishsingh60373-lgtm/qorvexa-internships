@@ -17,11 +17,16 @@ function readCookie(name) {
 async function ensureCsrfToken() {
   let token = readCookie('qorvexa_csrf');
   if (token) return token;
-  const res = await fetch(`${API_BASE}/csrf-token`, {
-    method: 'GET',
-    credentials: 'include',
-  });
-  const data = await res.json();
+  let res;
+  try {
+    res = await fetch(`${API_BASE}/csrf-token`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+  } catch {
+    throw new Error(`Cannot reach API server at ${API_BASE}. Make sure the backend is running (npm run dev).`);
+  }
+  const data = await res.json().catch(() => ({}));
   return data.csrfToken || readCookie('qorvexa_csrf');
 }
 
@@ -41,12 +46,27 @@ export async function apiFetch(path, options = {}) {
     }
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    method,
-    headers,
-    credentials: 'include',
-  });
+  const timeoutMs = Number(options.timeoutMs) || 15000;
+  const controller = new AbortController();
+  const timeoutTimer = setTimeout(() => controller.abort(), timeoutMs);
+
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      method,
+      headers,
+      credentials: 'include',
+      signal: options.signal || controller.signal,
+    });
+  } catch (e) {
+    if (e && e.name === 'AbortError') {
+      throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s. Please try again.`);
+    }
+    throw new Error(`Network error reaching ${API_BASE}${path}. Ensure the backend server is running and CORS allows this origin.`);
+  } finally {
+    clearTimeout(timeoutTimer);
+  }
 
   const contentType = res.headers.get('content-type') || '';
   if (contentType.includes('application/pdf') || contentType.includes('text/csv')) {

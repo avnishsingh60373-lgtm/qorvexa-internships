@@ -59,7 +59,7 @@ export default async function BlogDetailPage({ params }) {
     <article className="max-w-3xl mx-auto space-y-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd).replace(/</g, '\\u003c') }}
       />
       <Breadcrumbs items={[{ label: 'Blog', href: '/blog' }, { label: post.title }]} />
 

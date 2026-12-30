@@ -33,6 +33,15 @@ button:active:not(:disabled) {
   transform: scale(0.97);
 }
 
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading), system-ui, -apple-system, sans-serif;
   letter-spacing: -0.025em;
@@ -40,8 +49,14 @@ h1, h2, h3, h4, h5, h6 {
 
 input, select, textarea {
   background-color: #ffffff;
-  color: #0f172a;
+  color: #020617;
+  border-color: #94a3b8;
   outline: none;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #475569;
+  opacity: 0.75;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -303,7 +318,7 @@ input:focus, select:focus, textarea:focus {
 .qrx-float-reverse { animation: qrxFloatReverse 10.5s ease-in-out infinite; }
 .qrx-aura-pulse { animation: qrxAuraPulse 11s ease-in-out infinite; }
 .qrx-fluted-animate { animation: qrxFlutedShimmer 28s linear infinite; }
-.qrx-progress-bar { animation: qrxProgressBar 2.3s ease-in-out forwards; }
+.qrx-progress-bar { animation: qrxProgressBar 1.9s ease-in-out forwards; }
 .qrx-pulse-ring { animation: qrxPulseRing 2.4s ease-out infinite; }
 .qrx-orbit-spin { animation: qrxOrbitSpin 26s linear infinite; }
 .qrx-text-reveal { animation: qrxTextReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -345,4 +360,137 @@ html.qrx-splash-active aside {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
+}
+
+/* =========================================================
+   Luxe Auth Buttons, Inputs & Glow Accents
+   ========================================================= */
+.qrx-btn-coral-luxe {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ff6b4a 0%, #f05a40 48%, #e11d48 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 26px -8px rgba(240, 90, 64, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, filter 0.25s ease;
+}
+.qrx-btn-coral-luxe::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.35) 50%, transparent 75%);
+  transform: translateX(-130%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.qrx-btn-coral-luxe:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -8px rgba(240, 90, 64, 0.8), 0 0 0 3px rgba(240, 90, 64, 0.2);
+  filter: brightness(1.04);
+}
+.qrx-btn-coral-luxe:hover:not(:disabled)::before {
+  transform: translateX(130%);
+}
+
+.qrx-btn-ghost-luxe {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.qrx-btn-ghost-luxe:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 8px 20px -8px rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.qrx-btn-navy-luxe {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0a1526 0%, #152b47 60%, #0e7490 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -8px rgba(10, 21, 38, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.qrx-btn-navy-luxe:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -8px rgba(14, 116, 144, 0.55);
+}
+
+.qrx-input-luxe {
+  background: #ffffff;
+  border: 2px solid #94a3b8;
+  color: #020617;
+  font-weight: 500;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.qrx-input-luxe:hover {
+  border-color: #334155;
+  background: #ffffff;
+}
+.qrx-input-luxe:focus {
+  background: #ffffff;
+  border-color: #f05a40;
+  box-shadow: 0 0 0 4px rgba(240, 90, 64, 0.16);
+}
+
+.qrx-auth-panel {
+  background:
+    radial-gradient(ellipse 80% 70% at 85% 20%, rgba(240, 90, 64, 0.52) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 60% at 15% 85%, rgba(56, 189, 248, 0.32) 0%, transparent 60%),
+    linear-gradient(145deg, #07101f 0%, #0e2038 52%, #132944 100%);
+}
+
+/* =========================================================
+   Student Dashboard Polished Section & Card Styles
+   ========================================================= */
+.qrx-dash-panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 1.5rem;
+  box-shadow: 0 12px 30px -16px rgba(10, 21, 38, 0.16);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.qrx-dash-panel:hover {
+  border-color: rgba(240, 90, 64, 0.45);
+  box-shadow: 0 18px 36px -14px rgba(10, 21, 38, 0.22);
+}
+
+.qrx-dash-ribbon-coral {
+  height: 5px;
+  width: 100%;
+  background: linear-gradient(90deg, #ff6b4a 0%, #f05a40 40%, #e11d48 75%, #06b6d4 100%);
+}
+.qrx-dash-ribbon-cyan {
+  height: 5px;
+  width: 100%;
+  background: linear-gradient(90deg, #0a1526 0%, #0e7490 50%, #06b6d4 100%);
+}
+.qrx-dash-ribbon-emerald {
+  height: 5px;
+  width: 100%;
+  background: linear-gradient(90deg, #059669 0%, #10b981 50%, #06b6d4 100%);
+}
+
+.qrx-dash-empty {
+  background: linear-gradient(135deg, #f8fafc 0%, #fff7f5 50%, #f0fdfa 100%);
+  border: 2px dashed #cbd5e1;
+  border-radius: 1.25rem;
+}
+
+.qrx-dash-chip {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.qrx-dash-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -8px rgba(10, 21, 38, 0.25);
+}
+
+.qrx-dash-form-box {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border: 1.5px solid #cbd5e1;
+  border-radius: 1.1rem;
 }

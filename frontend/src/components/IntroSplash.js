@@ -1,53 +1,82 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+
+const INTRO_SEEN_KEY = 'qorvexa_intro_seen';
 
 export default function IntroSplash() {
+  const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [fading, setFading] = useState(false);
 
-  useEffect(() => {
+  const dismiss = useCallback(() => {
     try {
-      if (sessionStorage.getItem('qorvexa_intro_seen') === '1') {
+      sessionStorage.setItem(INTRO_SEEN_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+    document.documentElement.classList.remove('qrx-splash-active');
+    setVisible(false);
+    setFading(false);
+  }, []);
+
+  useEffect(() => {
+    setMounted(true);
+    try {
+      if (sessionStorage.getItem(INTRO_SEEN_KEY) === '1') {
+        document.documentElement.classList.remove('qrx-splash-active');
         return;
       }
-      sessionStorage.setItem('qorvexa_intro_seen', '1');
-      document.documentElement.classList.add('qrx-splash-active');
       setVisible(true);
-
-      const fadeTimer = setTimeout(() => {
-        setFading(true);
-        document.documentElement.classList.remove('qrx-splash-active');
-      }, 2400);
-      const hideTimer = setTimeout(() => {
-        setVisible(false);
-        document.documentElement.classList.remove('qrx-splash-active');
-      }, 3000);
-      return () => {
-        clearTimeout(fadeTimer);
-        clearTimeout(hideTimer);
-        document.documentElement.classList.remove('qrx-splash-active');
-      };
     } catch {
       document.documentElement.classList.remove('qrx-splash-active');
-      return undefined;
     }
   }, []);
 
-  if (!visible) return null;
+  useEffect(() => {
+    if (!visible) return undefined;
 
-  return (
+    document.documentElement.classList.add('qrx-splash-active');
+
+    const fadeTimer = setTimeout(() => {
+      setFading(true);
+      document.documentElement.classList.remove('qrx-splash-active');
+    }, 2000);
+
+    const hideTimer = setTimeout(() => {
+      dismiss();
+    }, 2650);
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') dismiss();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(hideTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      document.documentElement.classList.remove('qrx-splash-active');
+    };
+  }, [visible, dismiss]);
+
+  if (!mounted || !visible) return null;
+
+  return createPortal(
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center text-white transition-opacity duration-700 qrx-tidewell-hero ${
+      role="presentation"
+      onClick={dismiss}
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center text-white transition-opacity duration-500 qrx-tidewell-hero ${
         fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
       <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-fluted-animate opacity-80" />
       <button
         type="button"
-        onClick={() => {
-          document.documentElement.classList.remove('qrx-splash-active');
-          setVisible(false);
+        onClick={(e) => {
+          e.stopPropagation();
+          dismiss();
         }}
         className="absolute top-5 right-5 z-20 text-xs bg-white/15 border border-white/30 text-white px-4 py-2 rounded-full hover:bg-[#f05a40] hover:border-[#f05a40] cursor-pointer shadow-md"
       >
@@ -78,6 +107,7 @@ export default function IntroSplash() {
           <div className="h-full bg-gradient-to-r from-[#f05a40] via-amber-300 to-white rounded-full qrx-progress-bar" />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
