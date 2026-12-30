@@ -165,10 +165,10 @@ export default function Navbar() {
   return (
     <>
       <header className="bg-[#0a1526]/95 backdrop-blur-xl border-b border-white/10 fixed top-0 left-0 right-0 z-40 shadow-[0_10px_30px_-10px_rgba(7,16,31,0.7)] text-white">
-        <div className="w-full px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="w-full px-2.5 sm:px-4 h-16 flex items-center justify-between gap-1.5 sm:gap-4">
           {/* Far Left Corner: Menu Button + Brand */}
           <div
-            className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0"
+            className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink-0"
             onMouseEnter={handleHoverOpen}
             onMouseLeave={handleHoverLeave}
           >
@@ -196,11 +196,11 @@ export default function Navbar() {
               )}
             </button>
 
-            <Link href="/" aria-label="Qorvexa" className="font-extrabold text-[17px] sm:text-xl text-white tracking-tight flex items-center gap-0.5 whitespace-nowrap">
-              <span className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-base font-extrabold shadow-md">
+            <Link href="/" aria-label="Qorvexa" className="font-extrabold text-[15px] sm:text-xl text-white tracking-tight flex items-center gap-0.5 whitespace-nowrap">
+              <span className="shrink-0 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-sm sm:text-base font-extrabold shadow-md">
                 Q
               </span>
-              <span className="hidden xs:inline sm:inline leading-none">orvexa</span>
+              <span className="inline leading-none">orvexa</span>
             </Link>
           </div>
 
@@ -226,7 +226,7 @@ export default function Navbar() {
           </nav>
 
           {/* Far Right Corner: Luxe Auth / Dashboard Quick Actions */}
-          <div className="shrink-0 flex items-center gap-2 text-xs sm:text-sm">
+          <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm">
             {user ? (
               <>
                 <Link
@@ -241,7 +241,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   href="/dashboard"
-                  className="qrx-btn-coral-luxe px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold whitespace-nowrap inline-flex items-center gap-1.5"
+                  className="qrx-btn-coral-luxe px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold whitespace-nowrap inline-flex items-center gap-1.5"
                 >
                   <span>Dashboard</span>
                   <span className="hidden sm:inline">→</span>
@@ -249,7 +249,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="bg-gradient-to-r from-[#ff2a2a] via-[#ff003c] to-[#e11d48] text-white px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full cursor-pointer font-bold whitespace-nowrap shadow-[0_6px_20px_-4px_rgba(255,0,60,0.75)] hover:brightness-110 hover:-translate-y-0.5 transition"
+                  className="bg-gradient-to-r from-[#ff2a2a] via-[#ff003c] to-[#e11d48] text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full cursor-pointer font-bold whitespace-nowrap shadow-[0_6px_20px_-4px_rgba(255,0,60,0.75)] hover:brightness-110 hover:-translate-y-0.5 transition"
                 >
                   Logout
                 </button>
@@ -258,13 +258,13 @@ export default function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="qrx-btn-ghost-luxe px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-semibold whitespace-nowrap"
+                  className="qrx-btn-ghost-luxe px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-semibold whitespace-nowrap"
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
-                  className="qrx-btn-coral-luxe px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold whitespace-nowrap inline-flex items-center gap-1"
+                  className="qrx-btn-coral-luxe px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold whitespace-nowrap inline-flex items-center gap-1"
                 >
                   <span>Register</span>
                   <span>↗</span>
@@ -395,14 +395,14 @@ export default function Navbar() {
       {/* Floating Luxe Mobile Bottom Dock */}
       <nav
         aria-label="Mobile Quick Navigation"
-        className={`md:hidden fixed bottom-3 left-3 right-3 z-40 h-16 rounded-2xl bg-[#0a1526]/95 backdrop-blur-xl shadow-[0_14px_38px_rgba(7,16,31,0.65)] grid grid-cols-4 items-center px-1.5 text-[11px] font-bold transition-all duration-300 ${
+        className={`md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 z-40 h-16 rounded-2xl bg-[#0a1526]/95 backdrop-blur-xl shadow-[0_14px_38px_rgba(7,16,31,0.65)] grid grid-cols-4 items-center gap-1 px-1.5 text-[11px] font-bold transition-all duration-300 ${
           showMobileBar ? 'translate-y-0 opacity-100' : 'translate-y-24 opacity-0 pointer-events-none'
         }`}
       >
         {[
           { href: '/', label: 'Home', icon: NAV_LINKS[0].icon },
           { href: '/internships', label: 'Tracks', icon: NAV_LINKS[1].icon },
-          { href: '/verify', label: 'Verify', icon: NAV_LINKS[5].icon },
+          { href: '/verify', label: 'Verify', icon: NAV_LINKS[6].icon },
           { href: user ? '/dashboard' : '/login', label: user ? 'Dashboard' : 'Login', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0' },
         ].map((tab) => {
           const active = pathname === tab.href;

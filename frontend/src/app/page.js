@@ -75,7 +75,7 @@ export default async function HomePage() {
   };
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-5 sm:space-y-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, '\\u003c') }}
@@ -88,7 +88,7 @@ export default async function HomePage() {
       <IntroSplash />
 
       {/* Tidewell-Inspired Midnight Navy + Coral + Fluted Glass Hero */}
-      <section className="relative overflow-hidden text-white rounded-3xl p-7 sm:p-10 md:p-12 shadow-2xl border border-white/15 qrx-tidewell-hero qrx-fade-up">
+      <section className="relative overflow-hidden text-white rounded-2xl sm:rounded-3xl p-4 sm:p-10 md:p-12 shadow-2xl border border-white/15 qrx-tidewell-hero qrx-fade-up">
         {/* Fluted Vertical Glass Texture */}
         <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-fluted-animate opacity-85" />
         {/* Animated Ambient Aura Orbs */}
@@ -101,87 +101,96 @@ export default async function HomePage() {
           style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.22) 0%, transparent 70%)' }}
         />
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider qrx-glass-pill text-slate-100 px-3.5 py-1.5 rounded-full qrx-fade-down">
-              <span className="w-2 h-2 rounded-full bg-[#f05a40] qrx-dot-blink" />
-              Project-Based Virtual Internships
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-3 sm:space-y-5">
+            <span className="inline-flex items-center gap-1.5 sm:gap-2 text-[9px] sm:text-xs font-semibold uppercase tracking-wider qrx-glass-pill text-slate-100 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full qrx-fade-down max-w-full">
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 bg-[#f05a40] qrx-dot-blink" />
+              <span className="truncate">Project-Based Virtual Internships</span>
             </span>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.05] text-white qrx-text-reveal">
+            <h1 className="text-[1.6rem] leading-[1.12] sm:text-5xl md:text-6xl font-extrabold tracking-tight sm:leading-[1.05] text-white qrx-text-reveal">
               Internships that feel like real engineering.
             </h1>
 
-            <p className="text-slate-200/90 max-w-xl text-base md:text-lg leading-relaxed qrx-blur-reveal">
+            <p className="text-slate-200/90 max-w-xl text-xs sm:text-base md:text-lg leading-relaxed qrx-blur-reveal">
               Build 3 real GitHub project phases across{' '}
               {internshipsData.total > 0 ? `${internshipsData.total} ` : ''}tech tracks
               with Hindi &amp; English video guides, and earn a QR &amp; barcode-verified certificate.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1 qrx-fade-up qrx-stagger-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-4 pt-0.5 sm:pt-1 qrx-fade-up qrx-stagger-2">
               <Link
                 href="/internships"
-                className="qrx-btn-coral px-6 py-3 rounded-full font-semibold text-sm inline-flex items-center gap-2"
+                className="qrx-btn-coral w-full sm:w-auto justify-center px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2"
               >
                 Browse Internships ↗
               </Link>
-              <Link
-                href="/register"
-                className="qrx-glass-pill text-white px-5 py-3 rounded-full font-semibold text-sm hover:bg-white/15"
-              >
-                Student Register
-              </Link>
-              <Link
-                href="/verify"
-                className="text-sm font-medium text-slate-200 hover:text-white underline-offset-4 hover:underline px-2 py-2"
-              >
-                Verify Certificate →
-              </Link>
+              <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                <Link
+                  href="/register"
+                  className="qrx-glass-pill flex-1 sm:flex-initial text-center whitespace-nowrap text-white px-3.5 sm:px-5 py-2 sm:py-3 rounded-full font-semibold text-xs sm:text-sm hover:bg-white/15"
+                >
+                  Student Register
+                </Link>
+                <Link
+                  href="/verify"
+                  className="flex-1 sm:flex-initial text-center whitespace-nowrap text-xs sm:text-sm font-medium text-slate-200 hover:text-white underline-offset-4 hover:underline px-1.5 sm:px-2 py-1.5 sm:py-2"
+                >
+                  Verify Certificate →
+                </Link>
+              </div>
             </div>
           </div>
 
           {/* Floating Frosted Glass Card */}
           <div className="lg:col-span-5 qrx-slide-right">
-            <div className="qrx-glass-card rounded-2xl p-5 sm:p-6 space-y-4 qrx-float-slow">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <span className="text-xs text-slate-300 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 qrx-pulse-ring inline-block" />
-                  Live Platform Snapshot
+            <div className="qrx-glass-card rounded-xl sm:rounded-2xl p-3.5 sm:p-6 space-y-2.5 sm:space-y-4 qrx-float-slow">
+              <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2 sm:pb-3">
+                <span className="text-[11px] sm:text-xs text-slate-300 flex items-center gap-1.5 min-w-0">
+                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 bg-emerald-400 qrx-pulse-ring inline-block" />
+                  <span className="truncate">Live Platform Snapshot</span>
                 </span>
-                <span className="text-[11px] font-mono font-bold bg-white/10 text-slate-100 border border-white/15 px-2.5 py-0.5 rounded-full">
+                <span className="shrink-0 text-[10px] sm:text-[11px] font-mono font-bold bg-white/10 text-slate-100 border border-white/15 px-2 sm:px-2.5 py-0.5 rounded-full">
                   QRX-2026
                 </span>
               </div>
 
-              <div className="space-y-2.5">
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 flex items-center justify-between hover:bg-white/10 transition">
-                  <div>
-                    <p className="text-sm font-bold text-white">
+              <div className="space-y-2 sm:space-y-2.5">
+                <div className="rounded-lg sm:rounded-xl bg-white/5 border border-white/10 p-2.5 sm:p-3.5 flex items-center justify-between gap-2 sm:gap-3 hover:bg-white/10 transition">
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-white leading-snug">
                       {internshipsData.total > 0 ? `${internshipsData.total} Live Tech Tracks` : 'Live Tech Tracks'}
                     </p>
-                    <p className="text-[11px] text-slate-300">Web, Python, Java, AI, Cloud, Cyber</p>
+                    <p className="text-[10px] sm:text-[11px] text-slate-300 leading-snug mt-0.5">
+                      Web, Python, Java, AI, Cloud, Cyber
+                    </p>
                   </div>
-                  <span className="text-xs font-semibold text-slate-200 bg-white/10 px-2.5 py-1 rounded-full">
+                  <span className="shrink-0 whitespace-nowrap text-[10px] sm:text-[11px] font-semibold text-slate-100 bg-white/10 border border-white/10 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full">
                     Free Enroll
                   </span>
                 </div>
 
-                <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 flex items-center justify-between hover:bg-white/10 transition">
-                  <div>
-                    <p className="text-sm font-bold text-white">3 Sequential Phases</p>
-                    <p className="text-[11px] text-slate-300">Hindi &amp; English Guides + GitHub</p>
+                <div className="rounded-lg sm:rounded-xl bg-white/5 border border-white/10 p-2.5 sm:p-3.5 flex items-center justify-between gap-2 sm:gap-3 hover:bg-white/10 transition">
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-white leading-snug">3 Sequential Phases</p>
+                    <p className="text-[10px] sm:text-[11px] text-slate-300 leading-snug mt-0.5">
+                      Hindi &amp; English Guides + GitHub
+                    </p>
                   </div>
-                  <span className="text-xs font-semibold text-slate-200 bg-white/10 px-2.5 py-1 rounded-full">
+                  <span className="shrink-0 whitespace-nowrap text-[10px] sm:text-[11px] font-semibold text-slate-100 bg-white/10 border border-white/10 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full">
                     Auto-Inspect
                   </span>
                 </div>
               </div>
 
-              <div className="pt-1 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 bg-[#f05a40] text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md qrx-badge-glow">
+              <div className="pt-0.5 sm:pt-1 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center justify-center gap-1 whitespace-nowrap bg-[#f05a40] text-white text-[10px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-md qrx-badge-glow">
                   Rs {settingsData.feeInr ?? 59} Cert After Completion
                 </span>
-                <Link href="/vault" className="text-xs font-semibold text-slate-200 hover:text-white underline">
+                <Link
+                  href="/vault"
+                  className="whitespace-nowrap text-[10px] sm:text-xs font-semibold text-slate-200 hover:text-white underline underline-offset-4"
+                >
                   340d Streak = Free →
                 </Link>
               </div>
@@ -190,7 +199,7 @@ export default async function HomePage() {
         </div>
 
         {/* Bottom 5-Column Feature Strip (Tidewell Style) */}
-        <div className="relative mt-10 pt-6 border-t border-white/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 text-xs">
+        <div className="relative mt-4 sm:mt-10 pt-3.5 sm:pt-6 border-t border-white/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4 text-[10px] sm:text-xs">
           {[
             { title: 'Instant Offer Letter', sub: 'Download PDF on enroll', active: true },
             { title: 'Hindi & English', sub: 'Curated video tutorials', active: false },
@@ -200,36 +209,36 @@ export default async function HomePage() {
           ].map((feat, idx) => (
             <div
               key={feat.title}
-              className={`pt-3 border-t-2 qrx-fade-up qrx-stagger-${idx + 1} ${
+              className={`pt-2 sm:pt-3 border-t-2 qrx-fade-up qrx-stagger-${idx + 1} ${
                 feat.active
                   ? 'border-[#f05a40] text-white'
                   : 'border-transparent hover:border-[#f05a40]/70 text-slate-300 hover:text-white'
               } transition`}
             >
-              <p className="font-semibold text-xs">{feat.title}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">{feat.sub}</p>
+              <p className="font-semibold text-[11px] sm:text-xs leading-tight">{feat.title}</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 leading-tight">{feat.sub}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Popular Domains */}
-      <section className="relative overflow-hidden bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-md space-y-5 qrx-card-rise-3d-1">
+      <section className="relative overflow-hidden bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-md space-y-3 sm:space-y-5 qrx-card-rise-3d-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#f05a40]">
+            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#f05a40]">
               {(internshipsData.categories?.length || settingsData.totalCategories || '')} High-Demand Categories
             </p>
-            <h2 className="text-2xl font-extrabold text-[#0a1526]">Explore Tech Domains</h2>
+            <h2 className="text-lg sm:text-2xl font-extrabold text-[#0a1526]">Explore Tech Domains</h2>
           </div>
           <Link
             href="/internships"
-            className="qrx-btn-coral-luxe px-5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
+            className="qrx-btn-coral-luxe px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1.5"
           >
             All Categories →
           </Link>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-2.5">
           {[
             { name: 'Web Dev', dot: 'bg-orange-500' },
             { name: 'Python', dot: 'bg-amber-500' },
@@ -247,9 +256,9 @@ export default async function HomePage() {
             <Link
               key={cat.name}
               href={`/internships?category=${encodeURIComponent(cat.name)}`}
-              className={`group flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-[#0a1526] text-xs font-semibold hover:bg-[#0a1526] hover:text-white hover:border-[#0a1526] hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 qrx-tilt-x-${(idx % 12) + 1}`}
+              className={`group flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-slate-50 border border-slate-200/90 text-[#0a1526] text-[11px] sm:text-xs font-semibold hover:bg-[#0a1526] hover:text-white hover:border-[#0a1526] hover:-translate-y-0.5 hover:shadow-lg transition-all duration-200 qrx-tilt-x-${(idx % 12) + 1}`}
             >
-              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${cat.dot} group-hover:scale-125 transition-transform`} />
+              <span className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0 ${cat.dot} group-hover:scale-125 transition-transform`} />
               <span className="truncate">{cat.name}</span>
             </Link>
           ))}
@@ -257,7 +266,7 @@ export default async function HomePage() {
       </section>
 
       {/* Quick 3-Step Workflow */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
         {[
           {
             step: '01',
@@ -280,18 +289,18 @@ export default async function HomePage() {
         ].map((item, idx) => (
           <div
             key={item.step}
-            className={`relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3 qrx-card-interactive qrx-card-rise-3d-${idx + 2}`}
+            className={`relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm space-y-2 sm:space-y-3 qrx-card-interactive qrx-card-rise-3d-${idx + 2}`}
           >
-            <div className={`h-1.5 w-full absolute top-0 left-0 right-0 bg-gradient-to-r ${item.gradient}`} />
-            <div className="flex items-center gap-3 pt-1">
-              <span className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br ${item.gradient} text-white text-sm font-extrabold shadow-md`}>
+            <div className={`h-1 sm:h-1.5 w-full absolute top-0 left-0 right-0 bg-gradient-to-r ${item.gradient}`} />
+            <div className="flex items-center gap-2.5 sm:gap-3 pt-1">
+              <span className={`inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gradient-to-br ${item.gradient} text-white text-xs sm:text-sm font-extrabold shadow-md`}>
                 {item.step}
               </span>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 Step {item.step} • Milestone
               </span>
             </div>
-            <h3 className="font-extrabold text-lg text-[#0a1526]">{item.title}</h3>
+            <h3 className="font-extrabold text-base sm:text-lg text-[#0a1526]">{item.title}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
           </div>
         ))}
@@ -299,20 +308,20 @@ export default async function HomePage() {
 
       {/* Featured Internships */}
       {internshipsData.internships?.length > 0 && (
-        <section className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+        <section className="space-y-3 sm:space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#f05a40]">Hand-Picked Tracks</p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a1526]">Featured Internships</h2>
+              <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#f05a40]">Hand-Picked Tracks</p>
+              <h2 className="text-xl sm:text-3xl font-extrabold text-[#0a1526]">Featured Internships</h2>
             </div>
             <Link
               href="/internships"
-              className="qrx-btn-navy-luxe px-5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
+              className="qrx-btn-navy-luxe px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1.5"
             >
               View all ({internshipsData.total}) →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {internshipsData.internships.map((item, idx) => (
               <div
                 key={item._id}
@@ -326,27 +335,27 @@ export default async function HomePage() {
                     duration={item.duration}
                     index={idx}
                   />
-                  <div className="p-5 pb-3 space-y-2.5">
+                  <div className="p-3.5 sm:p-5 pb-2 sm:pb-3 space-y-2 sm:space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`inline-block text-[11px] font-bold border px-2.5 py-0.5 rounded-full ${getDomainTagClass(item.category)}`}>
+                      <span className={`inline-block text-[10px] sm:text-[11px] font-bold border px-2 sm:px-2.5 py-0.5 rounded-full ${getDomainTagClass(item.category)}`}>
                         {item.category}
                       </span>
-                      <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] sm:text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                         Free Enroll
                       </span>
                     </div>
-                    <h3 className="font-extrabold text-base text-[#0a1526] leading-snug group-hover:text-[#e0482e] transition-colors">
+                    <h3 className="font-extrabold text-sm sm:text-base text-[#0a1526] leading-snug group-hover:text-[#e0482e] transition-colors">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] sm:text-xs text-slate-600 line-clamp-2 leading-relaxed">
                       {item.description || 'Build 3 structured GitHub project phases with Hindi & English tutorials.'}
                     </p>
                   </div>
                 </div>
-                <div className="px-5 pb-5 pt-2">
+                <div className="px-3.5 sm:px-5 pb-3.5 sm:pb-5 pt-1.5 sm:pt-2">
                   <Link
                     href={`/internships/${item.slug}`}
-                    className="qrx-btn-navy-luxe inline-flex items-center justify-center gap-2 w-full text-sm font-semibold py-2.5 px-4 rounded-xl"
+                    className="qrx-btn-navy-luxe inline-flex items-center justify-center gap-2 w-full text-xs sm:text-sm font-semibold py-2 sm:py-2.5 px-4 rounded-xl"
                   >
                     <span>View 3 Phases &amp; Enroll</span>
                     <span className="group-hover:translate-x-1 transition-transform">→</span>
@@ -359,21 +368,21 @@ export default async function HomePage() {
       )}
 
       {/* Resources Banner */}
-      <section className="qrx-tidewell-hero text-white rounded-2xl p-6 shadow-md flex flex-wrap items-center justify-between gap-4 qrx-fade-up">
+      <section className="qrx-tidewell-hero text-white rounded-2xl p-4 sm:p-6 shadow-md flex flex-wrap items-center justify-between gap-3 sm:gap-4 qrx-fade-up">
         <div>
-          <h2 className="text-lg font-bold text-white">Need Guidance?</h2>
-          <p className="text-sm text-slate-200">Explore our tutorials, guides, and FAQs.</p>
+          <h2 className="text-base sm:text-lg font-bold text-white">Need Guidance?</h2>
+          <p className="text-xs sm:text-sm text-slate-200">Explore our tutorials, guides, and FAQs.</p>
         </div>
-        <div className="flex gap-3 text-sm">
+        <div className="flex gap-2.5 sm:gap-3 text-xs sm:text-sm">
           <Link
             href="/blog"
-            className="qrx-glass-pill px-4 py-2 rounded-full font-medium text-white hover:bg-white/15"
+            className="qrx-glass-pill px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-medium text-white hover:bg-white/15"
           >
             Blog
           </Link>
           <Link
             href="/faq"
-            className="qrx-btn-coral px-5 py-2 rounded-full font-semibold"
+            className="qrx-btn-coral px-4 sm:px-5 py-1.5 sm:py-2 rounded-full font-semibold"
           >
             FAQ
           </Link>
