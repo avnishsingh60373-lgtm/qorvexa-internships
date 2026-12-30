@@ -20,7 +20,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="relative overflow-hidden bg-[#07101f] text-slate-200 text-sm mt-20 pb-24 md:pb-0">
+    <footer className="relative overflow-hidden bg-[#07101f] text-slate-200 text-sm mt-20 pb-16 sm:pb-24 md:pb-0">
       {/* Glowing coral-to-cyan top accent bar */}
       <div className="h-1 w-full bg-gradient-to-r from-[#f05a40] via-[#e11d48] to-[#06b6d4]" />
       {/* Subtle fluted glass & aura */}

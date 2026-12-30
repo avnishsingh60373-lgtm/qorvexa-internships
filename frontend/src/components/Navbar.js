@@ -395,7 +395,7 @@ export default function Navbar() {
       {/* Floating Luxe Mobile Bottom Dock */}
       <nav
         aria-label="Mobile Quick Navigation"
-        className={`md:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-3 z-40 h-16 rounded-2xl bg-[#0a1526]/95 backdrop-blur-xl shadow-[0_14px_38px_rgba(7,16,31,0.65)] grid grid-cols-4 items-center gap-1 px-1.5 text-[11px] font-bold transition-all duration-300 ${
+        className={`md:hidden fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-4 right-4 sm:left-3 sm:right-3 z-40 h-12 sm:h-16 rounded-xl sm:rounded-2xl bg-[#0a1526]/95 backdrop-blur-xl shadow-[0_14px_38px_rgba(7,16,31,0.65)] grid grid-cols-4 items-center gap-1 px-1 sm:px-1.5 text-[9.5px] sm:text-[11px] leading-none font-bold transition-all duration-300 ${
           showMobileBar ? 'translate-y-0 opacity-100' : 'translate-y-24 opacity-0 pointer-events-none'
         }`}
       >
@@ -410,13 +410,13 @@ export default function Navbar() {
             <Link
               key={tab.href}
               href={tab.href}
-              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl mx-0.5 transition-all ${
+              className={`flex flex-col items-center justify-center gap-0.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl transition-all ${
                 active
-                  ? 'bg-gradient-to-r from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white shadow-lg -translate-y-0.5'
+                  ? 'bg-gradient-to-r from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white shadow-lg sm:-translate-y-0.5'
                   : 'bg-white text-[#0a1526] hover:bg-orange-50 hover:text-[#d9482e]'
               }`}
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d={tab.icon} />
               </svg>
               <span>{tab.label}</span>

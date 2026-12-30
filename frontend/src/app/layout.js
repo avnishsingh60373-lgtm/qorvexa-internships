@@ -95,7 +95,7 @@ export default function RootLayout({ children }) {
           Skip to main content
         </a>
         <Navbar />
-        <main id="main-content" tabIndex={-1} className="flex-1 min-h-[calc(100dvh-4rem)] w-full max-w-6xl mx-auto px-3 sm:px-4 pt-3 sm:pt-8 pb-24 md:pb-8 focus:outline-none">{children}</main>
+        <main id="main-content" tabIndex={-1} className="flex-1 min-h-[calc(100dvh-4rem)] w-full max-w-6xl mx-auto px-3 sm:px-4 pt-3 sm:pt-8 pb-16 sm:pb-24 md:pb-8 focus:outline-none">{children}</main>
         <Footer />
         <CookieConsentBanner />
         <ToastContainer />
