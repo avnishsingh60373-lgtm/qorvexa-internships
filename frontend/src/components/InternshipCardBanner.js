@@ -158,11 +158,11 @@ export default function InternshipCardBanner({ category, title, level, duration 
 
       {/* Top Pills */}
       <div className="relative flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-white">
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/20 text-white">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
           3 Phases
         </span>
-        <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-black/25 backdrop-blur-md text-slate-100">
+        <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-black/35 text-slate-100">
           {level || 'Beginner'} • {duration || '4 Weeks'}
         </span>
       </div>

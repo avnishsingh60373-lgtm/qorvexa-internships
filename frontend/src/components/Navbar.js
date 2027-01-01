@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { apiFetch } from '../lib/api';
+import { getPublicSettingsCached } from '../lib/settingsCache';
 
 const NAV_LINKS = [
   { href: '/', label: 'Home', icon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z' },
@@ -33,6 +34,7 @@ export default function Navbar() {
   const toggleBtnRef = useRef(null);
   const hoverTimerRef = useRef(null);
   const pinnedOpenRef = useRef(cachedPublicMenuOpen);
+  const showMobileBarRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -74,7 +76,11 @@ export default function Navbar() {
 
   useEffect(() => {
     function onScroll() {
-      setShowMobileBar(window.scrollY > 40);
+      const next = window.scrollY > 40;
+      if (showMobileBarRef.current !== next) {
+        showMobileBarRef.current = next;
+        setShowMobileBar(next);
+      }
     }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -99,11 +105,11 @@ export default function Navbar() {
       active = false;
       window.removeEventListener('qorvexa-auth-changed', refreshAuth);
     };
-  }, [isAdminRoute, pathname]);
+  }, [isAdminRoute]);
 
   useEffect(() => {
     if (isAdminRoute) return;
-    apiFetch('/public/settings')
+    getPublicSettingsCached()
       .then((s) => {
         if (s?.announcementEnabled && s?.announcementText) {
           setAnnouncement(s.announcementText);
@@ -164,7 +170,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="bg-[#0a1526]/95 backdrop-blur-xl border-b border-white/10 fixed top-0 left-0 right-0 z-40 shadow-[0_10px_30px_-10px_rgba(7,16,31,0.7)] text-white">
+      <header className="bg-[#0a1526]/95 sm:backdrop-blur-xl border-b border-white/10 fixed top-0 left-0 right-0 z-40 shadow-[0_10px_30px_-10px_rgba(7,16,31,0.7)] text-white">
         <div className="w-full px-2.5 sm:px-4 h-16 flex items-center justify-between gap-1.5 sm:gap-4">
           {/* Far Left Corner: Menu Button + Brand */}
           <div
@@ -395,7 +401,7 @@ export default function Navbar() {
       {/* Floating Luxe Mobile Bottom Dock */}
       <nav
         aria-label="Mobile Quick Navigation"
-        className={`md:hidden fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-4 right-4 sm:left-3 sm:right-3 z-40 h-12 sm:h-16 rounded-xl sm:rounded-2xl bg-[#0a1526]/95 backdrop-blur-xl shadow-[0_14px_38px_rgba(7,16,31,0.65)] grid grid-cols-4 items-center gap-1 px-1 sm:px-1.5 text-[9.5px] sm:text-[11px] leading-none font-bold transition-all duration-300 ${
+        className={`md:hidden fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-4 right-4 sm:left-3 sm:right-3 z-40 h-12 sm:h-16 rounded-xl sm:rounded-2xl bg-[#0a1526]/95 sm:backdrop-blur-xl shadow-[0_14px_38px_rgba(7,16,31,0.65)] grid grid-cols-4 items-center gap-1 px-1 sm:px-1.5 text-[9.5px] sm:text-[11px] leading-none font-bold transition-all duration-300 ${
           showMobileBar ? 'translate-y-0 opacity-100' : 'translate-y-24 opacity-0 pointer-events-none'
         }`}
       >

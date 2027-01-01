@@ -14,6 +14,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [level, setLevel] = useState('All');
+  const [visibleCount, setVisibleCount] = useState(18);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -50,6 +51,16 @@ export default function InternshipsClient({ initialInternships, categories }) {
       );
     });
   }, [allInternships, search, category, level]);
+
+  useEffect(() => {
+    setVisibleCount(18);
+  }, [search, category, level]);
+
+  const visibleInternships = useMemo(
+    () => internships.slice(0, visibleCount),
+    [internships, visibleCount]
+  );
+  const remainingCount = Math.max(0, internships.length - visibleInternships.length);
 
   async function toggleBookmark(internshipId) {
     try {
@@ -157,8 +168,9 @@ export default function InternshipsClient({ initialInternships, categories }) {
           No internships matched your filter.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {internships.map((item, idx) => {
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {visibleInternships.map((item, idx) => {
             const isSaved = bookmarkIds.includes(String(item._id));
             return (
               <div
@@ -216,7 +228,19 @@ export default function InternshipsClient({ initialInternships, categories }) {
               </div>
             );
           })}
-        </div>
+          </div>
+          {remainingCount > 0 && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((n) => n + 24)}
+                className="qrx-btn-navy-luxe px-7 py-3 rounded-full text-sm font-bold cursor-pointer shadow-md"
+              >
+                Load More Tracks ({remainingCount} remaining) ↓
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

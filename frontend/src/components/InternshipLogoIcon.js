@@ -9,7 +9,7 @@ export default function InternshipLogoIcon({ logo, fallbackIcon, size = 'md' }) 
 
   if (failed || !logo?.url) {
     return (
-      <div className={`shrink-0 ${boxClass} bg-white/15 backdrop-blur-md flex items-center justify-center shadow-lg text-white`}>
+      <div className={`shrink-0 ${boxClass} bg-white/20 flex items-center justify-center shadow-lg text-white`}>
         {fallbackIcon}
       </div>
     );
@@ -49,6 +49,7 @@ export default function InternshipLogoIcon({ logo, fallbackIcon, size = 'md' }) 
         width={28}
         height={28}
         loading="lazy"
+        decoding="async"
         onError={() => setFailed(true)}
         className={`${imgClass} object-contain`}
       />

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { apiFetch } from '../lib/api';
+import { getPublicSettingsCached } from '../lib/settingsCache';
 
 export default function Footer() {
   const [accreditation, setAccreditation] = useState('');
@@ -10,7 +10,7 @@ export default function Footer() {
   const [totalCategories, setTotalCategories] = useState(0);
 
   useEffect(() => {
-    apiFetch('/public/settings')
+    getPublicSettingsCached()
       .then((d) => {
         setAccreditation(d.accreditationText || '');
         if (typeof d.totalInternships === 'number') setTotalInternships(d.totalInternships);
@@ -26,11 +26,11 @@ export default function Footer() {
       {/* Subtle fluted glass & aura */}
       <div className="pointer-events-none absolute inset-0 qrx-fluted-glass opacity-35" />
       <div
-        className="pointer-events-none absolute -top-24 right-10 w-72 h-72 rounded-full blur-3xl opacity-30 qrx-aura-2"
+        className="hidden sm:block pointer-events-none absolute -top-24 right-10 w-72 h-72 rounded-full blur-3xl opacity-30 qrx-aura-2"
         style={{ background: 'radial-gradient(circle, rgba(240,90,64,0.6) 0%, transparent 70%)' }}
       />
       <div
-        className="pointer-events-none absolute -bottom-24 left-10 w-72 h-72 rounded-full blur-3xl opacity-25 qrx-float-3"
+        className="hidden sm:block pointer-events-none absolute -bottom-24 left-10 w-72 h-72 rounded-full blur-3xl opacity-25 qrx-float-3"
         style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.55) 0%, transparent 70%)' }}
       />
 

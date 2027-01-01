@@ -91,13 +91,13 @@ export default async function HomePage() {
       <section className="relative overflow-hidden text-white rounded-2xl sm:rounded-3xl p-4 sm:p-10 md:p-12 shadow-2xl border border-white/15 qrx-tidewell-hero qrx-fade-up">
         {/* Fluted Vertical Glass Texture */}
         <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-fluted-animate opacity-85" />
-        {/* Animated Ambient Aura Orbs */}
+        {/* Animated Ambient Aura Orbs (desktop/tablet only for mobile GPU smoothness) */}
         <div
-          className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full blur-3xl qrx-aura-pulse"
+          className="hidden sm:block pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full blur-3xl qrx-aura-pulse"
           style={{ background: 'radial-gradient(circle, rgba(240,90,64,0.42) 0%, transparent 70%)' }}
         />
         <div
-          className="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full blur-3xl qrx-float-reverse"
+          className="hidden sm:block pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full blur-3xl qrx-float-reverse"
           style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.22) 0%, transparent 70%)' }}
         />
 

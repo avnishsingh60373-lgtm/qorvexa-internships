@@ -77,7 +77,7 @@ export default function CookieConsentBanner() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="qrx-consent-title"
-      className="fixed inset-0 z-[9000] bg-[#07101f]/75 backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-[9000] bg-[#07101f]/85 sm:bg-[#07101f]/75 sm:backdrop-blur-md flex items-center justify-center p-4"
     >
       <div className="w-full max-w-md rounded-2xl bg-white text-[#0a1526] border border-slate-200 shadow-2xl overflow-hidden">
         <div className="h-1.5 w-full bg-gradient-to-r from-[#f05a40] via-[#e11d48] to-[#06b6d4]" />
