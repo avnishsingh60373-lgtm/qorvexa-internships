@@ -8,6 +8,14 @@ const QRCode = require('qrcode');
 const env = require('../config/env');
 const { uploadsDir } = require('../middleware/upload');
 
+const PERMANENT_SIG_PATH = path.resolve(__dirname, '../../assets/admin-signature-scanned.png');
+
+function resolveSignatoryName(raw) {
+  const name = String(raw || '').trim();
+  if (!name || /^as\s*\.?\s*rathore$/i.test(name)) return '';
+  return name;
+}
+
 function generateBarcodeSvg(value) {
   const domImpl = new DOMImplementation();
   const doc = domImpl.createDocument('http://www.w3.org/2000/svg', 'svg', null);
@@ -237,11 +245,12 @@ async function generateCertificatePdfBuffer(certificate, settings) {
         align: 'center',
       });
 
-    // Admin Signature (Right)
+    // Admin Signature (Right) — uploaded file overrides permanent default (editable anytime in Admin Settings)
     const sigX = W - 236;
     const certSigCandidates = [
       settings?.signaturePath ? path.join(uploadsDir, path.basename(settings.signaturePath)) : '',
       path.join(uploadsDir, 'admin-signature-scanned.png'),
+      PERMANENT_SIG_PATH,
     ].filter(Boolean);
     const certSigFullPath = certSigCandidates.find((p) => fs.existsSync(p));
     if (certSigFullPath) {
@@ -256,19 +265,31 @@ async function generateCertificatePdfBuffer(certificate, settings) {
       .lineTo(sigX + 174, bottomY + 66)
       .lineWidth(1.2)
       .stroke(NAVY);
-    doc
-      .fillColor(NAVY)
-      .font('Times-Bold')
-      .fontSize(11.5)
-      .text(settings?.signatoryName || 'AS . Rathore', sigX, bottomY + 71, { width: 174, align: 'center' });
-    doc
-      .fillColor('#475569')
-      .font('Helvetica')
-      .fontSize(8)
-      .text(settings?.signatoryTitle || 'Founder & Program Head', sigX - 12, bottomY + 86, {
-        width: 198,
-        align: 'center',
-      });
+    const cleanCertSignatory = resolveSignatoryName(settings?.signatoryName);
+    if (cleanCertSignatory) {
+      doc
+        .fillColor(NAVY)
+        .font('Times-Bold')
+        .fontSize(11.5)
+        .text(cleanCertSignatory, sigX, bottomY + 71, { width: 174, align: 'center' });
+      doc
+        .fillColor('#475569')
+        .font('Helvetica')
+        .fontSize(8)
+        .text(settings?.signatoryTitle || 'Authorized Signatory', sigX - 12, bottomY + 86, {
+          width: 198,
+          align: 'center',
+        });
+    } else {
+      doc
+        .fillColor(NAVY)
+        .font('Helvetica-Bold')
+        .fontSize(8.8)
+        .text(settings?.signatoryTitle || 'Authorized Signatory', sigX - 12, bottomY + 72, {
+          width: 198,
+          align: 'center',
+        });
+    }
 
     doc.end();
   });
@@ -528,10 +549,11 @@ async function generateOfferLetterPdfBuffer({
     // Bottom Signature & QR Row
     const sigY = 656;
 
-    // Signature Block (Left)
+    // Signature Block (Left) — uploaded file overrides permanent default
     const offerSigCandidates = [
       signaturePath ? path.join(uploadsDir, path.basename(signaturePath)) : '',
       path.join(uploadsDir, 'admin-signature-scanned.png'),
+      PERMANENT_SIG_PATH,
     ].filter(Boolean);
     const offerSigFull = offerSigCandidates.find((p) => fs.existsSync(p));
     if (offerSigFull) {
@@ -542,21 +564,35 @@ async function generateOfferLetterPdfBuffer({
       }
     }
     doc.moveTo(44, sigY + 46).lineTo(234, sigY + 46).lineWidth(1.2).stroke(NAVY);
-    doc
-      .fillColor(NAVY)
-      .font('Times-Bold')
-      .fontSize(12)
-      .text(signatoryName || 'AS . Rathore', 44, sigY + 52);
-    doc
-      .fillColor('#475569')
-      .font('Helvetica')
-      .fontSize(8.5)
-      .text(signatoryTitle || 'Founder & Program Head', 44, sigY + 67);
-    doc
-      .fillColor('#64748b')
-      .font('Helvetica')
-      .fontSize(7.5)
-      .text('Qorvexa Internships', 44, sigY + 79);
+    const cleanOfferSignatory = resolveSignatoryName(signatoryName);
+    if (cleanOfferSignatory) {
+      doc
+        .fillColor(NAVY)
+        .font('Times-Bold')
+        .fontSize(12)
+        .text(cleanOfferSignatory, 44, sigY + 52);
+      doc
+        .fillColor('#475569')
+        .font('Helvetica')
+        .fontSize(8.5)
+        .text(signatoryTitle || 'Authorized Signatory', 44, sigY + 67);
+      doc
+        .fillColor('#64748b')
+        .font('Helvetica')
+        .fontSize(7.5)
+        .text('Qorvexa Internships', 44, sigY + 79);
+    } else {
+      doc
+        .fillColor(NAVY)
+        .font('Helvetica-Bold')
+        .fontSize(9.5)
+        .text(signatoryTitle || 'Authorized Signatory', 44, sigY + 53);
+      doc
+        .fillColor('#64748b')
+        .font('Helvetica')
+        .fontSize(8)
+        .text('Qorvexa Internships', 44, sigY + 67);
+    }
 
     // QR Code Verification Box (Right)
     const qrBoxX = W - 122;

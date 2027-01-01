@@ -2025,7 +2025,7 @@ const settingsSchema = z.object({
   googleSiteVerification: z.string().max(150).optional().default(''),
   announcementEnabled: z.boolean().optional().default(false),
   announcementText: z.string().max(220).optional().default(''),
-  signatoryName: z.string().min(2).max(80).optional().default('AS . Rathore'),
+  signatoryName: z.string().max(80).optional().default(''),
   signatoryTitle: z.string().min(2).max(120).optional().default('Founder & Program Head'),
   certificateTheme: z.enum(['navy', 'teal', 'gold']).optional().default('navy'),
 });

@@ -20,7 +20,7 @@ export default function AdminSettingsPage() {
     googleSiteVerification: '',
     announcementEnabled: false,
     announcementText: '',
-    signatoryName: 'AS . Rathore',
+    signatoryName: '',
     signatoryTitle: 'Founder & Program Head',
     certificateTheme: 'navy',
   });
@@ -64,7 +64,9 @@ export default function AdminSettingsPage() {
         googleSiteVerification: s.googleSiteVerification || '',
         announcementEnabled: Boolean(s.announcementEnabled),
         announcementText: s.announcementText || '',
-        signatoryName: s.signatoryName || 'AS . Rathore',
+        signatoryName: /^as\s*\.?\s*rathore$/i.test(String(s.signatoryName || '').trim())
+          ? ''
+          : s.signatoryName || '',
         signatoryTitle: s.signatoryTitle || 'Founder & Program Head',
         certificateTheme: s.certificateTheme || 'navy',
       });
@@ -396,11 +398,11 @@ export default function AdminSettingsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium mb-1">Certificate Signatory Name</label>
+              <label className="block font-medium mb-1">Certificate Signatory Name (Optional)</label>
               <input
                 type="text"
-                required
                 maxLength={80}
+                placeholder="Leave blank to show signature only"
                 value={form.signatoryName}
                 onChange={(e) => setForm({ ...form, signatoryName: e.target.value })}
                 className="w-full border border-slate-300 rounded px-3 py-2"
@@ -529,6 +531,9 @@ export default function AdminSettingsPage() {
 
           <form onSubmit={handleUploadSignature} className="bg-white border border-slate-200 rounded p-5 space-y-3 text-sm">
             <h2 className="font-bold">Admin Signature Image</h2>
+            <p className="text-xs text-slate-600">
+              Your scanned signature is stored permanently and always appears on certificates &amp; offer letters. Upload a new PNG/JPG/WebP anytime to replace it.
+            </p>
             {signaturePath && (
               <img
                 src={`${UPLOADS_BASE}/uploads/${signaturePath}`}

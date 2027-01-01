@@ -235,6 +235,12 @@ export default function StudentDashboardPage() {
             >
               🪙 {user.coins || 0} Coins
             </Link>
+            <a
+              href="#delete-account"
+              className="bg-red-500/20 border border-red-300/60 text-red-100 hover:bg-red-600 hover:text-white px-3.5 py-2.5 rounded-xl text-xs font-bold transition"
+            >
+              Delete Account ↓
+            </a>
           </div>
         </div>
       </section>
@@ -989,7 +995,7 @@ export default function StudentDashboardPage() {
       )}
 
       {/* Privacy & Account Deletion (Right to Erasure) */}
-      <section className="qrx-dash-panel border border-red-200/80">
+      <section id="delete-account" className="scroll-mt-24 qrx-dash-panel border border-red-200/80">
         <div className="h-1.5 bg-gradient-to-r from-[#ff2a2a] via-[#ff003c] to-[#e11d48]" />
         <div className="p-5 sm:p-7 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
