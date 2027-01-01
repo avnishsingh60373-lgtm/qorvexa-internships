@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { apiFetch } from '../../lib/api';
 import { showToast } from '../../components/Toast';
+import { BounceLoader } from '../../components/MotionPrimitives';
 
 export default function VaultPage() {
   const [data, setData] = useState(null);
@@ -30,8 +31,8 @@ export default function VaultPage() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto bg-white border border-cyan-100 rounded-2xl p-8 text-center text-sm text-slate-600">
-        Opening your Qorvexa Vault...
+      <div className="max-w-3xl mx-auto bg-white border border-cyan-100 rounded-2xl p-10 text-center shadow-sm">
+        <BounceLoader label="Opening your Qorvexa Vault..." />
       </div>
     );
   }

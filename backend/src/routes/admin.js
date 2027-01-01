@@ -48,6 +48,7 @@ function setAdminCookie(res, adminId, tokenVersion = 0, sessionRole = 'main', se
     httpOnly: true,
     sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
     secure: env.nodeEnv === 'production',
+    partitioned: env.nodeEnv === 'production',
     path: '/',
     maxAge: 8 * 60 * 60 * 1000,
   });

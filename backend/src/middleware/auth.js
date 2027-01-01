@@ -21,6 +21,7 @@ function setStudentCookie(res, userId, tokenVersion = 0) {
     httpOnly: true,
     sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
     secure: env.nodeEnv === 'production',
+    partitioned: env.nodeEnv === 'production',
     path: '/',
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });

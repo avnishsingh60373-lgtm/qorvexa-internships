@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { apiFetch, API_BASE } from '../../../../lib/api';
 import { showToast } from '../../../../components/Toast';
 import { getDomainTagClass } from '../../../../components/InternshipCardBanner';
-import { ThankYouPopup, UploadIndicator } from '../../../../components/MotionPrimitives';
+import { ThankYouPopup, UploadIndicator, BounceLoader } from '../../../../components/MotionPrimitives';
 
 function parseYouTubeId(url) {
   try {
@@ -138,8 +138,8 @@ export default function EnrollmentWorkspacePage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm font-semibold text-[#0a1526]">
-        Loading your internship workspace...
+      <div className="max-w-5xl mx-auto bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm">
+        <BounceLoader label="Loading your internship workspace..." />
       </div>
     );
   }

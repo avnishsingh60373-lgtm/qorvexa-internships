@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { apiFetch } from '../lib/api';
+import { BounceLoader } from './MotionPrimitives';
 
 const ADMIN_GROUPS = [
   {
@@ -148,7 +149,11 @@ export default function AdminShell({ children }) {
   }
 
   if (loading) {
-    return <p className="text-sm text-slate-600 py-8 text-center">Checking admin session...</p>;
+    return (
+      <div className="max-w-md mx-auto my-12 bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
+        <BounceLoader label="Checking admin session..." />
+      </div>
+    );
   }
 
   if (error) {
