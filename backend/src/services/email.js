@@ -264,6 +264,135 @@ async function sendViaResend({ to, subject, html, text, attachments }) {
   return data.id || 'resend-sent';
 }
 
+let gmailAccessTokenCache = { token: '', expiresAt: 0 };
+
+function toBase64Url(buf) {
+  return Buffer.from(buf)
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+}
+
+function encodeMimeHeader(str) {
+  const s = String(str || '');
+  if (/^[\x20-\x7E]*$/.test(s)) return s;
+  return `=?UTF-8?B?${Buffer.from(s, 'utf8').toString('base64')}?=`;
+}
+
+function sanitizeHeaderValue(str) {
+  return String(str || '').replace(/[\r\n]+/g, ' ').trim();
+}
+
+function buildMimeMessage({ fromHeader, to, subject, text, html, attachments }) {
+  const encodedAtts = serializeAttachments(attachments);
+  const altBoundary = `qrx_alt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  const mixBoundary = `qrx_mix_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+
+  const headers = [
+    `From: ${sanitizeHeaderValue(fromHeader)}`,
+    `To: ${sanitizeHeaderValue(to)}`,
+    `Subject: ${encodeMimeHeader(sanitizeHeaderValue(subject))}`,
+    'MIME-Version: 1.0',
+  ];
+
+  const altPart = [
+    `--${altBoundary}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    'Content-Transfer-Encoding: base64',
+    '',
+    Buffer.from(String(text || ''), 'utf8').toString('base64'),
+    `--${altBoundary}`,
+    'Content-Type: text/html; charset="UTF-8"',
+    'Content-Transfer-Encoding: base64',
+    '',
+    Buffer.from(String(html || ''), 'utf8').toString('base64'),
+    `--${altBoundary}--`,
+  ].join('\r\n');
+
+  if (encodedAtts.length === 0) {
+    headers.push(`Content-Type: multipart/alternative; boundary="${altBoundary}"`);
+    return `${headers.join('\r\n')}\r\n\r\n${altPart}`;
+  }
+
+  headers.push(`Content-Type: multipart/mixed; boundary="${mixBoundary}"`);
+  const parts = [
+    `--${mixBoundary}`,
+    `Content-Type: multipart/alternative; boundary="${altBoundary}"`,
+    '',
+    altPart,
+  ];
+  for (const att of encodedAtts) {
+    const safeName = sanitizeHeaderValue(att.name).replace(/"/g, '');
+    const mimeType = safeName.toLowerCase().endsWith('.pdf')
+      ? 'application/pdf'
+      : 'application/octet-stream';
+    parts.push(
+      `--${mixBoundary}`,
+      `Content-Type: ${mimeType}; name="${safeName}"`,
+      `Content-Disposition: attachment; filename="${safeName}"`,
+      'Content-Transfer-Encoding: base64',
+      '',
+      att.content
+    );
+  }
+  parts.push(`--${mixBoundary}--`);
+  return `${headers.join('\r\n')}\r\n\r\n${parts.join('\r\n')}`;
+}
+
+async function getGmailAccessToken() {
+  if (gmailAccessTokenCache.token && Date.now() < gmailAccessTokenCache.expiresAt) {
+    return gmailAccessTokenCache.token;
+  }
+  const body = new URLSearchParams({
+    client_id: env.gmailApi.clientId,
+    client_secret: env.gmailApi.clientSecret,
+    refresh_token: env.gmailApi.refreshToken,
+    grant_type: 'refresh_token',
+  });
+  const resp = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+    signal: AbortSignal.timeout(10000),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok || !data.access_token) {
+    const err = new Error(data.error_description || data.error || `Gmail OAuth HTTP ${resp.status}`);
+    err.code = `GMAIL_OAUTH_${resp.status}`;
+    throw err;
+  }
+  gmailAccessTokenCache = {
+    token: data.access_token,
+    expiresAt: Date.now() + Math.max(60, Number(data.expires_in || 3600) - 120) * 1000,
+  };
+  return data.access_token;
+}
+
+async function sendViaGmailApi({ to, subject, html, text, attachments }) {
+  const accessToken = await getGmailAccessToken();
+  const sender = parseFromAddress(env.emailFrom || env.smtp.from || env.smtp.user);
+  const fromHeader = `${sender.name} <${sender.email}>`;
+  const rawMime = buildMimeMessage({ fromHeader, to, subject, text, html, attachments });
+
+  const resp = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${accessToken}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ raw: toBase64Url(rawMime) }),
+    signal: AbortSignal.timeout(10000),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const err = new Error(data?.error?.message || `Gmail API HTTP ${resp.status}`);
+    err.code = `GMAIL_API_${resp.status}`;
+    throw err;
+  }
+  return data.id || 'gmail-api-sent';
+}
+
 async function sendEmail({ to, subject, html, text, attachments = [], variant }) {
   const inferredVariant =
     variant || (/admin/i.test(String(subject || '')) ? 'admin' : 'student');
@@ -271,11 +400,18 @@ async function sendEmail({ to, subject, html, text, attachments = [], variant })
   const hasAttachment = Array.isArray(attachments) && attachments.length > 0;
 
   // 1. Prefer HTTPS Email APIs (works on Render free tier where outbound SMTP 465/587 are blocked)
-  if (env.brevoApiKey || env.resendApiKey) {
-    const provider = env.brevoApiKey ? 'brevo' : 'resend';
+  const hasGmailApi =
+    Boolean(env.gmailApi?.clientId) &&
+    Boolean(env.gmailApi?.clientSecret) &&
+    Boolean(env.gmailApi?.refreshToken);
+
+  if (hasGmailApi || env.brevoApiKey || env.resendApiKey) {
+    const provider = hasGmailApi ? 'gmail-api' : env.brevoApiKey ? 'brevo' : 'resend';
     try {
       const messageId =
-        provider === 'brevo'
+        provider === 'gmail-api'
+          ? await sendViaGmailApi({ to, subject, html, text: plainText, attachments })
+          : provider === 'brevo'
           ? await sendViaBrevo({ to, subject, html, text: plainText, attachments })
           : await sendViaResend({ to, subject, html, text: plainText, attachments });
       await recordEmailLog({

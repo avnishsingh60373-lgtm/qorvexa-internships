@@ -53,6 +53,11 @@ const env = {
   brevoApiKey: String(process.env.BREVO_API_KEY || '').trim(),
   resendApiKey: String(process.env.RESEND_API_KEY || '').trim(),
   emailFrom: String(process.env.EMAIL_FROM || '').trim(),
+  gmailApi: {
+    clientId: String(process.env.GMAIL_CLIENT_ID || '').trim(),
+    clientSecret: String(process.env.GMAIL_CLIENT_SECRET || '').trim(),
+    refreshToken: String(process.env.GMAIL_REFRESH_TOKEN || '').trim(),
+  },
   razorpay: {
     keyId: process.env.RAZORPAY_KEY_ID || '',
     keySecret: process.env.RAZORPAY_KEY_SECRET || '',
