@@ -50,6 +50,9 @@ const env = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.SMTP_FROM || '"Qorvexa Internships" <no-reply@qorvexa.in>',
   },
+  brevoApiKey: String(process.env.BREVO_API_KEY || '').trim(),
+  resendApiKey: String(process.env.RESEND_API_KEY || '').trim(),
+  emailFrom: String(process.env.EMAIL_FROM || '').trim(),
   razorpay: {
     keyId: process.env.RAZORPAY_KEY_ID || '',
     keySecret: process.env.RAZORPAY_KEY_SECRET || '',

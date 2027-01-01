@@ -1,3 +1,4 @@
+const fs = require('fs');
 const nodemailer = require('nodemailer');
 const env = require('../config/env');
 const EmailLog = require('../models/EmailLog');
@@ -174,16 +175,145 @@ async function recordEmailLog({ to, subject, variant, status, smtpConfigured, me
   }
 }
 
+function parseFromAddress(rawFrom) {
+  const s = String(rawFrom || '').trim();
+  const m = s.match(/^(?:"?([^"]*)"?\s*)?<([^>]+)>$/);
+  if (m) {
+    return { name: (m[1] || 'Qorvexa Internships').trim(), email: m[2].trim() };
+  }
+  return { name: 'Qorvexa Internships', email: s || 'no-reply@qorvexa.in' };
+}
+
+function serializeAttachments(attachments = []) {
+  return (attachments || [])
+    .map((att) => {
+      if (!att) return null;
+      let buf = null;
+      if (Buffer.isBuffer(att.content)) buf = att.content;
+      else if (typeof att.content === 'string') buf = Buffer.from(att.content, att.encoding || 'utf8');
+      else if (att.path && fs.existsSync(att.path)) buf = fs.readFileSync(att.path);
+      if (!buf) return null;
+      return {
+        name: att.filename || 'attachment.pdf',
+        content: buf.toString('base64'),
+      };
+    })
+    .filter(Boolean);
+}
+
+async function sendViaBrevo({ to, subject, html, text, attachments }) {
+  const sender = parseFromAddress(env.emailFrom || env.smtp.from || env.smtp.user);
+  const payload = {
+    sender: { name: sender.name, email: sender.email },
+    to: [{ email: to }],
+    subject,
+    htmlContent: html,
+    textContent: text,
+  };
+  const encoded = serializeAttachments(attachments);
+  if (encoded.length > 0) {
+    payload.attachment = encoded.map((a) => ({ name: a.name, content: a.content }));
+  }
+  const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      'api-key': env.brevoApiKey,
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10000),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const err = new Error(data.message || `Brevo HTTP ${resp.status}`);
+    err.code = `BREVO_${resp.status}`;
+    throw err;
+  }
+  return data.messageId || 'brevo-sent';
+}
+
+async function sendViaResend({ to, subject, html, text, attachments }) {
+  const sender = parseFromAddress(env.emailFrom || env.smtp.from || env.smtp.user);
+  const payload = {
+    from: `${sender.name} <${sender.email}>`,
+    to: [to],
+    subject,
+    html,
+    text,
+  };
+  const encoded = serializeAttachments(attachments);
+  if (encoded.length > 0) {
+    payload.attachments = encoded.map((a) => ({ filename: a.name, content: a.content }));
+  }
+  const resp = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${env.resendApiKey}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10000),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const err = new Error(data.message || `Resend HTTP ${resp.status}`);
+    err.code = `RESEND_${resp.status}`;
+    throw err;
+  }
+  return data.id || 'resend-sent';
+}
+
 async function sendEmail({ to, subject, html, text, attachments = [], variant }) {
-  const tx = getTransporter();
   const inferredVariant =
     variant || (/admin/i.test(String(subject || '')) ? 'admin' : 'student');
+  const plainText = text || html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const hasAttachment = Array.isArray(attachments) && attachments.length > 0;
+
+  // 1. Prefer HTTPS Email APIs (works on Render free tier where outbound SMTP 465/587 are blocked)
+  if (env.brevoApiKey || env.resendApiKey) {
+    const provider = env.brevoApiKey ? 'brevo' : 'resend';
+    try {
+      const messageId =
+        provider === 'brevo'
+          ? await sendViaBrevo({ to, subject, html, text: plainText, attachments })
+          : await sendViaResend({ to, subject, html, text: plainText, attachments });
+      await recordEmailLog({
+        to,
+        subject,
+        variant: inferredVariant,
+        status: 'sent',
+        smtpConfigured: true,
+        messageId,
+        hasAttachment,
+      });
+      return { sent: true, smtpConfigured: true, provider, messageId };
+    } catch (err) {
+      console.error(
+        `[Email Error:${provider}] To: ${maskRecipient(to)} | Subject: ${redactSubject(subject)} | Code: ${err.code || 'ERR'} | Error: ${err.message}`
+      );
+      await recordEmailLog({
+        to,
+        subject,
+        variant: inferredVariant,
+        status: 'failed',
+        smtpConfigured: true,
+        errorCode: err.code || 'ERR',
+        errorMessage: err.message,
+        hasAttachment,
+      });
+      return { sent: false, smtpConfigured: true, provider, code: err.code, error: err.message };
+    }
+  }
+
+  // 2. Fallback to Nodemailer SMTP (local dev / paid hosts with open SMTP ports)
+  const tx = getTransporter();
   try {
     const info = await tx.sendMail({
       from: env.smtp.from,
       to,
       subject,
-      text: text || html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+      text: plainText,
       html,
       attachments,
     });
@@ -198,7 +328,7 @@ async function sendEmail({ to, subject, html, text, attachments = [], variant })
       status: isConfiguredSmtp ? 'sent' : 'dev',
       smtpConfigured: isConfiguredSmtp,
       messageId: info.messageId,
-      hasAttachment: Array.isArray(attachments) && attachments.length > 0,
+      hasAttachment,
     });
     return { sent: true, smtpConfigured: isConfiguredSmtp, messageId: info.messageId };
   } catch (err) {
@@ -213,7 +343,7 @@ async function sendEmail({ to, subject, html, text, attachments = [], variant })
       smtpConfigured: isConfiguredSmtp,
       errorCode: err.responseCode || err.code || 'ERR',
       errorMessage: err.message,
-      hasAttachment: Array.isArray(attachments) && attachments.length > 0,
+      hasAttachment,
     });
     return { sent: false, smtpConfigured: isConfiguredSmtp, code: err.responseCode || err.code, error: err.message };
   }
