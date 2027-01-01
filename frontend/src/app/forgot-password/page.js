@@ -9,18 +9,21 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [devResetUrl, setDevResetUrl] = useState('');
 
   async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true);
     setError('');
     setMessage('');
+    setDevResetUrl('');
     try {
       const data = await apiFetch('/auth/forgot-password', {
         method: 'POST',
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
       setMessage(data.message);
+      if (data.devResetUrl) setDevResetUrl(data.devResetUrl);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -34,6 +37,14 @@ export default function ForgotPasswordPage() {
       <p className="text-sm text-slate-600">Enter your registered email to receive a reset link.</p>
       {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded">{error}</p>}
       {message && <p className="text-sm text-green-700 bg-green-50 border border-green-200 p-3 rounded">{message}</p>}
+      {devResetUrl && (
+        <div className="text-xs bg-amber-50 border border-amber-300 text-amber-900 p-3 rounded space-y-1">
+          <p className="font-bold">Local Dev Mode (SMTP not configured):</p>
+          <a href={devResetUrl} className="underline break-all font-medium text-cyan-800">
+            {devResetUrl}
+          </a>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-3">
         <input

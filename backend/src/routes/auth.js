@@ -444,12 +444,19 @@ router.post('/forgot-password', authLimiter, validateBody(forgotSchema), async (
     const user = await User.findOne({ email: normalizedEmail });
     const rawToken = crypto.randomBytes(24).toString('hex');
     const hashed = hashToken(rawToken);
+    const resBody = {
+      message: 'If an account exists for that email, a password reset link has been sent.',
+    };
     if (user) {
       user.resetTokenHash = hashed;
       user.resetTokenExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
       await user.save();
 
-      const resetUrl = `${env.frontendUrl.replace(/\/$/, '')}/reset-password?token=${rawToken}&email=${encodeURIComponent(
+      const primaryFrontendUrl = String(env.frontendUrl || '')
+        .split(',')[0]
+        .trim()
+        .replace(/\/+$/, '');
+      const resetUrl = `${primaryFrontendUrl}/reset-password?token=${rawToken}&email=${encodeURIComponent(
         normalizedEmail
       )}`;
       const emailResult = await sendEmail({
@@ -465,13 +472,18 @@ router.post('/forgot-password', authLimiter, validateBody(forgotSchema), async (
           note: `Link expires in <strong>30 minutes</strong>. Or paste:<br/><span style="word-break:break-all;color:#475569;">${escapeHtml(resetUrl)}</span>`,
         }),
       });
+      if (emailResult.smtpConfigured && !emailResult.sent) {
+        return res.status(502).json({
+          error:
+            'Could not send password reset email right now. Please verify SMTP settings in the server environment (or check Email Logs in Admin).',
+        });
+      }
       if (!emailResult.smtpConfigured && env.nodeEnv !== 'production') {
+        resBody.devResetUrl = resetUrl;
         console.log(`[DEV RESET LINK] ${normalizedEmail} => ${resetUrl}`);
       }
     }
-    return res.json({
-      message: 'If an account exists for that email, a password reset link has been sent.',
-    });
+    return res.json(resBody);
   } catch (err) {
     return next(err);
   }
@@ -479,7 +491,7 @@ router.post('/forgot-password', authLimiter, validateBody(forgotSchema), async (
 
 const resetSchema = z.object({
   email: z.string().email(),
-  token: z.string().min(10),
+  token: z.string().trim().min(10),
   password: z.string().min(8, 'Password must be at least 8 characters').max(100),
 });
 
@@ -487,7 +499,7 @@ router.post('/reset-password', authLimiter, validateBody(resetSchema), async (re
   try {
     const { email, token, password } = req.validatedBody;
     const normalizedEmail = email.toLowerCase().trim();
-    const tokenHash = hashToken(token);
+    const tokenHash = hashToken(token.trim());
     const user = await User.findOne({ email: normalizedEmail });
     if (
       !user ||

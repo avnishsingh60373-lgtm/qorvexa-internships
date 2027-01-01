@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiFetch } from '../../lib/api';
 import PasswordInput from '../../components/PasswordInput';
+import { BounceLoader } from '../../components/MotionPrimitives';
 
 function ResetForm() {
   const searchParams = useSearchParams();
@@ -24,7 +25,11 @@ function ResetForm() {
     try {
       const data = await apiFetch('/auth/reset-password', {
         method: 'POST',
-        body: JSON.stringify({ email, token, password }),
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          token: token.trim(),
+          password,
+        }),
       });
       setMessage(data.message);
       setTimeout(() => router.push('/login'), 1500);
@@ -66,10 +71,11 @@ function ResetForm() {
           <label className="block text-sm font-medium mb-1">New Password</label>
           <PasswordInput
             required
-            minLength={6}
+            minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <p className="text-[11px] text-slate-500 mt-1">Minimum 8 characters.</p>
         </div>
         <button
           type="submit"
@@ -88,7 +94,7 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-600">Loading...</p>}>
+    <Suspense fallback={<BounceLoader label="Loading reset form..." />}>
       <ResetForm />
     </Suspense>
   );
