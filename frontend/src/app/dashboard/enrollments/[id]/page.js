@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { apiFetch, API_BASE } from '../../../../lib/api';
 import { showToast } from '../../../../components/Toast';
 import { getDomainTagClass } from '../../../../components/InternshipCardBanner';
+import { ThankYouPopup, UploadIndicator } from '../../../../components/MotionPrimitives';
 
 function parseYouTubeId(url) {
   try {
@@ -41,6 +42,7 @@ export default function EnrollmentWorkspacePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [showThankYou, setShowThankYou] = useState(false);
 
   async function loadEnrollment() {
     try {
@@ -123,6 +125,7 @@ export default function EnrollmentWorkspacePage() {
         body: JSON.stringify({ githubUrl }),
       });
       setMessage(res.message);
+      setShowThankYou(true);
       showToast(res.message, 'success');
       await loadEnrollment();
     } catch (err) {
@@ -470,22 +473,32 @@ export default function EnrollmentWorkspacePage() {
               </div>
 
               {currentProgress?.status !== 'Passed' && (
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="qrx-btn-coral-luxe px-6 py-3 rounded-xl text-sm font-bold disabled:opacity-50 cursor-pointer"
-                >
-                  {submitting
-                    ? 'Submitting...'
-                    : currentProgress?.status === 'Rejected'
-                    ? `Resubmit Phase ${activePhase} →`
-                    : `Submit Phase ${activePhase} →`}
-                </button>
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="qrx-btn-coral-luxe px-6 py-3 rounded-xl text-sm font-bold disabled:opacity-50 cursor-pointer"
+                  >
+                    {submitting
+                      ? 'Uploading...'
+                      : currentProgress?.status === 'Rejected'
+                      ? `Resubmit Phase ${activePhase} →`
+                      : `Submit Phase ${activePhase} →`}
+                  </button>
+                  {submitting && <UploadIndicator label={`Submitting Phase ${activePhase}...`} />}
+                </div>
               )}
             </form>
           </div>
         </section>
       )}
+      <ThankYouPopup
+        open={showThankYou}
+        title="Submission Received!"
+        message={message || `Phase ${activePhase} has been submitted successfully.`}
+        durationMs={5000}
+        onClose={() => setShowThankYou(false)}
+      />
     </div>
   );
 }

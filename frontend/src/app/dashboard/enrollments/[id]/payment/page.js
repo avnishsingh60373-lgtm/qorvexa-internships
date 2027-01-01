@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiFetch, API_BASE, UPLOADS_BASE } from '../../../../../lib/api';
+import { SlideToPayButton } from '../../../../../components/MotionPrimitives';
 
 function loadRazorpayScript() {
   return new Promise((resolve) => {
@@ -356,14 +357,12 @@ export default function EnrollmentPaymentPage() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleRazorpayPay}
-              disabled={rzpLoading || !paymentConsentAccepted}
-              className="w-full sm:w-auto bg-cyan-600 text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-cyan-700 disabled:opacity-50 cursor-pointer shadow-sm"
-            >
-              {rzpLoading ? 'Opening Razorpay...' : `Pay Rs ${feeInr} with Razorpay`}
-            </button>
+            <SlideToPayButton
+              amountLabel={`Rs ${feeInr}`}
+              disabled={!paymentConsentAccepted}
+              loading={rzpLoading}
+              onComplete={handleRazorpayPay}
+            />
           </div>
         )}
 

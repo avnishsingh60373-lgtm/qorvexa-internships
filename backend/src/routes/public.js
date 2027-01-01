@@ -217,11 +217,16 @@ const contactSchema = z.object({
   email: z.string().email('Valid email is required'),
   subject: z.string().min(3, 'Subject is required').max(200),
   message: z.string().min(10, 'Message must be at least 10 characters').max(3000),
+  website: z.string().max(200).optional(),
 });
 
 router.post('/contact', contactLimiter, validateBody(contactSchema), async (req, res, next) => {
   try {
-    const { name, email, subject, message } = req.validatedBody;
+    const { name, email, subject, message, website } = req.validatedBody;
+    // Silent honeypot trap for automated spam bots
+    if (website && website.trim().length > 0) {
+      return res.json({ message: 'Thank you for reaching out! We have received your message.' });
+    }
     const settings = await Settings.getGlobal();
 
     const emailRes = await sendEmail({

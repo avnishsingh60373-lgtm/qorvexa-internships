@@ -35,6 +35,9 @@ export default function Navbar() {
   const hoverTimerRef = useRef(null);
   const pinnedOpenRef = useRef(cachedPublicMenuOpen);
   const showMobileBarRef = useRef(false);
+  const navPillRef = useRef(null);
+  const navLinkRefs = useRef([]);
+  const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, ready: false });
 
   useEffect(() => {
     try {
@@ -132,6 +135,21 @@ export default function Navbar() {
   }, [isAdminRoute]);
 
   useEffect(() => {
+    if (isAdminRoute) return;
+    const activeIdx = NAV_LINKS.slice(0, 5).findIndex((item) => item.href === pathname);
+    const el = activeIdx >= 0 ? navLinkRefs.current[activeIdx] : null;
+    if (el && navPillRef.current) {
+      setPillStyle({
+        left: el.offsetLeft,
+        width: el.offsetWidth,
+        ready: true,
+      });
+    } else {
+      setPillStyle((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+    }
+  }, [pathname, user, isAdminRoute]);
+
+  useEffect(() => {
     if (!menuOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -210,18 +228,32 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Center Floating Nav Pill (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-1 rounded-full bg-white/95 px-1.5 py-1 text-xs shadow-md">
-            {NAV_LINKS.slice(0, 5).map((item) => {
+          {/* Center Floating Nav Pill with Gliding Tap Pill (Desktop) */}
+          <nav
+            ref={navPillRef}
+            aria-label="Primary Navigation"
+            className="hidden lg:flex relative items-center gap-1 rounded-full bg-white/95 px-1.5 py-1 text-xs shadow-md"
+          >
+            {pillStyle.ready && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1 bottom-1 rounded-full bg-gradient-to-r from-[#ff6b4a] via-[#f05a40] to-[#e11d48] shadow-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ left: pillStyle.left, width: pillStyle.width }}
+              />
+            )}
+            {NAV_LINKS.slice(0, 5).map((item, idx) => {
               const active = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 ${
+                  ref={(el) => {
+                    navLinkRefs.current[idx] = el;
+                  }}
+                  className={`relative z-10 px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors duration-200 ${
                     active
-                      ? 'bg-gradient-to-r from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white shadow-md'
-                      : 'text-[#0a1526] bg-white hover:bg-orange-50 hover:text-[#d9482e]'
+                      ? 'text-white'
+                      : 'text-[#0a1526] hover:text-[#d9482e]'
                   }`}
                 >
                   {active && <span className="w-1.5 h-1.5 rounded-full bg-white" />}

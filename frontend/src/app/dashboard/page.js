@@ -9,6 +9,7 @@ import { DashboardSkeleton } from '../../components/Skeleton';
 import PasswordInput from '../../components/PasswordInput';
 import UniversitySelect from '../../components/UniversitySelect';
 import InternshipCardBanner, { getDomainTagClass } from '../../components/InternshipCardBanner';
+import { HoldToDeleteButton } from '../../components/MotionPrimitives';
 
 export default function StudentDashboardPage() {
   const router = useRouter();
@@ -1102,13 +1103,34 @@ export default function StudentDashboardPage() {
               </span>
             </label>
 
-            <button
-              type="submit"
+            <HoldToDeleteButton
+              label={deletingAccount ? 'DELETING...' : 'DELETE'}
+              hint="Hold for 1.2s to permanently delete your account"
               disabled={deletingAccount || !deleteConfirm || !deletePassword}
-              className="bg-gradient-to-r from-[#ff2a2a] via-[#ff003c] to-[#e11d48] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-[0_6px_20px_-4px_rgba(255,0,60,0.65)] hover:brightness-110 disabled:opacity-50 cursor-pointer"
-            >
-              {deletingAccount ? 'Deleting Account...' : 'Delete My Account Permanently'}
-            </button>
+              onConfirm={async () => {
+                if (!deleteConfirm || !deletePassword) {
+                  setDeleteErr('Enter your current password and check the confirmation box.');
+                  return;
+                }
+                setDeletingAccount(true);
+                setDeleteErr('');
+                try {
+                  await apiFetch('/student/account', {
+                    method: 'DELETE',
+                    body: JSON.stringify({ password: deletePassword, confirmDelete: true }),
+                  });
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new Event('qorvexa-auth-changed'));
+                  }
+                  showToast('Your account has been permanently deleted.');
+                  router.push('/');
+                } catch (err) {
+                  setDeleteErr(err.message);
+                } finally {
+                  setDeletingAccount(false);
+                }
+              }}
+            />
           </form>
         </div>
       </section>

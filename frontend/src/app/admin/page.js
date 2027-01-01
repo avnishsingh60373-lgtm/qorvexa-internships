@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AdminShell from '../../components/AdminShell';
+import AdminStatsCard from '../../components/AdminStatsCard';
+import { BounceLoader } from '../../components/MotionPrimitives';
 import { apiFetch, API_BASE } from '../../lib/api';
 
 export default function AdminDashboardPage() {
@@ -50,12 +52,48 @@ export default function AdminDashboardPage() {
 
   const cards = stats
     ? [
-        { label: 'Verified Students', value: stats.students, accent: 'border-l-cyan-600', color: 'text-[#0e2a33]' },
-        { label: 'Total Enrollments', value: stats.enrollments, accent: 'border-l-teal-600', color: 'text-[#0e2a33]' },
-        { label: 'Completed All 3 Phases', value: stats.completions, accent: 'border-l-emerald-600', color: 'text-emerald-700' },
-        { label: 'Pending Payments', value: stats.pendingPayments, accent: 'border-l-amber-500', color: 'text-amber-600' },
-        { label: 'Free Certificates', value: stats.freeCertificates, accent: 'border-l-purple-600', color: 'text-purple-700' },
-        { label: 'Total Revenue (INR)', value: `Rs ${stats.totalRevenue}`, accent: 'border-l-green-600', color: 'text-green-700' },
+        {
+          label: 'Verified Students',
+          value: stats.students,
+          gradient: 'from-cyan-500 to-blue-600',
+          iconPath: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8m14 14v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+          sublabel: 'Active student accounts',
+        },
+        {
+          label: 'Total Enrollments',
+          value: stats.enrollments,
+          gradient: 'from-teal-500 to-emerald-600',
+          iconPath: 'M4 7h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm4-3h8v3H8V4Z',
+          sublabel: 'Tracks started',
+        },
+        {
+          label: 'Completed All 3 Phases',
+          value: stats.completions,
+          gradient: 'from-emerald-500 to-green-600',
+          iconPath: 'M20 6 9 17l-5-5',
+          sublabel: 'Certificate-eligible',
+        },
+        {
+          label: 'Pending Payments',
+          value: stats.pendingPayments,
+          gradient: 'from-amber-500 to-orange-600',
+          iconPath: 'M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+          sublabel: 'Awaiting verification',
+        },
+        {
+          label: 'Free Certificates',
+          value: stats.freeCertificates,
+          gradient: 'from-purple-500 to-pink-600',
+          iconPath: 'M12 3l3.09 6.26L22 10.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 3z',
+          sublabel: 'Issued free / streak',
+        },
+        {
+          label: 'Total Revenue (INR)',
+          value: `Rs ${stats.totalRevenue}`,
+          gradient: 'from-[#ff6b4a] to-[#e11d48]',
+          iconPath: 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
+          sublabel: 'Verified payments',
+        },
       ]
     : [];
 
@@ -75,19 +113,18 @@ export default function AdminDashboardPage() {
         {error && <p className="text-sm text-red-600">{error}</p>}
 
         {!stats ? (
-          <p className="text-sm text-slate-600">Loading statistics...</p>
+          <BounceLoader label="Loading dashboard stats..." />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {cards.map((c, idx) => (
-              <div
+            {cards.map((c) => (
+              <AdminStatsCard
                 key={c.label}
-                className={`bg-white border border-slate-200 rounded-xl p-5 shadow-sm border-l-4 ${c.accent} qrx-card-interactive qrx-adm-metric-pop-${idx + 1} qrx-stagger-${(idx % 6) + 1}`}
-              >
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  {c.label}
-                </p>
-                <p className={`text-3xl font-extrabold mt-2 ${c.color}`}>{c.value}</p>
-              </div>
+                title={c.label}
+                value={c.value}
+                gradient={c.gradient}
+                iconPath={c.iconPath}
+                sublabel={c.sublabel}
+              />
             ))}
           </div>
         )}

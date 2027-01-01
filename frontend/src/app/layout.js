@@ -17,6 +17,7 @@ import Footer from '../components/Footer';
 import ToastContainer from '../components/Toast';
 import ServiceWorkerRegister from '../components/ServiceWorkerRegister';
 import CookieConsentBanner from '../components/CookieConsentBanner';
+import Analytics from '../components/Analytics';
 import { API_BASE } from '../lib/api';
 import { clampDescription, clampTitle, getSiteUrl } from '../lib/seo';
 
@@ -62,7 +63,9 @@ export async function generateMetadata() {
       type: 'website',
       images: [
         {
-          url: `${siteUrl}/opengraph-image`,
+          url: `${siteUrl}/og-image.png`,
+          secureUrl: `${siteUrl}/og-image.png`,
+          type: 'image/png',
           width: 1200,
           height: 630,
           alt: `${siteTitle} — Project-Based Virtual Internships`,
@@ -73,7 +76,7 @@ export async function generateMetadata() {
       card: 'summary_large_image',
       title: clampTitle(siteTitle),
       description: clampDescription(defaultDesc),
-      images: [`${siteUrl}/twitter-image`],
+      images: [`${siteUrl}/og-image.png`],
     },
   };
 
@@ -100,6 +103,7 @@ export default function RootLayout({ children }) {
         <CookieConsentBanner />
         <ToastContainer />
         <ServiceWorkerRegister />
+        <Analytics />
       </body>
     </html>
   );

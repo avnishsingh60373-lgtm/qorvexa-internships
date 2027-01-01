@@ -3,6 +3,7 @@ import { API_BASE } from '../lib/api';
 import { buildMetadata, getSiteUrl } from '../lib/seo';
 import IntroSplash from '../components/IntroSplash';
 import InternshipCardBanner, { getDomainTagClass } from '../components/InternshipCardBanner';
+import { MagneticButton } from '../components/MotionPrimitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -119,12 +120,14 @@ export default async function HomePage() {
             </p>
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-4 pt-0.5 sm:pt-1 qrx-fade-up qrx-stagger-2">
-              <Link
-                href="/internships"
-                className="qrx-btn-coral w-full sm:w-auto justify-center px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2"
-              >
-                Browse Internships ↗
-              </Link>
+              <MagneticButton className="w-full sm:w-auto">
+                <Link
+                  href="/internships"
+                  className="qrx-btn-coral w-full sm:w-auto justify-center px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 sm:gap-2"
+                >
+                  Browse Internships ↗
+                </Link>
+              </MagneticButton>
               <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                 <Link
                   href="/register"

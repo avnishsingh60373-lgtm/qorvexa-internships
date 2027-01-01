@@ -32,8 +32,8 @@ export function buildMetadata({
   const safeTitle = clampTitle(title);
   const safeDesc = clampDescription(description);
 
-  const ogImage = `${siteUrl}/opengraph-image`;
-  const twImage = `${siteUrl}/twitter-image`;
+  const ogImage = `${siteUrl}/og-image.png`;
+  const twImage = `${siteUrl}/og-image.png`;
 
   return {
     title: safeTitle,
@@ -54,6 +54,8 @@ export function buildMetadata({
       images: [
         {
           url: ogImage,
+          secureUrl: ogImage,
+          type: 'image/png',
           width: 1200,
           height: 630,
           alt: safeTitle,

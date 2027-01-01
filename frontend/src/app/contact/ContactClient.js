@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../lib/api';
+import { ThankYouPopup } from '../../components/MotionPrimitives';
 
 export default function ContactClient() {
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
   const [loggedInUser, setLoggedInUser] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [showThankYou, setShowThankYou] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -50,11 +52,13 @@ export default function ContactClient() {
         body: JSON.stringify(form),
       });
       setSuccess(data.message);
+      setShowThankYou(true);
       setForm({
         name: loggedInUser?.name || '',
         email: loggedInUser?.email || '',
         subject: '',
         message: '',
+        website: '',
       });
     } catch (err) {
       setError(err.message);
@@ -64,10 +68,29 @@ export default function ContactClient() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="bg-white border border-slate-200 rounded-2xl p-7 shadow-sm space-y-4 qrx-ent-fade-right"
-    >
+    <>
+      <ThankYouPopup
+        open={showThankYou}
+        title="Thank You for Reaching Out!"
+        message="We received your message and usually respond within 24 hours."
+        durationMs={5000}
+        onClose={() => setShowThankYou(false)}
+      />
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white border border-slate-200 rounded-2xl p-7 shadow-sm space-y-4 qrx-ent-fade-right"
+      >
+        {/* Hidden honeypot spam trap */}
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          value={form.website}
+          onChange={(e) => setForm({ ...form, website: e.target.value })}
+          className="hidden"
+        />
       <div className="border-b border-slate-200 pb-3">
         <h2 className="text-lg font-bold text-[#0e2a33]">Send Us a Message</h2>
         <p className="text-xs text-slate-500 mt-0.5">We usually respond within 24 hours.</p>
@@ -158,6 +181,7 @@ export default function ContactClient() {
       >
         {submitting ? 'Sending...' : 'Send Message'}
       </button>
-    </form>
+      </form>
+    </>
   );
 }

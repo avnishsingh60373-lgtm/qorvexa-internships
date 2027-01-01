@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import AdminShell from '../../../components/AdminShell';
+import { UploadIndicator } from '../../../components/MotionPrimitives';
 import { apiFetch, API_BASE, UPLOADS_BASE } from '../../../lib/api';
 
 export default function AdminSettingsPage() {
@@ -28,6 +29,8 @@ export default function AdminSettingsPage() {
   const [signaturePath, setSignaturePath] = useState('');
   const [qrFile, setQrFile] = useState(null);
   const [sigFile, setSigFile] = useState(null);
+  const [uploadingQr, setUploadingQr] = useState(false);
+  const [uploadingSig, setUploadingSig] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [team, setTeam] = useState(null);
@@ -132,6 +135,7 @@ export default function AdminSettingsPage() {
   async function handleUploadQr(e) {
     e.preventDefault();
     if (!qrFile) return;
+    setUploadingQr(true);
     setMsg('');
     setErr('');
     try {
@@ -143,12 +147,15 @@ export default function AdminSettingsPage() {
       setMsg(res.message);
     } catch (e2) {
       setErr(e2.message);
+    } finally {
+      setUploadingQr(false);
     }
   }
 
   async function handleUploadSignature(e) {
     e.preventDefault();
     if (!sigFile) return;
+    setUploadingSig(true);
     setMsg('');
     setErr('');
     try {
@@ -160,6 +167,8 @@ export default function AdminSettingsPage() {
       setMsg(res.message);
     } catch (e2) {
       setErr(e2.message);
+    } finally {
+      setUploadingSig(false);
     }
   }
 
@@ -510,11 +519,12 @@ export default function AdminSettingsPage() {
             />
             <button
               type="submit"
-              disabled={!qrFile}
+              disabled={!qrFile || uploadingQr}
               className="bg-slate-900 text-white px-4 py-1.5 rounded text-xs disabled:opacity-50 cursor-pointer"
             >
-              Upload QR
+              {uploadingQr ? 'Uploading...' : 'Upload QR'}
             </button>
+            {uploadingQr && <UploadIndicator label="Uploading QR image..." />}
           </form>
 
           <form onSubmit={handleUploadSignature} className="bg-white border border-slate-200 rounded p-5 space-y-3 text-sm">
@@ -535,10 +545,10 @@ export default function AdminSettingsPage() {
             <div className="flex flex-wrap gap-2">
               <button
                 type="submit"
-                disabled={!sigFile}
+                disabled={!sigFile || uploadingSig}
                 className="bg-[#0e2a33] text-white px-4 py-1.5 rounded-lg text-xs disabled:opacity-50 cursor-pointer"
               >
-                Upload Signature
+                {uploadingSig ? 'Uploading...' : 'Upload Signature'}
               </button>
               <a
                 href={`${API_BASE}/admin/settings/sample-certificate`}
@@ -549,6 +559,7 @@ export default function AdminSettingsPage() {
                 Preview Sample Certificate PDF ↗
               </a>
             </div>
+            {uploadingSig && <UploadIndicator label="Uploading signature..." />}
           </form>
         </div>
       </div>
