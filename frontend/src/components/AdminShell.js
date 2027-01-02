@@ -150,7 +150,7 @@ export default function AdminShell({ children }) {
 
   if (loading) {
     return (
-      <div className="max-w-md mx-auto my-12 bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
+      <div className="min-h-[calc(100dvh-8rem)] flex items-center justify-center px-4">
         <BounceLoader label="Checking admin session..." />
       </div>
     );

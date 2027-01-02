@@ -31,7 +31,7 @@ export default function VaultPage() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto bg-white border border-cyan-100 rounded-2xl p-10 text-center shadow-sm">
+      <div className="min-h-[calc(100dvh-10rem)] flex items-center justify-center px-4">
         <BounceLoader label="Opening your Qorvexa Vault..." />
       </div>
     );

@@ -143,7 +143,13 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<BounceLoader label="Loading reset form..." />}>
+    <Suspense
+      fallback={
+        <div className="min-h-[calc(100dvh-10rem)] flex items-center justify-center px-4">
+          <BounceLoader label="Loading reset form..." />
+        </div>
+      }
+    >
       <ResetForm />
     </Suspense>
   );

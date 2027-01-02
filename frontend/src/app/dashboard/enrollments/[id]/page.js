@@ -138,7 +138,7 @@ export default function EnrollmentWorkspacePage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm">
+      <div className="min-h-[calc(100dvh-10rem)] flex items-center justify-center px-4">
         <BounceLoader label="Loading your internship workspace..." />
       </div>
     );
