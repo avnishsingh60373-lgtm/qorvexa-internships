@@ -18,6 +18,13 @@ const {
 const { validateBody } = require('../middleware/validate');
 const { sendEmail, escapeHtml, renderEmailTemplate } = require('../services/email');
 const { publicCache } = require('../utils/cache');
+const {
+  negativeCache,
+  singleflight,
+  mightHaveCertificate,
+  mightHaveInternshipSlug,
+  mightHaveBlogSlug,
+} = require('../utils/dbGuards');
 
 const router = express.Router();
 
@@ -55,23 +62,25 @@ router.get('/internships', async (req, res, next) => {
       if (cached) return res.json(cached);
     }
 
-    const [items, total] = await Promise.all([
-      Internship.find(filter)
-        .sort({ category: 1, title: 1 })
-        .skip((pageNum - 1) * limitNum)
-        .limit(limitNum)
-        .lean(),
-      Internship.countDocuments(filter),
-    ]);
-
-    const payload = {
-      internships: items,
-      categories: Internship.CATEGORIES,
-      total,
-      page: pageNum,
-      totalPages: Math.ceil(total / limitNum),
-    };
-    if (canCache) publicCache.set(cacheKey, payload, 60000);
+    const payload = await singleflight(`sf:${cacheKey}`, async () => {
+      const [items, total] = await Promise.all([
+        Internship.find(filter)
+          .sort({ category: 1, title: 1 })
+          .skip((pageNum - 1) * limitNum)
+          .limit(limitNum)
+          .lean(),
+        Internship.countDocuments(filter),
+      ]);
+      const data = {
+        internships: items,
+        categories: Internship.CATEGORIES,
+        total,
+        page: pageNum,
+        totalPages: Math.ceil(total / limitNum),
+      };
+      if (canCache) publicCache.set(cacheKey, data, 60000);
+      return data;
+    });
     return res.json(payload);
   } catch (err) {
     return next(err);
@@ -81,24 +90,37 @@ router.get('/internships', async (req, res, next) => {
 router.get('/internships/:slug', async (req, res, next) => {
   try {
     const slug = String(req.params.slug || '').toLowerCase().trim();
+    if (!slug) {
+      return res.status(400).json({ error: 'Internship slug is required.' });
+    }
     const cacheKey = `internship:${slug}`;
     res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     const cached = publicCache.get(cacheKey);
     if (cached) return res.json(cached);
 
-    const internship = await Internship.findOne({ slug, isActive: true }).lean();
-    if (internship) {
-      const payload = { internship };
-      publicCache.set(cacheKey, payload, 60000);
-      return res.json(payload);
+    // Bloom filter + negative cache: block nonexistent slugs with ZERO MongoDB hits
+    if (!mightHaveInternshipSlug(slug) || negativeCache.get(cacheKey)) {
+      return res.status(404).json({ error: 'Internship not found.' });
     }
-    const redirected = await Internship.findOne({ previousSlugs: slug, isActive: true })
-      .select('slug')
-      .lean();
-    if (redirected) {
-      return res.json({ redirectToSlug: redirected.slug });
-    }
-    return res.status(404).json({ error: 'Internship not found.' });
+
+    const result = await singleflight(`sf:${cacheKey}`, async () => {
+      const internship = await Internship.findOne({ slug, isActive: true }).lean();
+      if (internship) {
+        const data = { internship };
+        publicCache.set(cacheKey, data, 60000);
+        return { status: 200, data };
+      }
+      const redirected = await Internship.findOne({ previousSlugs: slug, isActive: true })
+        .select('slug')
+        .lean();
+      if (redirected) {
+        return { status: 200, data: { redirectToSlug: redirected.slug } };
+      }
+      negativeCache.set(cacheKey, true, 30000);
+      return { status: 404, data: { error: 'Internship not found.' } };
+    });
+
+    return res.status(result.status).json(result.data);
   } catch (err) {
     return next(err);
   }
@@ -111,11 +133,14 @@ router.get('/blogs', async (_req, res, next) => {
     const cached = publicCache.get(cacheKey);
     if (cached) return res.json(cached);
 
-    const posts = await BlogPost.find({ isPublished: true })
-      .sort({ publishedAt: -1 })
-      .lean();
-    const payload = { posts };
-    publicCache.set(cacheKey, payload, 60000);
+    const payload = await singleflight(`sf:${cacheKey}`, async () => {
+      const posts = await BlogPost.find({ isPublished: true })
+        .sort({ publishedAt: -1 })
+        .lean();
+      const data = { posts };
+      publicCache.set(cacheKey, data, 60000);
+      return data;
+    });
     return res.json(payload);
   } catch (err) {
     return next(err);
@@ -125,18 +150,30 @@ router.get('/blogs', async (_req, res, next) => {
 router.get('/blogs/:slug', async (req, res, next) => {
   try {
     const slug = String(req.params.slug || '').toLowerCase().trim();
+    if (!slug) {
+      return res.status(400).json({ error: 'Blog slug is required.' });
+    }
     const cacheKey = `blog:${slug}`;
     res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     const cached = publicCache.get(cacheKey);
     if (cached) return res.json(cached);
 
-    const post = await BlogPost.findOne({ slug, isPublished: true }).lean();
-    if (!post) {
+    // Bloom filter + negative cache: block nonexistent blog slugs with ZERO MongoDB hits
+    if (!mightHaveBlogSlug(slug) || negativeCache.get(cacheKey)) {
       return res.status(404).json({ error: 'Blog post not found.' });
     }
-    const payload = { post };
-    publicCache.set(cacheKey, payload, 60000);
-    return res.json(payload);
+
+    const result = await singleflight(`sf:${cacheKey}`, async () => {
+      const post = await BlogPost.findOne({ slug, isPublished: true }).lean();
+      if (!post) {
+        negativeCache.set(cacheKey, true, 30000);
+        return { status: 404, data: { error: 'Blog post not found.' } };
+      }
+      const data = { post };
+      publicCache.set(cacheKey, data, 60000);
+      return { status: 200, data };
+    });
+    return res.status(result.status).json(result.data);
   } catch (err) {
     return next(err);
   }
@@ -149,12 +186,15 @@ router.get('/testimonials', async (_req, res, next) => {
     const cached = publicCache.get(cacheKey);
     if (cached) return res.json(cached);
 
-    const testimonials = await Testimonial.find({ isPublished: true })
-      .sort({ displayOrder: 1, createdAt: -1 })
-      .limit(12)
-      .lean();
-    const payload = { testimonials };
-    publicCache.set(cacheKey, payload, 60000);
+    const payload = await singleflight(`sf:${cacheKey}`, async () => {
+      const testimonials = await Testimonial.find({ isPublished: true })
+        .sort({ displayOrder: 1, createdAt: -1 })
+        .limit(12)
+        .lean();
+      const data = { testimonials };
+      publicCache.set(cacheKey, data, 60000);
+      return data;
+    });
     return res.json(payload);
   } catch (err) {
     return next(err);
@@ -168,16 +208,19 @@ router.get('/settings', async (_req, res, next) => {
     const cached = publicCache.get(cacheKey);
     if (cached) return res.json(cached);
 
-    const [s, totalInternships] = await Promise.all([
-      Settings.getGlobal(),
-      Internship.countDocuments({ isActive: true }),
-    ]);
-    const payload = {
-      ...sanitizePublicSettings(s),
-      totalInternships,
-      totalCategories: Internship.CATEGORIES.length,
-    };
-    publicCache.set(cacheKey, payload, 30000);
+    const payload = await singleflight(`sf:${cacheKey}`, async () => {
+      const [s, totalInternships] = await Promise.all([
+        Settings.getGlobal(),
+        Internship.countDocuments({ isActive: true }),
+      ]);
+      const data = {
+        ...sanitizePublicSettings(s),
+        totalInternships,
+        totalCategories: Internship.CATEGORIES.length,
+      };
+      publicCache.set(cacheKey, data, 30000);
+      return data;
+    });
     return res.json(payload);
   } catch (err) {
     return next(err);
@@ -234,6 +277,16 @@ router.get('/verify/:certificateNumber', publicVerifyLimiter, async (req, res, n
     if (!certNumber) {
       return res.status(400).json({ error: 'Certificate number is required.' });
     }
+    // Reject obvious garbage or Bloom-filter / negative-cache misses with ZERO MongoDB hits
+    const negKey = `cert:${certNumber}`;
+    if (
+      certNumber.length > 40 ||
+      !/^[A-Z0-9-]+$/.test(certNumber) ||
+      !mightHaveCertificate(certNumber) ||
+      negativeCache.get(negKey)
+    ) {
+      return res.status(404).json({ error: 'Certificate not found. Please check the number.' });
+    }
 
     const cert = await Certificate.findOneAndUpdate(
       { certificateNumber: certNumber },
@@ -241,6 +294,7 @@ router.get('/verify/:certificateNumber', publicVerifyLimiter, async (req, res, n
       { new: true }
     ).lean();
     if (!cert) {
+      negativeCache.set(negKey, true, 30000);
       return res.status(404).json({ error: 'Certificate not found. Please check the number.' });
     }
 

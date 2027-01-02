@@ -4,6 +4,7 @@ const Settings = require('../models/Settings');
 const { generateCertificatePdfBuffer } = require('./pdf');
 const env = require('../config/env');
 const { sendEmail, escapeHtml, renderEmailTemplate } = require('./email');
+const { addCertificateToGuard } = require('../utils/dbGuards');
 
 async function generateCertificateNumber() {
   const year = new Date().getFullYear();
@@ -74,6 +75,9 @@ async function issueCertificate({
     issuedByAdmin,
     reissuedFrom,
   });
+
+  // Keep Bloom filter & negative cache in sync immediately
+  addCertificateToGuard(cert.certificateNumber);
 
   let pdfBuffer = null;
   try {

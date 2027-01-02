@@ -4,10 +4,12 @@ const connectDB = require('./config/db');
 const app = require('./app');
 const { startReminderScheduler } = require('./services/reminders');
 const { startDailyBackupScheduler } = require('./utils/backup');
+const { warmDbGuards } = require('./utils/dbGuards');
 
 async function start() {
   try {
     await connectDB();
+    warmDbGuards().catch(() => {});
     const server = app.listen(env.port, () => {
       console.log(`Qorvexa Backend running on http://localhost:${env.port}`);
     });

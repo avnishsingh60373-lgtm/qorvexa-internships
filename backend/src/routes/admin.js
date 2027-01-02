@@ -36,6 +36,7 @@ const { runDatabaseBackup, listBackups, getBackupFilePath } = require('../utils/
 const { calculateDiscountedFee } = require('../utils/pricing');
 const { decryptField } = require('../utils/crypto');
 const { publicCache } = require('../utils/cache');
+const { scheduleGuardRefresh, getDbGuardStats } = require('../utils/dbGuards');
 
 const router = express.Router();
 
@@ -45,6 +46,7 @@ router.use((req, res, next) => {
     res.on('finish', () => {
       if (res.statusCode >= 200 && res.statusCode < 400) {
         publicCache.clear();
+        scheduleGuardRefresh();
       }
     });
   }
@@ -2599,6 +2601,10 @@ router.delete('/testimonials/:id', async (req, res, next) => {
   } catch (err) {
     return next(err);
   }
+});
+
+router.get('/db-guards/stats', (_req, res) => {
+  return res.json(getDbGuardStats());
 });
 
 // --- AUDIT LOGS ---
