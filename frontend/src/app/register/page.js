@@ -8,7 +8,7 @@ import PasswordInput from '../../components/PasswordInput';
 import UniversitySelect from '../../components/UniversitySelect';
 
 function getPasswordStrength(pw) {
-  if (!pw) return { score: 0, label: '', color: 'bg-slate-200', text: 'text-slate-400' };
+  if (!pw) return { score: 0, label: '', color: 'bg-slate-200', text: 'text-slate-600' };
   let score = 0;
   if (pw.length >= 6) score += 1;
   if (pw.length >= 10) score += 1;
@@ -152,7 +152,7 @@ export default function RegisterPage() {
       <div className="lg:col-span-5 relative overflow-hidden qrx-auth-panel text-white p-7 sm:p-9 flex flex-col justify-between gap-7">
         <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-glass-shimmer-3 opacity-70" />
         <div
-          className="pointer-events-none absolute -bottom-16 -left-12 w-52 h-52 rounded-full blur-3xl qrx-aura-4"
+          className="hidden sm:block pointer-events-none absolute -bottom-16 -left-12 w-52 h-52 rounded-full blur-3xl qrx-aura-4"
           style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.45) 0%, transparent 70%)' }}
         />
 

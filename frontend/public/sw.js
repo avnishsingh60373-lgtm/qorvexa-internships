@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qorvexa-shell-v4';
+const CACHE_NAME = 'qorvexa-shell-v5';
 const SHELL_ASSETS = ['/manifest.json', '/icon.svg?v=3', '/admin-icon.svg?v=1'];
 
 self.addEventListener('install', (event) => {
@@ -19,7 +19,14 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
+  let url;
+  try {
+    url = new URL(event.request.url);
+  } catch {
+    return;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
   event.respondWith(
     fetch(event.request).catch(() => caches.match(event.request))

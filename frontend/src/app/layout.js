@@ -96,10 +96,18 @@ const SPLASH_BOOT_SCRIPT =
 export default async function RootLayout({ children }) {
   const hdrs = await headers();
   const nonce = hdrs.get('x-nonce') || undefined;
+  let apiOrigin = '';
+  try {
+    apiOrigin = new URL(API_BASE).origin;
+  } catch {
+    apiOrigin = '';
+  }
 
   return (
     <html lang="en" className={`${plusJakarta.variable} ${spaceGrotesk.variable}`}>
       <head>
+        {apiOrigin && <link rel="preconnect" href={apiOrigin} crossOrigin="anonymous" />}
+        {apiOrigin && <link rel="dns-prefetch" href={apiOrigin} />}
         <script
           nonce={nonce}
           suppressHydrationWarning

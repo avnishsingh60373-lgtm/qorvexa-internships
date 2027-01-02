@@ -36,7 +36,7 @@ export default async function InternshipsPage() {
         <div className="relative overflow-hidden text-white rounded-3xl p-7 sm:p-9 shadow-xl border border-white/20 qrx-tidewell-hero qrx-iris-in-1">
           <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-glass-shimmer-1 opacity-80" />
           <div
-            className="pointer-events-none absolute -top-16 -right-12 w-60 h-60 rounded-full blur-3xl qrx-aura-1"
+            className="hidden sm:block pointer-events-none absolute -top-16 -right-12 w-60 h-60 rounded-full blur-3xl qrx-aura-1"
             style={{ background: 'radial-gradient(circle, rgba(240,90,64,0.42) 0%, transparent 70%)' }}
           />
           <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-4">

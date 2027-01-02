@@ -51,7 +51,7 @@ function LoginForm() {
       <div className="lg:col-span-5 relative overflow-hidden qrx-auth-panel text-white p-7 sm:p-9 flex flex-col justify-between gap-8">
         <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-glass-shimmer-2 opacity-65" />
         <div
-          className="pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full blur-3xl qrx-aura-2"
+          className="hidden sm:block pointer-events-none absolute -top-16 -right-12 w-48 h-48 rounded-full blur-3xl qrx-aura-2"
           style={{ background: 'radial-gradient(circle, rgba(240,90,64,0.5) 0%, transparent 70%)' }}
         />
         <div className="relative space-y-4">

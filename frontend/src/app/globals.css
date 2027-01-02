@@ -15,6 +15,7 @@
 
 html, body {
   overflow-x: hidden;
+  scroll-padding-top: 5rem;
 }
 
 body {
@@ -55,8 +56,8 @@ input, select, textarea {
 }
 
 input::placeholder, textarea::placeholder {
-  color: #475569;
-  opacity: 0.75;
+  color: #64748b;
+  opacity: 1;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -492,6 +493,7 @@ input:focus, select:focus, textarea:focus {
 .qrx-heartbeat { animation: qrxHeartbeat 3.8s ease-in-out infinite; }
 
 .qrx-card-interactive {
+  contain: layout style;
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
 }
 .qrx-card-interactive:hover {

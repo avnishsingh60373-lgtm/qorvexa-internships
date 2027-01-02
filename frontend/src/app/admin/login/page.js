@@ -105,7 +105,7 @@ export default function AdminLoginPage() {
       <div className="lg:col-span-5 relative overflow-hidden qrx-auth-panel text-white p-7 sm:p-9 flex flex-col justify-between gap-8">
         <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-glass-shimmer-1 opacity-70" />
         <div
-          className="pointer-events-none absolute -top-14 -right-12 w-48 h-48 rounded-full blur-3xl qrx-aura-3"
+          className="hidden sm:block pointer-events-none absolute -top-14 -right-12 w-48 h-48 rounded-full blur-3xl qrx-aura-3"
           style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.45) 0%, transparent 70%)' }}
         />
 

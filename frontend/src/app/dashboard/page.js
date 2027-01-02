@@ -191,7 +191,7 @@ export default function StudentDashboardPage() {
       <section className="relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-2xl border border-white/20 qrx-tidewell-hero">
         <div className="pointer-events-none absolute inset-0 qrx-fluted-glass opacity-75" />
         <div
-          className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full blur-3xl"
+          className="hidden sm:block pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full blur-3xl"
           style={{ background: 'radial-gradient(circle, rgba(240,90,64,0.45) 0%, transparent 70%)' }}
         />
 

@@ -63,7 +63,7 @@ export default function StudentPortfolioPage() {
       <section className="relative overflow-hidden rounded-3xl p-7 sm:p-10 text-white shadow-2xl border-2 border-white/20 qrx-tidewell-hero qrx-iris-in-1">
         <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-glass-shimmer-2 opacity-75" />
         <div
-          className="pointer-events-none absolute -top-20 -right-12 w-72 h-72 rounded-full blur-3xl qrx-aura-3"
+          className="hidden sm:block pointer-events-none absolute -top-20 -right-12 w-72 h-72 rounded-full blur-3xl qrx-aura-3"
           style={{ background: 'radial-gradient(circle, rgba(240,90,64,0.45) 0%, transparent 70%)' }}
         />
 

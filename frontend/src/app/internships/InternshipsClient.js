@@ -80,20 +80,24 @@ export default function InternshipsClient({ initialInternships, categories }) {
   return (
     <div className="space-y-6">
       <form
+        role="search"
+        aria-label="Filter internships"
         onSubmit={(e) => e.preventDefault()}
         className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-md space-y-3.5 qrx-card-rise-3d-1"
       >
         <div className="flex flex-col md:flex-row gap-3">
           <input
-            type="text"
+            type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by title, skill, or topic..."
             aria-label="Search internships"
             className="flex-1 qrx-input-luxe border-2 border-slate-300 rounded-xl px-4 py-2.5 text-sm text-[#020617] font-semibold"
           />
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
+            aria-label="Filter by category"
             className="qrx-input-luxe border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-[#020617] font-semibold"
           >
             <option value="All">All Categories</option>
@@ -106,6 +110,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
           <select
             value={level}
             onChange={(e) => setLevel(e.target.value)}
+            aria-label="Filter by difficulty level"
             className="qrx-input-luxe border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-[#020617] font-semibold"
           >
             <option value="All">All Levels</option>
@@ -127,11 +132,12 @@ export default function InternshipsClient({ initialInternships, categories }) {
             <button
               key={cat}
               type="button"
+              aria-pressed={category === cat}
               onClick={() => setCategory(cat)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold border-2 cursor-pointer transition-colors duration-150 ${
                 category === cat
                   ? 'bg-[#0a1526] text-white border-[#f05a40] shadow-sm'
-                  : 'bg-white text-[#0f172a] border-slate-300 hover:bg-orange-50 hover:text-[#d9482e] hover:border-[#f05a40]'
+                  : 'bg-white text-[#0f172a] border-slate-300 hover:bg-orange-50 hover:text-[#c93f26] hover:border-[#f05a40]'
               }`}
             >
               {cat}
@@ -149,9 +155,9 @@ export default function InternshipsClient({ initialInternships, categories }) {
                 setCategory('All');
                 setLevel('All');
               }}
-              className="text-[#d9482e] hover:underline cursor-pointer"
+              className="text-[#c93f26] hover:underline cursor-pointer"
             >
-              Clear filters ✕
+              Clear filters <span aria-hidden="true">✕</span>
             </button>
           )}
         </div>
@@ -194,7 +200,7 @@ export default function InternshipsClient({ initialInternships, categories }) {
                         Free Enroll
                       </span>
                     </div>
-                    <h2 className="font-extrabold text-base text-[#020617] leading-snug group-hover:text-[#d9482e] transition-colors">
+                    <h2 className="font-extrabold text-base text-[#020617] leading-snug group-hover:text-[#c93f26] transition-colors">
                       {item.title}
                     </h2>
                     {item.description && (
@@ -210,19 +216,21 @@ export default function InternshipsClient({ initialInternships, categories }) {
                     className="flex-1 qrx-btn-navy-luxe inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl border border-slate-700"
                   >
                     <span>View 3 Phases</span>
-                    <span className="group-hover:translate-x-1 transition-transform">→</span>
+                    <span aria-hidden="true" className="group-hover:translate-x-1 transition-transform">→</span>
                   </Link>
                   <button
                     type="button"
+                    aria-pressed={isSaved}
+                    aria-label={isSaved ? `Remove ${item.title} from wishlist` : `Save ${item.title} to wishlist`}
                     onClick={() => toggleBookmark(item._id)}
                     title={isSaved ? 'Remove from Wishlist' : 'Save to Wishlist'}
                     className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border-2 cursor-pointer transition ${
                       isSaved
-                        ? 'bg-orange-50 border-[#f05a40] text-[#d9482e] hover:bg-orange-100'
+                        ? 'bg-orange-50 border-[#f05a40] text-[#c93f26] hover:bg-orange-100'
                         : 'bg-white border-slate-300 text-[#0f172a] hover:bg-slate-100 hover:border-slate-500'
                     }`}
                   >
-                    {isSaved ? '★ Saved' : '☆ Save'}
+                    <span aria-hidden="true">{isSaved ? '★' : '☆'}</span> {isSaved ? 'Saved' : 'Save'}
                   </button>
                 </div>
               </div>

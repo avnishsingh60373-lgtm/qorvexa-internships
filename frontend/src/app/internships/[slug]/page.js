@@ -108,7 +108,7 @@ export default async function InternshipDetailPage({ params }) {
       <section className="relative overflow-hidden rounded-3xl text-white shadow-2xl qrx-tidewell-hero qrx-iris-in-1">
         <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-glass-shimmer-1 opacity-75" />
         <div
-          className="pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl qrx-aura-2"
+          className="hidden sm:block pointer-events-none absolute -top-24 -right-16 w-72 h-72 rounded-full blur-3xl qrx-aura-2"
           style={{ background: 'radial-gradient(circle, rgba(240,90,64,0.45) 0%, transparent 70%)' }}
         />
 
