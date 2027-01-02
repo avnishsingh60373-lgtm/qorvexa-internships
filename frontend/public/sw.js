@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qorvexa-shell-v5';
+const CACHE_NAME = 'qorvexa-shell-v6';
 const SHELL_ASSETS = ['/manifest.json', '/icon.svg?v=3', '/admin-icon.svg?v=1'];
 
 self.addEventListener('install', (event) => {
@@ -15,6 +15,25 @@ self.addEventListener('activate', (event) => {
     )
   );
   self.clients.claim();
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || '/vault';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) {
+          client.navigate?.(targetUrl);
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
+  );
 });
 
 self.addEventListener('fetch', (event) => {

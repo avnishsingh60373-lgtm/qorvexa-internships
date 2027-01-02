@@ -6,6 +6,43 @@ import { apiFetch } from '../../lib/api';
 import { showToast } from '../../components/Toast';
 import { BounceLoader } from '../../components/MotionPrimitives';
 
+function getTodayIst() {
+  return new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+async function sendAppStreakNotification(streak, coins) {
+  if (typeof window === 'undefined' || !('Notification' in window)) return;
+  if (Notification.permission !== 'granted') return;
+  const today = getTodayIst();
+  try {
+    if (localStorage.getItem('qrx_streak_notified_date') === today) return;
+    localStorage.setItem('qrx_streak_notified_date', today);
+  } catch {
+    return;
+  }
+
+  const title = `Qorvexa Streak: ${streak}/340 Days`;
+  const body = `+1 daily coin earned! You now have ${coins} coins.`;
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && typeof reg.showNotification === 'function') {
+        await reg.showNotification(title, {
+          body,
+          icon: '/q-logo.png',
+          badge: '/icon.svg?v=3',
+          tag: `qrx-streak-${today}`,
+          data: { url: '/vault' },
+        });
+        return;
+      }
+    }
+    new Notification(title, { body, icon: '/q-logo.png', tag: `qrx-streak-${today}` });
+  } catch {
+    // ignore browser notification restrictions
+  }
+}
+
 export default function VaultPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -18,6 +55,9 @@ export default function VaultPage() {
       const res = await apiFetch('/student/dashboard');
       setData(res);
       setLoggedOut(false);
+      if (res?.user?.loginStreak) {
+        sendAppStreakNotification(res.user.loginStreak, res.user.coins || 0);
+      }
     } catch {
       setLoggedOut(true);
     } finally {
@@ -124,15 +164,21 @@ export default function VaultPage() {
             <button
               type="button"
               onClick={() =>
-                Notification.requestPermission().then(
-                  (p) => p === 'granted' && showToast('App streak notifications enabled!')
-                )
+                Notification.requestPermission().then((p) => {
+                  if (p === 'granted') {
+                    showToast('App streak notifications enabled!');
+                    sendAppStreakNotification(streak, coins);
+                  }
+                })
               }
               className="mt-3 text-xs bg-cyan-50 border border-cyan-200 text-cyan-800 px-3 py-1.5 rounded-lg font-semibold hover:bg-cyan-100 cursor-pointer"
             >
               Enable App Streak Alerts
             </button>
           )}
+          <p className="text-[10px] text-slate-600 mt-2">
+            Streak alerts are sent via in-app &amp; installed app notifications only (no daily emails).
+          </p>
         </div>
       </div>
 

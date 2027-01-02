@@ -23,11 +23,13 @@ async function awardDailyLoginCoin(userDoc) {
     userDoc.loginStreak = 1;
   }
 
+  const wasUnlocked = Boolean(userDoc.freeRewardUnlocked);
   userDoc.coins = (userDoc.coins || 0) + 1;
   userDoc.lastCoinDate = today;
   if (userDoc.loginStreak >= STREAK_TARGET) {
     userDoc.freeRewardUnlocked = true;
   }
+  const unlockedNow = !wasUnlocked && Boolean(userDoc.freeRewardUnlocked);
 
   await userDoc.save();
 
@@ -35,26 +37,29 @@ async function awardDailyLoginCoin(userDoc) {
     ? `Congratulations! You reached ${STREAK_TARGET} continuous days and unlocked a FREE Internship + Verified Certificate!`
     : `You earned +1 coin today! Current streak: ${userDoc.loginStreak}/${STREAK_TARGET} days (${userDoc.coins} total coins).`;
 
+  // Always record an in-app / PWA notification (never burns daily Gmail quota)
   Notification.create({
     userId: userDoc._id,
     title: `Daily Streak: ${userDoc.loginStreak}/${STREAK_TARGET} Days`,
     message: unlockedMsg,
+    type: unlockedNow ? 'success' : 'info',
   }).catch(() => {});
 
-  if (userDoc.email) {
+  // Send email ONLY once when the 340-day free certificate milestone is unlocked
+  if (unlockedNow && userDoc.email) {
     sendEmail({
       to: userDoc.email,
-      subject: `🔥 Streak ${userDoc.loginStreak}/${STREAK_TARGET} (+1 Coin)`,
+      subject: `🎉 340-Day Streak Complete — Free Certificate Unlocked!`,
       html: renderEmailTemplate({
-        badge: 'Daily Streak',
-        title: userDoc.freeRewardUnlocked ? 'Free Certificate Unlocked!' : '+1 Login Coin Earned',
+        badge: 'Milestone Unlocked',
+        title: 'Free Certificate Unlocked!',
         greeting: `Hi ${userDoc.name},`,
         intro: escapeHtml(unlockedMsg),
         metaRows: [
           { label: 'Streak', value: `${userDoc.loginStreak} / ${STREAK_TARGET} days` },
           { label: 'Total Coins', value: String(userDoc.coins) },
         ],
-        ctaLabel: 'Open Vault →',
+        ctaLabel: 'Open Vault & Claim →',
         ctaUrl: `${env.frontendUrl.replace(/\/$/, '')}/vault`,
       }),
     }).catch(() => {});
@@ -65,6 +70,7 @@ async function awardDailyLoginCoin(userDoc) {
     coins: userDoc.coins,
     loginStreak: userDoc.loginStreak,
     freeRewardUnlocked: userDoc.freeRewardUnlocked,
+    unlockedNow,
   };
 }
 
