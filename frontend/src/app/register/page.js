@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiFetch } from '../../lib/api';
@@ -61,6 +61,13 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const otpInputRef = useRef(null);
+
+  useEffect(() => {
+    if (step === 'otp') {
+      requestAnimationFrame(() => otpInputRef.current?.focus());
+    }
+  }, [step]);
 
   const strength = getPasswordStrength(form.password);
 
@@ -424,8 +431,11 @@ export default function RegisterPage() {
               We sent a 6-digit verification code to <strong className="text-[#0a1526]">{form.email}</strong>. Enter it below to unlock your Student Dashboard.
             </div>
             <input
+              ref={otpInputRef}
               type="text"
               required
+              autoFocus
+              autoComplete="one-time-code"
               maxLength={6}
               inputMode="numeric"
               value={otp}

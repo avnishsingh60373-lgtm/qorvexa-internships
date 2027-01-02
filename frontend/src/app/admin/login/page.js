@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiFetch } from '../../../lib/api';
@@ -19,6 +19,13 @@ export default function AdminLoginPage() {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const otpInputRef = useRef(null);
+
+  useEffect(() => {
+    if (step === 'otp') {
+      requestAnimationFrame(() => otpInputRef.current?.focus());
+    }
+  }, [step]);
 
   async function handleLoginSubmit(e) {
     e.preventDefault();
@@ -298,8 +305,11 @@ export default function AdminLoginPage() {
               )}
             </div>
             <input
+              ref={otpInputRef}
               type="text"
               required
+              autoFocus
+              autoComplete="one-time-code"
               maxLength={6}
               inputMode="numeric"
               value={otp}
@@ -337,13 +347,6 @@ export default function AdminLoginPage() {
             </div>
           </form>
         )}
-
-        <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-[11px] text-slate-600 leading-relaxed">
-          <strong className="text-[#0a1526]">Gmail SMTP Setup:</strong> Set{' '}
-          <code className="bg-white border border-slate-200 px-1 rounded">SMTP_HOST=smtp.gmail.com</code>,{' '}
-          <code className="bg-white border border-slate-200 px-1 rounded">SMTP_USER</code>, and your Gmail App Password in{' '}
-          <code className="bg-white border border-slate-200 px-1 rounded">.env</code>. In local dev without SMTP, a temporary Dev OTP appears automatically above.
-        </div>
       </div>
     </div>
   );
