@@ -4,6 +4,7 @@ import { buildMetadata, getSiteUrl } from '../lib/seo';
 import IntroSplash from '../components/IntroSplash';
 import InternshipCardBanner, { getDomainTagClass } from '../components/InternshipCardBanner';
 import { MagneticButton } from '../components/MotionPrimitives';
+import InternshipCardStack, { InternshipStackCard } from '../components/InternshipCardStack';
 
 export const dynamic = 'force-dynamic';
 
@@ -324,11 +325,12 @@ export default async function HomePage() {
               View all ({internshipsData.total}) →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <InternshipCardStack>
             {internshipsData.internships.map((item, idx) => (
-              <div
+              <InternshipStackCard
                 key={item._id}
-                className={`group bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-md flex flex-col justify-between qrx-card-interactive qrx-card-rise-3d-${(idx % 6) + 1}`}
+                index={idx}
+                className="group bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-md flex flex-col justify-between qrx-card-interactive"
               >
                 <div>
                   <InternshipCardBanner
@@ -364,9 +366,9 @@ export default async function HomePage() {
                     <span className="group-hover:translate-x-1 transition-transform">→</span>
                   </Link>
                 </div>
-              </div>
+              </InternshipStackCard>
             ))}
-          </div>
+          </InternshipCardStack>
         </section>
       )}
 
