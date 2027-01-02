@@ -364,11 +364,11 @@ export default function RegisterPage() {
                 />
                 <span>
                   I accept the{' '}
-                  <Link href="/terms" target="_blank" className="font-bold text-cyan-800 underline">
+                  <Link href="/terms" target="_blank" rel="noopener noreferrer" className="font-bold text-cyan-800 underline">
                     Terms of Service
                   </Link>{' '}
                   and{' '}
-                  <Link href="/privacy" target="_blank" className="font-bold text-cyan-800 underline">
+                  <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="font-bold text-cyan-800 underline">
                     Privacy Policy
                   </Link>
                   .

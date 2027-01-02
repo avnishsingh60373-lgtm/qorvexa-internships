@@ -60,11 +60,11 @@ export default function EnrollButton({ internshipId, slug, label = 'Enroll Free 
           />
           <span>
             I accept the{' '}
-            <Link href="/terms" target="_blank" className="font-bold text-cyan-800 underline">
+            <Link href="/terms" target="_blank" rel="noopener noreferrer" className="font-bold text-cyan-800 underline">
               Terms
             </Link>{' '}
             &amp;{' '}
-            <Link href="/privacy" target="_blank" className="font-bold text-cyan-800 underline">
+            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="font-bold text-cyan-800 underline">
               Privacy Policy
             </Link>{' '}
             for this internship track.

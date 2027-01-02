@@ -164,10 +164,19 @@ export default function Navbar() {
         updateMenuOpen(false);
       }
     }
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        pinnedOpenRef.current = false;
+        updateMenuOpen(false);
+        toggleBtnRef.current?.focus();
+      }
+    }
     document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [menuOpen]);
 
@@ -207,24 +216,26 @@ export default function Navbar() {
                 });
               }}
               aria-label="Toggle Navigation Menu"
+              aria-expanded={menuOpen}
+              aria-controls="qrx-side-drawer"
               className="shrink-0 inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white text-[#0a1526] hover:bg-[#f05a40] hover:text-white cursor-pointer shadow-md"
             >
               {menuOpen ? (
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               )}
             </button>
 
-            <Link href="/" aria-label="Qorvexa" className="font-extrabold text-[15px] sm:text-xl text-white tracking-tight flex items-center gap-0.5 whitespace-nowrap">
-              <span className="shrink-0 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-sm sm:text-base font-extrabold shadow-md">
+            <Link href="/" aria-label="Qorvexa home" className="font-extrabold text-[15px] sm:text-xl text-white tracking-tight flex items-center gap-0.5 whitespace-nowrap">
+              <span aria-hidden="true" className="shrink-0 inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-sm sm:text-base font-extrabold shadow-md">
                 Q
               </span>
-              <span className="inline leading-none">orvexa</span>
+              <span aria-hidden="true" className="inline leading-none">orvexa</span>
             </Link>
           </div>
 
@@ -247,16 +258,17 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? 'page' : undefined}
                   ref={(el) => {
                     navLinkRefs.current[idx] = el;
                   }}
                   className={`relative z-10 px-3.5 py-1.5 rounded-full font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors duration-200 ${
                     active
                       ? 'text-white'
-                      : 'text-[#0a1526] hover:text-[#d9482e]'
+                      : 'text-[#0a1526] hover:text-[#c93f26]'
                   }`}
                 >
-                  {active && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                  {active && <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-white" />}
                   <span>{item.href === '/vault' && user ? `Vault (${user.coins || 0})` : item.label}</span>
                 </Link>
               );
@@ -340,6 +352,8 @@ export default function Navbar() {
             className="fixed top-16 left-0 right-0 bottom-0 bg-slate-900/15 backdrop-blur-[2px] z-40"
           />
           <aside
+            id="qrx-side-drawer"
+            aria-label="Site Navigation Drawer"
             ref={sidebarRef}
             onMouseEnter={handleHoverOpen}
             onMouseLeave={handleHoverLeave}
@@ -365,13 +379,14 @@ export default function Navbar() {
               </div>
             </div>
 
-            <nav className="flex flex-col gap-2 text-sm">
+            <nav aria-label="Full Navigation" className="flex flex-col gap-2 text-sm">
               {NAV_LINKS.map((item) => {
                 const active = pathname === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? 'page' : undefined}
                     prefetch={true}
                     className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl font-extrabold transition-all shadow-sm ${
                       active
@@ -380,13 +395,14 @@ export default function Navbar() {
                     }`}
                   >
                     <span
+                      aria-hidden="true"
                       className={`shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg ${
                         active
                           ? 'bg-white/25 text-white'
                           : 'bg-slate-200/80 text-[#000000] group-hover:bg-white group-hover:text-[#000000]'
                       }`}
                     >
-                      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                      <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
                         <path d={item.icon} />
                       </svg>
                     </span>
@@ -458,13 +474,14 @@ export default function Navbar() {
             <Link
               key={tab.href}
               href={tab.href}
+              aria-current={active ? 'page' : undefined}
               className={`flex flex-col items-center justify-center gap-0.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl transition-all ${
                 active
                   ? 'bg-gradient-to-r from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white shadow-lg sm:-translate-y-0.5'
-                  : 'bg-white text-[#0a1526] hover:bg-orange-50 hover:text-[#d9482e]'
+                  : 'bg-white text-[#0a1526] hover:bg-orange-50 hover:text-[#c93f26]'
               }`}
             >
-              <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d={tab.icon} />
               </svg>
               <span>{tab.label}</span>

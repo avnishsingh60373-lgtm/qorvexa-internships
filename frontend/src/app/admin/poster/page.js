@@ -109,11 +109,12 @@ export default function AdminPosterPage() {
 
         {/* Printable Poster Preview */}
         <div className="max-w-xl mx-auto bg-white border-4 border-[#0e2a33] rounded-3xl p-8 text-center shadow-lg space-y-6">
-          <div aria-label="Qorvexa" className="flex items-center justify-center gap-1">
-            <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-2xl font-extrabold shadow-sm">
+          <div className="flex items-center justify-center gap-1">
+            <span className="sr-only">Qorvexa</span>
+            <span aria-hidden="true" className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-600 to-teal-500 text-white text-2xl font-extrabold shadow-sm">
               Q
             </span>
-            <span className="text-3xl font-extrabold tracking-tight text-[#0e2a33] leading-none">orvexa</span>
+            <span aria-hidden="true" className="text-3xl font-extrabold tracking-tight text-[#0e2a33] leading-none">orvexa</span>
           </div>
 
           <div className="space-y-2">

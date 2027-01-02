@@ -20,8 +20,8 @@ export function UploadIndicator({ label = 'Uploading...' }) {
   return (
     <div className="inline-flex flex-col gap-1.5 w-full max-w-xs" role="status" aria-live="polite">
       <div className="flex items-center gap-2 text-xs font-bold text-[#0a1526]">
-        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-cyan-600 text-white">
-          <svg className="w-3 h-3 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-cyan-600 text-white" aria-hidden="true">
+          <svg aria-hidden="true" className="w-3 h-3 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 19V5" />
             <path d="m5 12 7-7 7 7" />
           </svg>
@@ -53,15 +53,23 @@ export function ThankYouPopup({
     const timer = setTimeout(() => {
       onClose?.();
     }, durationMs);
-    return () => clearTimeout(timer);
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, durationMs, onClose]);
 
   if (!mounted || !open) return null;
 
   return createPortal(
     <div
-      role="status"
-      aria-live="polite"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qrx-thankyou-title"
       className="fixed inset-0 z-[9500] flex items-center justify-center p-4 bg-[#07101f]/50 sm:backdrop-blur-sm"
       onClick={() => onClose?.()}
     >
@@ -76,14 +84,14 @@ export function ThankYouPopup({
           />
         </div>
         <div className="p-6 text-center space-y-3">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-sm">
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+          <div aria-hidden="true" className="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-sm">
+            <svg aria-hidden="true" className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 6 9 17l-5-5" />
             </svg>
           </div>
-          <h3 className="text-lg font-extrabold text-[#0a1526]">{title}</h3>
+          <h3 id="qrx-thankyou-title" className="text-lg font-extrabold text-[#0a1526]">{title}</h3>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{message}</p>
-          <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+          <p className="text-[10px] uppercase tracking-wider font-bold text-slate-600">
             Auto-closing in {Math.round(durationMs / 1000)}s
           </p>
           <button
@@ -150,10 +158,23 @@ export function HoldToDeleteButton({
       <button
         type="button"
         disabled={disabled}
+        aria-label={hint ? `${label} — ${hint}` : label}
         onPointerDown={startHold}
         onPointerUp={cancelHold}
         onPointerLeave={cancelHold}
         onPointerCancel={cancelHold}
+        onKeyDown={(e) => {
+          if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+            e.preventDefault();
+            startHold();
+          }
+        }}
+        onKeyUp={(e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            cancelHold();
+          }
+        }}
+        onBlur={cancelHold}
         onContextMenu={(e) => e.preventDefault()}
         className={`relative overflow-hidden select-none touch-none px-6 py-2.5 rounded-xl font-extrabold text-xs tracking-widest uppercase border-2 border-red-600 text-red-700 bg-white transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${
           holding ? 'scale-[0.98] text-white' : 'hover:bg-red-50'
@@ -165,7 +186,7 @@ export function HoldToDeleteButton({
           style={{ width: `${progress}%` }}
         />
         <span className={`relative z-10 inline-flex items-center gap-2 ${progress > 45 ? 'text-white' : ''}`}>
-          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg aria-hidden="true" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V6" />
           </svg>
           {holding ? `HOLD... ${Math.round(progress)}%` : label}
@@ -258,12 +279,32 @@ export function SlideToPayButton({
       </div>
       <button
         type="button"
+        role="slider"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pct)}
+        aria-valuetext={completed ? 'Payment proceeding' : `${Math.round(pct)}%`}
         disabled={disabled || loading}
         aria-label={`Slide to Pay ${amountLabel}`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
+        onKeyDown={(e) => {
+          if (disabled || loading || completed) return;
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            const targetMax = getMaxOffset();
+            setOffsetX(targetMax);
+            setCompleted(true);
+            Promise.resolve(onComplete?.()).finally(() => {
+              setTimeout(() => {
+                setCompleted(false);
+                setOffsetX(0);
+              }, 1200);
+            });
+          }
+        }}
         style={{
           width: THUMB_SIZE,
           height: THUMB_SIZE,
@@ -276,7 +317,7 @@ export function SlideToPayButton({
             : 'bg-white text-emerald-700 cursor-grab active:cursor-grabbing'
         }`}
       >
-        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden="true" className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
           {completed ? <path d="M20 6 9 17l-5-5" /> : <path d="M5 12h14m-6-6 6 6-6 6" />}
         </svg>
       </button>

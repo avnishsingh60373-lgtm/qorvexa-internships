@@ -77,6 +77,7 @@ export default function CookieConsentBanner() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="qrx-consent-title"
+      aria-describedby="qrx-consent-desc"
       className="fixed inset-0 z-[9000] bg-[#07101f]/85 sm:bg-[#07101f]/75 sm:backdrop-blur-md flex items-center justify-center p-4"
     >
       <div className="w-full max-w-md rounded-2xl bg-white text-[#0a1526] border border-slate-200 shadow-2xl overflow-hidden">
@@ -96,7 +97,7 @@ export default function CookieConsentBanner() {
             </div>
           </div>
 
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed space-y-1.5">
+          <div id="qrx-consent-desc" className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed space-y-1.5">
             <p>
               We use only <strong>essential cookies</strong> for secure login (
               <code className="text-[11px] bg-slate-200/70 px-1 rounded">httpOnly</code> JWT) and
@@ -169,7 +170,7 @@ export default function CookieConsentBanner() {
             </button>
           </div>
           {!acceptedTerms && (
-            <p className="text-[11px] text-center text-slate-500">
+            <p className="text-[11px] text-center text-slate-600">
               Tick the box above to unlock the site.
             </p>
           )}

@@ -37,18 +37,19 @@ export default function Footer() {
       {/* Ultra-compact phone-only footer (< 640px) */}
       <div className="relative sm:hidden px-3.5 py-3 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <div aria-label="Qorvexa" className="flex items-center gap-1">
-            <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-[11px] font-extrabold shadow">
+          <div className="flex items-center gap-1">
+            <span className="sr-only">Qorvexa</span>
+            <span aria-hidden="true" className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-[11px] font-extrabold shadow">
               Q
             </span>
-            <p className="font-extrabold text-white text-sm tracking-tight leading-none">orvexa</p>
+            <p aria-hidden="true" className="font-extrabold text-white text-sm tracking-tight leading-none">orvexa</p>
           </div>
           <Link href="/contact" className="text-[10px] text-cyan-300 underline font-semibold whitespace-nowrap">
             Support Form →
           </Link>
         </div>
 
-        <p className="text-[9.5px] text-slate-400 leading-tight">
+        <p className="text-[9.5px] text-slate-300 leading-tight">
           Qorvexa Internships (India) • Free Enrollment • No Hidden Fees
           {totalInternships > 0 ? ` • ${totalInternships} Tracks` : ''}
           {accreditation ? ` • ${accreditation}` : ''}
@@ -75,13 +76,14 @@ export default function Footer() {
       <div className="relative hidden sm:grid max-w-6xl mx-auto px-4 py-12 grid-cols-2 md:grid-cols-4 gap-8">
         <div className="col-span-2 space-y-4">
           <div className="space-y-1">
-            <div aria-label="Qorvexa" className="flex items-center gap-0.5">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-base font-extrabold shadow-lg qrx-coral-beam-2">
+            <div className="flex items-center gap-0.5">
+              <span className="sr-only">Qorvexa</span>
+              <span aria-hidden="true" className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-base font-extrabold shadow-lg qrx-coral-beam-2">
                 Q
               </span>
-              <p className="font-extrabold text-white text-xl tracking-tight leading-none">orvexa</p>
+              <p aria-hidden="true" className="font-extrabold text-white text-xl tracking-tight leading-none">orvexa</p>
             </div>
-            <p className="text-[11px] text-slate-400">Project-Based Virtual Internships</p>
+            <p className="text-[11px] text-slate-300">Project-Based Virtual Internships</p>
           </div>
 
           <p className="text-slate-300 text-sm max-w-md leading-relaxed">
@@ -152,7 +154,7 @@ export default function Footer() {
           <p>© {new Date().getFullYear()} Qorvexa Internships.</p>
           <div className="flex items-center gap-2 sm:gap-3">
             <Link href="/login" className="text-slate-300 hover:text-white font-semibold">Student Login</Link>
-            <span className="text-slate-600">•</span>
+            <span aria-hidden="true" className="text-slate-500">•</span>
             <Link href="/register" className="text-[#ff856d] hover:text-white font-semibold">Register</Link>
           </div>
         </div>

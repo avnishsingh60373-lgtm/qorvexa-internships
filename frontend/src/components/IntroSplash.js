@@ -75,6 +75,7 @@ export default function IntroSplash() {
       {/* Subtle Skip pill */}
       <button
         type="button"
+        aria-label="Skip intro animation"
         onClick={(e) => {
           e.stopPropagation();
           dismiss();
@@ -85,7 +86,8 @@ export default function IntroSplash() {
       </button>
 
       {/* Reference-Inspired 4-Arc Snap Forming Q + Letter-by-Letter "orvexa" Reveal */}
-      <div className="flex items-center justify-center select-none px-4" aria-label="Qorvexa">
+      <div className="flex items-center justify-center select-none px-4">
+        <span className="sr-only">Qorvexa</span>
         <div className="relative w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center qrx-snap-group">
           <svg
             viewBox="0 0 64 64"

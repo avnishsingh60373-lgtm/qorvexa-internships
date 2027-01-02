@@ -187,7 +187,7 @@ export default async function HomePage() {
               </div>
 
               <div className="pt-0.5 sm:pt-1 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center justify-center gap-1 whitespace-nowrap bg-[#f05a40] text-white text-[10px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-md qrx-badge-glow">
+                <span className="inline-flex items-center justify-center gap-1 whitespace-nowrap bg-[#c93f26] text-white text-[10px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-md qrx-badge-glow">
                   Rs {settingsData.feeInr ?? 59} Cert After Completion
                 </span>
                 <Link
@@ -219,7 +219,7 @@ export default async function HomePage() {
               } transition`}
             >
               <p className="font-semibold text-[11px] sm:text-xs leading-tight">{feat.title}</p>
-              <p className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 leading-tight">{feat.sub}</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-200 mt-0.5 leading-tight">{feat.sub}</p>
             </div>
           ))}
         </div>
@@ -229,7 +229,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-md space-y-3 sm:space-y-5 qrx-card-rise-3d-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#f05a40]">
+            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#c93f26]">
               {(internshipsData.categories?.length || settingsData.totalCategories || '')} High-Demand Categories
             </p>
             <h2 className="text-lg sm:text-2xl font-extrabold text-[#0a1526]">Explore Tech Domains</h2>
@@ -269,7 +269,8 @@ export default async function HomePage() {
       </section>
 
       {/* Quick 3-Step Workflow */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
+      <section aria-labelledby="how-it-works-heading" className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
+        <h2 id="how-it-works-heading" className="sr-only">How Qorvexa Internships Work</h2>
         {[
           {
             step: '01',
@@ -314,7 +315,7 @@ export default async function HomePage() {
         <section className="space-y-3 sm:space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-2 sm:gap-3">
             <div>
-              <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#f05a40]">Hand-Picked Tracks</p>
+              <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#c93f26]">Hand-Picked Tracks</p>
               <h2 className="text-xl sm:text-3xl font-extrabold text-[#0a1526]">Featured Internships</h2>
             </div>
             <Link
