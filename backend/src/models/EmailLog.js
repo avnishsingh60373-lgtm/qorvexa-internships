@@ -15,6 +15,8 @@ const emailLogSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Auto-expire email logs after 90 days to prevent unbounded Atlas storage growth
+emailLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 emailLogSchema.index({ createdAt: -1 });
 
 module.exports = mongoose.model('EmailLog', emailLogSchema);

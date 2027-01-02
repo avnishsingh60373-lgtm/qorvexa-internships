@@ -35,8 +35,11 @@ const { runPhase1Reminders } = require('../services/reminders');
 const { runDatabaseBackup, listBackups, getBackupFilePath } = require('../utils/backup');
 const { calculateDiscountedFee } = require('../utils/pricing');
 const { decryptField } = require('../utils/crypto');
-const { publicCache } = require('../utils/cache');
-const { scheduleGuardRefresh, getDbGuardStats } = require('../utils/dbGuards');
+const { BoundedTtlCache, publicCache } = require('../utils/cache');
+const { scheduleGuardRefresh, singleflight, getDbGuardStats } = require('../utils/dbGuards');
+const { enqueueEmail, getEmailQueueStats } = require('../utils/emailQueue');
+
+const adminReportCache = new BoundedTtlCache({ maxEntries: 20, defaultTtlMs: 60000 });
 
 const router = express.Router();
 
@@ -46,6 +49,7 @@ router.use((req, res, next) => {
     res.on('finish', () => {
       if (res.statusCode >= 200 && res.statusCode < 400) {
         publicCache.clear();
+        adminReportCache.clear();
         scheduleGuardRefresh();
       }
     });
@@ -1016,126 +1020,173 @@ router.post('/reminders/run', async (req, res, next) => {
 
 router.get('/dashboard', async (_req, res, next) => {
   try {
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setHours(0, 0, 0, 0);
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-
-    const [
-      registeredTotal,
-      students,
-      enrollments,
-      phase1Passed,
-      phase2Passed,
-      completions,
-      pendingPayments,
-      paidCount,
-      certifiedCount,
-      freeCertificates,
-      revenueAgg,
-      dailyEnrollAgg,
-      dailyRevAgg,
-      settingsDoc,
-      rejectedPayments24h,
-      lockoutEvents,
-    ] = await Promise.all([
-      User.countDocuments(),
-      User.countDocuments({ isEmailVerified: true }),
-      Enrollment.countDocuments(),
-      Enrollment.countDocuments({ phases: { $elemMatch: { phaseNumber: 1, status: 'Passed' } } }),
-      Enrollment.countDocuments({ phases: { $elemMatch: { phaseNumber: 2, status: 'Passed' } } }),
-      Enrollment.countDocuments({ allPhasesPassed: true }),
-      Payment.countDocuments({ status: 'Pending' }),
-      Payment.countDocuments({ status: { $in: ['Verified', 'Certificate Issued'] } }),
-      Certificate.countDocuments({ status: 'Valid' }),
-      Certificate.countDocuments({ type: 'Complimentary' }),
-      Payment.aggregate([
-        { $match: { status: { $in: ['Verified', 'Certificate Issued'] } } },
-        { $group: { _id: null, total: { $sum: '$amount' } } },
-      ]),
-      Enrollment.aggregate([
-        { $match: { createdAt: { $gte: sevenDaysAgo } } },
-        {
-          $group: {
-            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
-            count: { $sum: 1 },
-          },
-        },
-      ]),
-      Payment.aggregate([
-        {
-          $match: {
-            status: { $in: ['Verified', 'Certificate Issued'] },
-            createdAt: { $gte: sevenDaysAgo },
-          },
-        },
-        {
-          $group: {
-            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
-            amount: { $sum: '$amount' },
-          },
-        },
-      ]),
-      Settings.getGlobal(),
-      Payment.countDocuments({
-        status: 'Rejected',
-        createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
-      }),
-      AuditLog.find({
-        action: { $in: ['ADMIN_LOCKED_OUT', 'REVOKE_CERTIFICATE', 'REJECT_PAYMENT'] },
-      })
-        .sort({ createdAt: -1 })
-        .limit(5)
-        .lean(),
-    ]);
-
-    const enrollByDay = new Map(dailyEnrollAgg.map((d) => [d._id, d.count]));
-    const revByDay = new Map(dailyRevAgg.map((d) => [d._id, d.amount]));
-    const dailyTrend = [];
-    for (let i = 0; i < 7; i += 1) {
-      const dt = new Date(sevenDaysAgo);
-      dt.setDate(sevenDaysAgo.getDate() + i);
-      const key = dt.toISOString().slice(0, 10);
-      dailyTrend.push({
-        date: key,
-        label: dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
-        enrollments: enrollByDay.get(key) || 0,
-        revenue: revByDay.get(key) || 0,
-      });
+    const cacheKey = 'admin:dashboard:v1';
+    const cached = adminReportCache.get(cacheKey);
+    if (cached) {
+      return res.json({ ...cached, cached: true });
     }
 
-    return res.json({
-      stats: {
-        students,
-        enrollments,
-        completions,
-        pendingPayments,
-        freeCertificates,
-        totalRevenue: revenueAgg[0]?.total || 0,
-      },
-      funnel: [
-        { label: 'Registered', count: registeredTotal },
-        { label: 'OTP Verified', count: students },
-        { label: 'Enrolled', count: enrollments },
-        { label: 'Phase 1 Passed', count: phase1Passed },
-        { label: 'Phase 2 Passed', count: phase2Passed },
-        { label: 'All 3 Phases', count: completions },
-        { label: 'Paid', count: paidCount },
-        { label: 'Certified', count: certifiedCount },
-      ],
-      dailyTrend,
-      alerts: {
-        pendingPayments,
-        rejectedPayments24h,
-        recentSecurityEvents: lockoutEvents,
-      },
-      health: {
-        mongoConnected: User.db.readyState === 1,
-        smtpConfigured: Boolean(env.smtp?.host && env.smtp?.user && env.smtp?.pass),
-        razorpayConfigured: Boolean(env.razorpay?.keyId && env.razorpay?.keySecret),
-        autoInspect: settingsDoc?.autoInspect !== false,
-        lastBackupAt: listBackups()[0]?.updatedAt || null,
-      },
+    const payload = await singleflight(`sf:${cacheKey}`, async () => {
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setHours(0, 0, 0, 0);
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+      const last24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+      // Batched via $facet aggregations (slashed from 16 queries down to 6)
+      const [
+        userFacet,
+        enrollmentFacet,
+        paymentFacet,
+        certificateFacet,
+        settingsDoc,
+        lockoutEvents,
+      ] = await Promise.all([
+        User.aggregate([
+          {
+            $facet: {
+              total: [{ $count: 'n' }],
+              verified: [{ $match: { isEmailVerified: true } }, { $count: 'n' }],
+            },
+          },
+        ]),
+        Enrollment.aggregate([
+          {
+            $facet: {
+              total: [{ $count: 'n' }],
+              phase1: [
+                { $match: { phases: { $elemMatch: { phaseNumber: 1, status: 'Passed' } } } },
+                { $count: 'n' },
+              ],
+              phase2: [
+                { $match: { phases: { $elemMatch: { phaseNumber: 2, status: 'Passed' } } } },
+                { $count: 'n' },
+              ],
+              completed: [{ $match: { allPhasesPassed: true } }, { $count: 'n' }],
+              daily: [
+                { $match: { createdAt: { $gte: sevenDaysAgo } } },
+                {
+                  $group: {
+                    _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+                    count: { $sum: 1 },
+                  },
+                },
+              ],
+            },
+          },
+        ]),
+        Payment.aggregate([
+          {
+            $facet: {
+              pending: [{ $match: { status: 'Pending' } }, { $count: 'n' }],
+              paid: [
+                { $match: { status: { $in: ['Verified', 'Certificate Issued'] } } },
+                { $group: { _id: null, count: { $sum: 1 }, total: { $sum: '$amount' } } },
+              ],
+              rejected24h: [
+                { $match: { status: 'Rejected', createdAt: { $gte: last24h } } },
+                { $count: 'n' },
+              ],
+              dailyRev: [
+                {
+                  $match: {
+                    status: { $in: ['Verified', 'Certificate Issued'] },
+                    createdAt: { $gte: sevenDaysAgo },
+                  },
+                },
+                {
+                  $group: {
+                    _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+                    amount: { $sum: '$amount' },
+                  },
+                },
+              ],
+            },
+          },
+        ]),
+        Certificate.aggregate([
+          {
+            $facet: {
+              valid: [{ $match: { status: 'Valid' } }, { $count: 'n' }],
+              free: [{ $match: { type: 'Complimentary' } }, { $count: 'n' }],
+            },
+          },
+        ]),
+        Settings.getGlobal(),
+        AuditLog.find({
+          action: { $in: ['ADMIN_LOCKED_OUT', 'REVOKE_CERTIFICATE', 'REJECT_PAYMENT'] },
+        })
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .lean(),
+      ]);
+
+      const registeredTotal = userFacet[0]?.total[0]?.n || 0;
+      const students = userFacet[0]?.verified[0]?.n || 0;
+      const enrollments = enrollmentFacet[0]?.total[0]?.n || 0;
+      const phase1Passed = enrollmentFacet[0]?.phase1[0]?.n || 0;
+      const phase2Passed = enrollmentFacet[0]?.phase2[0]?.n || 0;
+      const completions = enrollmentFacet[0]?.completed[0]?.n || 0;
+      const pendingPayments = paymentFacet[0]?.pending[0]?.n || 0;
+      const paidCount = paymentFacet[0]?.paid[0]?.count || 0;
+      const totalRevenue = paymentFacet[0]?.paid[0]?.total || 0;
+      const rejectedPayments24h = paymentFacet[0]?.rejected24h[0]?.n || 0;
+      const certifiedCount = certificateFacet[0]?.valid[0]?.n || 0;
+      const freeCertificates = certificateFacet[0]?.free[0]?.n || 0;
+
+      const enrollByDay = new Map((enrollmentFacet[0]?.daily || []).map((d) => [d._id, d.count]));
+      const revByDay = new Map((paymentFacet[0]?.dailyRev || []).map((d) => [d._id, d.amount]));
+      const dailyTrend = [];
+      for (let i = 0; i < 7; i += 1) {
+        const dt = new Date(sevenDaysAgo);
+        dt.setDate(sevenDaysAgo.getDate() + i);
+        const key = dt.toISOString().slice(0, 10);
+        dailyTrend.push({
+          date: key,
+          label: dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
+          enrollments: enrollByDay.get(key) || 0,
+          revenue: revByDay.get(key) || 0,
+        });
+      }
+
+      const data = {
+        stats: {
+          students,
+          enrollments,
+          completions,
+          pendingPayments,
+          freeCertificates,
+          totalRevenue,
+        },
+        funnel: [
+          { label: 'Registered', count: registeredTotal },
+          { label: 'OTP Verified', count: students },
+          { label: 'Enrolled', count: enrollments },
+          { label: 'Phase 1 Passed', count: phase1Passed },
+          { label: 'Phase 2 Passed', count: phase2Passed },
+          { label: 'All 3 Phases', count: completions },
+          { label: 'Paid', count: paidCount },
+          { label: 'Certified', count: certifiedCount },
+        ],
+        dailyTrend,
+        alerts: {
+          pendingPayments,
+          rejectedPayments24h,
+          recentSecurityEvents: lockoutEvents,
+        },
+        health: {
+          mongoConnected: User.db.readyState === 1,
+          smtpConfigured: Boolean(env.smtp?.host && env.smtp?.user && env.smtp?.pass),
+          razorpayConfigured: Boolean(env.razorpay?.keyId && env.razorpay?.keySecret),
+          autoInspect: settingsDoc?.autoInspect !== false,
+          lastBackupAt: listBackups()[0]?.updatedAt || null,
+        },
+        generatedAt: new Date().toISOString(),
+      };
+      adminReportCache.set(cacheKey, data, 60000);
+      return data;
     });
+
+    return res.json(payload);
   } catch (err) {
     return next(err);
   }
@@ -1463,16 +1514,28 @@ router.post('/internships/import-csv', uploadCsv.single('file'), async (req, res
 });
 
 // --- SUBMISSIONS REVIEW (ALL ENROLLMENTS & ALL 3 PHASES) ---
-router.get('/submissions', async (_req, res, next) => {
+router.get('/submissions', async (req, res, next) => {
   try {
-    const enrollments = await Enrollment.find()
-      .populate('studentId', 'name email phone college')
-      .populate('internshipId', 'title category')
-      .sort({ updatedAt: -1 })
-      .limit(300)
-      .lean();
+    const pageNum = Math.max(1, Number(req.query.page) || 1);
+    const limitNum = Math.min(300, Math.max(1, Number(req.query.limit) || 300));
+    const [enrollments, total] = await Promise.all([
+      Enrollment.find()
+        .populate('studentId', 'name email phone college')
+        .populate('internshipId', 'title category')
+        .sort({ updatedAt: -1 })
+        .skip((pageNum - 1) * limitNum)
+        .limit(limitNum)
+        .lean(),
+      Enrollment.countDocuments(),
+    ]);
 
-    return res.json({ enrollments });
+    return res.json({
+      enrollments,
+      page: pageNum,
+      limit: limitNum,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limitNum)),
+    });
   } catch (err) {
     return next(err);
   }
@@ -2604,7 +2667,10 @@ router.delete('/testimonials/:id', async (req, res, next) => {
 });
 
 router.get('/db-guards/stats', (_req, res) => {
-  return res.json(getDbGuardStats());
+  return res.json({
+    ...getDbGuardStats(),
+    emailQueue: getEmailQueueStats(),
+  });
 });
 
 // --- AUDIT LOGS ---
@@ -2683,9 +2749,9 @@ router.post('/broadcast', validateBody(broadcastSchema), async (req, res, next) 
     const { subject, message } = req.validatedBody;
     const students = await User.find({ isEmailVerified: true, emailOptOut: { $ne: true } }).select('email name').lean();
     const unsubUrl = `${env.frontendUrl.replace(/\/$/, '')}/data-deletion`;
-    let sentCount = 0;
+    let queuedCount = 0;
     for (const st of students) {
-      const result = await sendEmail({
+      const ok = enqueueEmail({
         to: st.email,
         subject,
         html: renderEmailTemplate({
@@ -2698,19 +2764,20 @@ router.post('/broadcast', validateBody(broadcastSchema), async (req, res, next) 
           note: `Don't want announcement emails? <a href="${escapeHtml(unsubUrl)}" style="color:#0284c7;">Unsubscribe / manage preferences</a>.`,
         }),
       });
-      if (result.sent) sentCount += 1;
+      if (ok) queuedCount += 1;
     }
     await logAudit({
       actorId: req.admin.userId,
       action: 'ADMIN_BROADCAST',
       targetType: 'User',
-      details: { subject, totalRecipients: students.length, sentCount },
+      details: { subject, totalRecipients: students.length, queuedCount, mode: 'async_queue' },
       req,
     });
-    return res.json({
-      message: `Broadcast processed for ${students.length} verified student(s) (${sentCount} emailed via SMTP).`,
+    return res.status(202).json({
+      message: `Broadcast queued for ${queuedCount} of ${students.length} verified student(s). Emails are sending in the background.`,
       totalRecipients: students.length,
-      sentCount,
+      queuedCount,
+      sentCount: queuedCount,
     });
   } catch (err) {
     return next(err);
