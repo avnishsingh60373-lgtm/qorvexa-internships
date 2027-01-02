@@ -50,7 +50,7 @@ function buildCsp(nonce, isProd) {
   return directives.join('; ');
 }
 
-export function middleware(request) {
+export function proxy(request) {
   const isProd = process.env.NODE_ENV === 'production';
 
   if (isProd) {
