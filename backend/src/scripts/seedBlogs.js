@@ -125,6 +125,46 @@ How Qorvexa Verification Works:
 
 Add your verification link right next to your GitHub portfolio on LinkedIn and your resume so employers can verify your achievement in one click.`,
   },
+  {
+    title: 'Python & Data Science Internship Projects That Actually Impress Recruiters',
+    slug: 'python-data-science-internship-projects-recruiters',
+    metaDescription:
+      'Discover practical Python and Data Science project ideas—EDA dashboards, price predictors, and API pipelines—that stand out on resumes.',
+    author: 'Qorvexa Team',
+    content: `Generic Titanic or Iris notebooks rarely stand out anymore. Hiring teams prefer compact, end-to-end Python projects that solve a recognizable problem.
+
+1. Clean Real-World Data First
+Show how you handle missing values, duplicate rows, inconsistent date formats, and outlier checks using Pandas—not just pre-cleaned CSVs.
+
+2. Build a Clear Visual Story
+Use Matplotlib or Seaborn charts with proper titles, axis labels, and a 3-bullet takeaway under each chart explaining what the numbers actually mean.
+
+3. Package Your Code Like a Developer
+Split logic into readable modules, pin dependencies inside requirements.txt, and add basic pytest unit checks for key data-cleaning functions.
+
+4. Share Results Publicly
+Push the complete notebook/scripts, sample screenshots, and run instructions to GitHub so anyone reviewing your internship certificate can inspect your actual engineering work in seconds.`,
+  },
+  {
+    title: 'Cyber Security & Cloud Basics Every CS Student Should Practice',
+    slug: 'cyber-security-cloud-basics-cs-students',
+    metaDescription:
+      'Essential security and cloud habits for students: .env secrets, HTTPS, rate limiting, password hashing, CORS, and clean deployments.',
+    author: 'Qorvexa Team',
+    content: `Security isn't only for dedicated security engineers—every web, mobile, and backend developer needs core defensive habits from day one.
+
+1. Never Hardcode Secrets
+Store API keys, database URIs, and JWT secrets inside environment variables (.env), keep .env in .gitignore, and rotate any credential that is ever accidentally pasted or committed.
+
+2. Hash Passwords Properly
+Always store one-way password hashes using bcrypt or Argon2—never plain text or reversible encryption.
+
+3. Protect APIs Against Abuse
+Add server-side input validation (e.g., Zod), strict CORS allow-lists, CSRF protection for cookie sessions, and rate limiting on login, OTP, and contact endpoints.
+
+4. Deploy Over HTTPS
+Use trusted managed platforms with automatic TLS certificates, secure cookies, and separate development and production databases so student experiments never touch real production records.`,
+  },
 ];
 
 async function seedBlogs() {
@@ -146,7 +186,11 @@ async function seedBlogs() {
   process.exit(0);
 }
 
-seedBlogs().catch((err) => {
-  console.error('Blog seed failed:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  seedBlogs().catch((err) => {
+    console.error('Blog seed failed:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = { BLOG_POSTS };

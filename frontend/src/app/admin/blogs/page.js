@@ -25,6 +25,7 @@ export default function AdminBlogsPage() {
   const [posts, setPosts] = useState([]);
   const [form, setForm] = useState(EMPTY_BLOG);
   const [editingId, setEditingId] = useState('');
+  const [seeding, setSeeding] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
 
@@ -80,10 +81,35 @@ export default function AdminBlogsPage() {
     }
   }
 
+  async function handleSeedDefaults() {
+    setSeeding(true);
+    setMsg('');
+    setErr('');
+    try {
+      const res = await apiFetch('/admin/blogs/seed-defaults', { method: 'POST' });
+      setMsg(res.message);
+      await loadPosts();
+    } catch (e2) {
+      setErr(e2.message);
+    } finally {
+      setSeeding(false);
+    }
+  }
+
   return (
     <AdminShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold">Blog Articles ({posts.length})</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">Blog Articles ({posts.length})</h1>
+          <button
+            type="button"
+            disabled={seeding}
+            onClick={handleSeedDefaults}
+            className="qrx-btn-coral-luxe px-4 py-2 rounded-xl text-xs sm:text-sm font-bold disabled:opacity-50 cursor-pointer"
+          >
+            {seeding ? 'Publishing 8 Blogs...' : '+ Add 8 Starter SEO Blogs'}
+          </button>
+        </div>
         {err && <p className="text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded">{err}</p>}
         {msg && <p className="text-sm text-green-700 bg-green-50 border border-green-200 p-3 rounded">{msg}</p>}
 

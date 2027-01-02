@@ -2166,6 +2166,43 @@ router.get('/blogs', async (_req, res, next) => {
   }
 });
 
+router.post('/blogs/seed-defaults', async (req, res, next) => {
+  try {
+    const { BLOG_POSTS } = require('../scripts/seedBlogs');
+    let added = 0;
+    for (const post of BLOG_POSTS) {
+      const exists = await BlogPost.findOne({ slug: post.slug });
+      if (!exists) {
+        await BlogPost.create({
+          ...post,
+          isPublished: true,
+          publishedAt: new Date(),
+        });
+        added += 1;
+      }
+    }
+    const total = await BlogPost.countDocuments();
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'SEED_DEFAULT_BLOGS',
+      targetType: 'BlogPost',
+      targetId: 'defaults',
+      details: { added, total },
+      req,
+    });
+    return res.json({
+      message:
+        added > 0
+          ? `Published ${added} starter SEO blog articles (${total} total).`
+          : `All ${BLOG_POSTS.length} starter articles are already present (${total} total).`,
+      added,
+      total,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 const blogSchema = z.object({
   title: z.string().min(3, 'Title is required').max(120),
   slug: z.string().min(2, 'URL slug is required').max(140),
