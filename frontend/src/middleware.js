@@ -1,6 +1,34 @@
 import { NextResponse } from 'next/server';
 
+function getApiOrigin() {
+  const raw = process.env.NEXT_PUBLIC_API_URL || '';
+  if (!raw) return 'https://qorvexa-internships.onrender.com';
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return 'https://qorvexa-internships.onrender.com';
+  }
+}
+
 function buildCsp(nonce, isProd) {
+  const localDevOrigins = isProd ? '' : ' http://localhost:5000 http://127.0.0.1:5000';
+  const apiOrigin = getApiOrigin();
+  const connectOrigins = new Set([
+    "'self'",
+    'https://qorvexa-internships.onrender.com',
+    'https://api.razorpay.com',
+    'https://lumberjack.razorpay.com',
+    'https://www.google-analytics.com',
+    'https://region1.google-analytics.com',
+  ]);
+  if (apiOrigin && (!isProd || apiOrigin.startsWith('https://'))) {
+    connectOrigins.add(apiOrigin);
+  }
+  if (!isProd) {
+    connectOrigins.add('http://localhost:5000');
+    connectOrigins.add('http://127.0.0.1:5000');
+  }
+
   const directives = [
     "default-src 'self'",
     isProd
@@ -8,9 +36,9 @@ function buildCsp(nonce, isProd) {
       : `script-src 'self' 'nonce-${nonce}' 'unsafe-eval' https://checkout.razorpay.com https://www.googletagmanager.com`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
-    "img-src 'self' data: blob: https: http://localhost:5000 http://127.0.0.1:5000 https://www.google-analytics.com",
+    `img-src 'self' data: blob: https:${localDevOrigins}`,
     "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://api.razorpay.com https://checkout.razorpay.com",
-    "connect-src 'self' https: http://localhost:5000 http://127.0.0.1:5000 https://www.google-analytics.com https://region1.google-analytics.com",
+    `connect-src ${Array.from(connectOrigins).join(' ')}`,
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",
