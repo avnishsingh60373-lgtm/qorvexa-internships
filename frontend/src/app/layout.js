@@ -21,6 +21,8 @@ import Analytics from '../components/Analytics';
 import { API_BASE } from '../lib/api';
 import { clampDescription, clampTitle, getSiteUrl } from '../lib/seo';
 
+export const dynamic = 'force-dynamic';
+
 export const viewport = {
   themeColor: '#0a1526',
   viewportFit: 'cover',
