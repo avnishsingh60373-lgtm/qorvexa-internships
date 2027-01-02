@@ -214,32 +214,89 @@ input:focus, select:focus, textarea:focus {
   0% { transform: scaleX(1); }
   100% { transform: scaleX(0); }
 }
-@keyframes qrxDrawCircle {
-  0% { stroke-dashoffset: 277; opacity: 0.3; }
-  100% { stroke-dashoffset: 0; opacity: 1; }
+/* =========================================================
+   Intro Splash — Reference Bracket-Snap + Letter Reveal
+   ========================================================= */
+@keyframes qrxSnapGroup {
+  0% {
+    transform: translateX(0) rotate(-38deg) scale(1.45);
+    opacity: 0.9;
+  }
+  42% {
+    transform: translateX(0) rotate(0deg) scale(0.96);
+    opacity: 1;
+  }
+  54% {
+    transform: translateX(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  78%, 100% {
+    transform: translateX(-6px) rotate(0deg) scale(1);
+    opacity: 1;
+  }
 }
-@keyframes qrxDrawTail {
-  0% { stroke-dashoffset: 56; opacity: 0; }
-  20% { opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 1; }
+@keyframes qrxSnapCore {
+  0% {
+    transform: scale(2.8);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 0 rgba(240, 90, 64, 0);
+  }
+  38% {
+    transform: scale(1.08);
+    background-color: #f05a40;
+    box-shadow: 0 0 24px 0 rgba(240, 90, 64, 0.35);
+  }
+  52%, 100% {
+    transform: scale(1);
+    background-color: #f05a40;
+    box-shadow: 0 8px 20px -4px rgba(240, 90, 64, 0.45);
+  }
 }
-@keyframes qrxQWordmark {
-  0% { opacity: 0; transform: translateY(8px); letter-spacing: 0.32em; }
-  100% { opacity: 1; transform: translateY(0); letter-spacing: 0.22em; }
+@keyframes qrxBracketTL {
+  0% { transform: translate(-18px, -18px); opacity: 0.85; }
+  45%, 100% { transform: translate(0, 0); opacity: 1; }
 }
-.qrx-draw-circle {
-  stroke-dasharray: 277;
-  stroke-dashoffset: 277;
-  animation: qrxDrawCircle 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@keyframes qrxBracketTR {
+  0% { transform: translate(18px, -18px); opacity: 0.85; }
+  45%, 100% { transform: translate(0, 0); opacity: 1; }
 }
-.qrx-draw-tail {
-  stroke-dasharray: 56;
-  stroke-dashoffset: 56;
-  animation: qrxDrawTail 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards;
+@keyframes qrxBracketBR {
+  0% { transform: translate(18px, 18px); opacity: 0.85; }
+  45%, 100% { transform: translate(0, 0); opacity: 1; }
 }
-.qrx-q-wordmark {
+@keyframes qrxBracketBL {
+  0% { transform: translate(-18px, 18px); opacity: 0.85; }
+  45%, 100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes qrxWordRevealWidth {
+  0%, 48% { max-width: 0px; opacity: 0; margin-left: 0px; }
+  62% { opacity: 1; }
+  88%, 100% { max-width: 240px; opacity: 1; margin-left: 12px; }
+}
+@keyframes qrxLetterIn {
+  0% { opacity: 0; transform: translateX(10px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.qrx-snap-group {
+  animation: qrxSnapGroup 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.qrx-snap-core {
+  animation: qrxSnapCore 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.qrx-br-tl { animation: qrxBracketTL 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.qrx-br-tr { animation: qrxBracketTR 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.qrx-br-br { animation: qrxBracketBR 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.qrx-br-bl { animation: qrxBracketBL 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.qrx-word-reveal {
+  max-width: 0px;
   opacity: 0;
-  animation: qrxQWordmark 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards;
+  overflow: hidden;
+  animation: qrxWordRevealWidth 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.qrx-letter-in {
+  display: inline-block;
+  opacity: 0;
+  animation: qrxLetterIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 /* 16 */
 @keyframes qrxShimmer {
