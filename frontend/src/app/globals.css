@@ -513,9 +513,18 @@ input:focus, select:focus, textarea:focus {
   animation: qrxShimmer 1.3s infinite linear;
 }
 
-/* Hide top bar & sidebar while intro splash animation is playing */
+/* Hide main page completely BEFORE first paint until intro splash finishes */
+html.qrx-splash-active,
+html.qrx-splash-active body {
+  background: #f8fafc !important;
+  overflow: hidden !important;
+}
 html.qrx-splash-active header,
-html.qrx-splash-active aside {
+html.qrx-splash-active main,
+html.qrx-splash-active footer,
+html.qrx-splash-active aside,
+html.qrx-splash-active nav,
+html.qrx-splash-active div[role="dialog"][aria-labelledby="qrx-consent-title"] {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;

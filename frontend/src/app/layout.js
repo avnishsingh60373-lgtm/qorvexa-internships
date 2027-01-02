@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 
@@ -89,9 +90,22 @@ export async function generateMetadata() {
   return meta;
 }
 
-export default function RootLayout({ children }) {
+const SPLASH_BOOT_SCRIPT =
+  "(function(){try{if(location.pathname==='/'&&sessionStorage.getItem('qorvexa_intro_seen')!=='1'){var r=document.documentElement;r.classList.add('qrx-splash-active');setTimeout(function(){r.classList.remove('qrx-splash-active');},3200);}}catch(e){}})();";
+
+export default async function RootLayout({ children }) {
+  const hdrs = await headers();
+  const nonce = hdrs.get('x-nonce') || undefined;
+
   return (
     <html lang="en" className={`${plusJakarta.variable} ${spaceGrotesk.variable}`}>
+      <head>
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: SPLASH_BOOT_SCRIPT }}
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
         <a
           href="#main-content"
