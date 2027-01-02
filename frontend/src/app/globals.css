@@ -68,10 +68,11 @@ input:focus, select:focus, textarea:focus {
    Tidewell-Inspired Midnight Navy + Coral + Fluted Glass
    ========================================================= */
 .qrx-tidewell-hero {
-  background:
-    radial-gradient(ellipse 68% 65% at 62% 58%, rgba(240, 90, 64, 0.88) 0%, rgba(217, 78, 56, 0.45) 36%, rgba(16, 36, 61, 0.15) 68%, transparent 100%),
-    radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 48%),
-    linear-gradient(135deg, #07101f 0%, #0e2038 52%, #152b47 100%);
+  background-color: #07101f;
+  background-image:
+    radial-gradient(ellipse 68% 65% at 62% 58%, rgba(240, 90, 64, 0.88), rgba(217, 78, 56, 0.45) 36%, rgba(16, 36, 61, 0.15) 68%, transparent 100%),
+    radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.16), transparent 48%),
+    linear-gradient(135deg, #07101f, #0e2038 52%, #152b47);
 }
 
 .qrx-fluted-glass {
@@ -237,19 +238,39 @@ input:focus, select:focus, textarea:focus {
 }
 @keyframes qrxSnapCore {
   0% {
-    transform: scale(2.8);
+    transform: scale(2.6);
     background-color: #ffffff;
+    opacity: 0.95;
     box-shadow: 0 0 0 0 rgba(240, 90, 64, 0);
   }
-  38% {
-    transform: scale(1.08);
+  40% {
+    transform: scale(0.95);
     background-color: #f05a40;
-    box-shadow: 0 0 24px 0 rgba(240, 90, 64, 0.35);
+    opacity: 1;
+    box-shadow: 0 0 22px 0 rgba(240, 90, 64, 0.42);
   }
-  52%, 100% {
-    transform: scale(1);
+  62% {
+    transform: scale(0.45);
     background-color: #f05a40;
-    box-shadow: 0 8px 20px -4px rgba(240, 90, 64, 0.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0);
+    background-color: #f05a40;
+    opacity: 0;
+  }
+}
+@keyframes qrxQTailDraw {
+  0%, 34% {
+    stroke-dashoffset: 32;
+    opacity: 0;
+  }
+  42% {
+    opacity: 1;
+  }
+  68%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 @keyframes qrxBracketTL {
@@ -271,32 +292,37 @@ input:focus, select:focus, textarea:focus {
 @keyframes qrxWordRevealWidth {
   0%, 48% { max-width: 0px; opacity: 0; margin-left: 0px; }
   62% { opacity: 1; }
-  88%, 100% { max-width: 240px; opacity: 1; margin-left: 12px; }
+  88%, 100% { max-width: 240px; opacity: 1; margin-left: 2px; }
 }
 @keyframes qrxLetterIn {
   0% { opacity: 0; transform: translateX(10px); }
   100% { opacity: 1; transform: translateX(0); }
 }
 .qrx-snap-group {
-  animation: qrxSnapGroup 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: qrxSnapGroup 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .qrx-snap-core {
   animation: qrxSnapCore 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.qrx-br-tl { animation: qrxBracketTL 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.qrx-br-tr { animation: qrxBracketTR 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.qrx-br-br { animation: qrxBracketBR 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.qrx-br-bl { animation: qrxBracketBL 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.qrx-q-tail-snap {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: qrxQTailDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.qrx-br-tl { animation: qrxBracketTL 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.qrx-br-tr { animation: qrxBracketTR 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.qrx-br-br { animation: qrxBracketBR 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.qrx-br-bl { animation: qrxBracketBL 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .qrx-word-reveal {
   max-width: 0px;
   opacity: 0;
   overflow: hidden;
-  animation: qrxWordRevealWidth 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: qrxWordRevealWidth 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .qrx-letter-in {
   display: inline-block;
   opacity: 0;
-  animation: qrxLetterIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: qrxLetterIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 /* 16 */
 @keyframes qrxShimmer {
@@ -569,10 +595,11 @@ html.qrx-splash-active aside {
 }
 
 .qrx-auth-panel {
-  background:
-    radial-gradient(ellipse 80% 70% at 85% 20%, rgba(240, 90, 64, 0.52) 0%, transparent 60%),
-    radial-gradient(ellipse 70% 60% at 15% 85%, rgba(56, 189, 248, 0.32) 0%, transparent 60%),
-    linear-gradient(145deg, #07101f 0%, #0e2038 52%, #132944 100%);
+  background-color: #07101f;
+  background-image:
+    radial-gradient(ellipse 80% 70% at 85% 20%, rgba(240, 90, 64, 0.52), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 15% 85%, rgba(56, 189, 248, 0.32), transparent 60%),
+    linear-gradient(145deg, #07101f, #0e2038 52%, #132944);
 }
 
 /* =========================================================

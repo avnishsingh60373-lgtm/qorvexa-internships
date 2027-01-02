@@ -89,7 +89,7 @@ export default async function HomePage() {
       <IntroSplash />
 
       {/* Tidewell-Inspired Midnight Navy + Coral + Fluted Glass Hero */}
-      <section className="relative overflow-hidden text-white rounded-2xl sm:rounded-3xl p-4 sm:p-10 md:p-12 shadow-2xl border border-white/15 qrx-tidewell-hero qrx-fade-up">
+      <section className="relative overflow-hidden bg-[#0a1526] text-white rounded-2xl sm:rounded-3xl p-4 sm:p-10 md:p-12 shadow-2xl border border-white/15 qrx-tidewell-hero qrx-fade-up">
         {/* Fluted Vertical Glass Texture */}
         <div className="pointer-events-none absolute inset-0 qrx-fluted-glass qrx-fluted-animate opacity-85" />
         {/* Animated Ambient Aura Orbs (desktop/tablet only for mobile GPU smoothness) */}
