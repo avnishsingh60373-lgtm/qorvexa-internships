@@ -34,7 +34,7 @@ export async function generateMetadata() {
 
 async function getInitialData() {
   try {
-    const [internshipsRes, settingsRes] = await Promise.all([
+    const [internshipsRes, settingsRes, testimonialsRes] = await Promise.all([
       fetch(`${API_BASE}/public/internships?limit=6`, {
         next: { revalidate: 60 },
         signal: AbortSignal.timeout(3500),
@@ -43,22 +43,35 @@ async function getInitialData() {
         next: { revalidate: 300 },
         signal: AbortSignal.timeout(1500),
       }),
+      fetch(`${API_BASE}/public/testimonials`, {
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(1500),
+      }).catch(() => null),
     ]);
     const internshipsData = internshipsRes.ok
       ? await internshipsRes.json()
       : { internships: [], total: 0, categories: [] };
     const settingsData = settingsRes.ok ? await settingsRes.json() : { feeInr: 59 };
-    return { internshipsData, settingsData };
+    const testimonialsData =
+      testimonialsRes && testimonialsRes.ok ? await testimonialsRes.json() : { testimonials: [] };
+    return {
+      internshipsData,
+      settingsData,
+      testimonials: Array.isArray(testimonialsData.testimonials)
+        ? testimonialsData.testimonials
+        : [],
+    };
   } catch {
     return {
       internshipsData: { internships: [], total: 0, categories: [] },
       settingsData: { feeInr: 59 },
+      testimonials: [],
     };
   }
 }
 
 export default async function HomePage() {
-  const { internshipsData, settingsData } = await getInitialData();
+  const { internshipsData, settingsData, testimonials } = await getInitialData();
   const siteUrl = getSiteUrl();
 
   const orgJsonLd = {
@@ -375,6 +388,76 @@ export default async function HomePage() {
                   </Link>
                 </div>
               </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Real Student Testimonials & Case Studies (hidden until real entries exist) */}
+      {testimonials.length > 0 && (
+        <section className="space-y-3 sm:space-y-5">
+          <div>
+            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#c93f26]">
+              Verified Student Outcomes
+            </p>
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0a1526]">
+              Real Student Stories &amp; Case Studies
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {testimonials.map((t) => (
+              <article
+                key={t._id}
+                className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3 qrx-card-interactive"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-amber-500 text-xs tracking-wider">
+                      <span className="sr-only">{t.rating || 5} out of 5 stars</span>
+                      <span aria-hidden="true">{'★'.repeat(Math.max(1, Math.min(5, t.rating || 5)))}</span>
+                    </span>
+                    <span className="text-[10px] font-bold bg-orange-50 text-[#c93f26] border border-orange-200 px-2 py-0.5 rounded-full truncate">
+                      {t.trackTitle}
+                    </span>
+                  </div>
+                  <blockquote className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    &ldquo;{t.quote}&rdquo;
+                  </blockquote>
+                  {t.caseStudySummary && (
+                    <p className="text-[11px] sm:text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5 leading-relaxed">
+                      <strong className="text-[#0a1526]">Case Study:</strong> {t.caseStudySummary}
+                    </p>
+                  )}
+                </div>
+                <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-extrabold text-[#0a1526] truncate">{t.studentName}</p>
+                    {t.roleOrCollege && (
+                      <p className="text-[11px] text-slate-600 truncate">{t.roleOrCollege}</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 text-[11px] font-semibold">
+                    {t.projectUrl && (
+                      <a
+                        href={t.projectUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#0e7490] hover:underline"
+                      >
+                        Project ↗
+                      </a>
+                    )}
+                    {t.certificateCode && (
+                      <Link
+                        href={`/verify?code=${encodeURIComponent(t.certificateCode)}`}
+                        className="text-[#c93f26] hover:underline"
+                      >
+                        Verify Cert
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
         </section>

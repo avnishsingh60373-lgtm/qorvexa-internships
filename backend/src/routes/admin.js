@@ -20,6 +20,7 @@ const Notification = require('../models/Notification');
 const AuditLog = require('../models/AuditLog');
 const EmailLog = require('../models/EmailLog');
 const BlogPost = require('../models/BlogPost');
+const Testimonial = require('../models/Testimonial');
 const ContactMessage = require('../models/ContactMessage');
 const { verifyAdmin, requireMainAdmin, isAllowedAdminRole, timingSafeEqualStr } = require('../middleware/auth');
 const { adminLoginLimiter, otpLimiter } = require('../middleware/rateLimit');
@@ -2281,6 +2282,307 @@ router.delete('/blogs/:id', async (req, res, next) => {
       req,
     });
     return res.json({ message: 'Blog post deleted.' });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// --- MAIN ADMIN PASSWORD CHANGE (Current Password + Email OTP) ---
+const requestPasswordOtpSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required').max(128),
+});
+
+const confirmPasswordChangeSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required').max(128),
+  otp: z.string().regex(/^\d{6}$/, 'Enter the 6-digit OTP sent to your admin email'),
+  newPassword: z.string().min(8, 'New password must be at least 8 characters').max(128),
+});
+
+router.post(
+  '/password/request-otp',
+  requireMainAdmin,
+  otpLimiter,
+  validateBody(requestPasswordOtpSchema),
+  async (req, res, next) => {
+    try {
+      const mainAdmin = await Admin.findOne({ role: 'main' });
+      if (!mainAdmin) {
+        return res.status(404).json({ error: 'Main Admin account not found.' });
+      }
+      const matches = await bcrypt.compare(
+        req.validatedBody.currentPassword,
+        mainAdmin.passwordHash
+      );
+      if (!matches) {
+        return res.status(400).json({ error: 'Current password is incorrect.' });
+      }
+      const targetEmail = String(mainAdmin.email || env.adminEmail || '').trim().toLowerCase();
+      if (!targetEmail) {
+        return res.status(400).json({
+          error: 'No Main Admin email is configured to receive the verification OTP.',
+        });
+      }
+
+      const otp = generateAdminOtp();
+      const otpHash = hashOtp(otp);
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+      await Admin.updateOne(
+        { _id: mainAdmin._id },
+        {
+          $set: {
+            otpCodeHash: otpHash,
+            otpExpiresAt: expiresAt,
+            otpAttempts: 0,
+          },
+        }
+      );
+
+      const emailResult = await sendEmail({
+        to: targetEmail,
+        variant: 'admin',
+        subject: 'Qorvexa Admin Password Change OTP',
+        html: renderEmailTemplate({
+          variant: 'admin',
+          badge: 'Password Security',
+          title: 'Confirm admin password change',
+          greeting: `Hi ${mainAdmin.name || 'Main Admin'},`,
+          intro:
+            'Use the 6-digit verification code below to confirm changing your Qorvexa Main Admin password. This code expires in <strong>10 minutes</strong>.',
+          otp,
+          note: 'If you did not request this password change, ignore this email and secure your account.',
+        }),
+      });
+
+      if (!emailResult || emailResult.sent === false || emailResult.failed) {
+        return res.status(502).json({
+          error: 'Could not send OTP email right now. Please check your email transport settings and try again.',
+        });
+      }
+
+      await logAudit({
+        actorType: 'admin',
+        actorId: req.admin.userId,
+        action: 'ADMIN_PASSWORD_OTP_REQUESTED',
+        targetType: 'Admin',
+        targetId: mainAdmin._id,
+        details: { emailMasked: maskEmail(targetEmail) },
+        req,
+      });
+
+      return res.json({
+        message: `A 6-digit OTP has been sent to ${maskEmail(targetEmail)}.`,
+        emailMasked: maskEmail(targetEmail),
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+router.post(
+  '/password/confirm',
+  requireMainAdmin,
+  otpLimiter,
+  validateBody(confirmPasswordChangeSchema),
+  async (req, res, next) => {
+    try {
+      const { currentPassword, otp, newPassword } = req.validatedBody;
+      const mainAdmin = await Admin.findOne({ role: 'main' });
+      if (!mainAdmin) {
+        return res.status(404).json({ error: 'Main Admin account not found.' });
+      }
+      if (newPassword === currentPassword) {
+        return res.status(400).json({ error: 'New password must be different from your current password.' });
+      }
+      const matches = await bcrypt.compare(currentPassword, mainAdmin.passwordHash);
+      if (!matches) {
+        return res.status(400).json({ error: 'Current password is incorrect.' });
+      }
+
+      if (!mainAdmin.otpCodeHash || !mainAdmin.otpExpiresAt || mainAdmin.otpExpiresAt.getTime() < Date.now()) {
+        return res.status(400).json({ error: 'OTP has expired. Please request a new OTP.' });
+      }
+      if ((mainAdmin.otpAttempts || 0) >= 5) {
+        await Admin.updateOne({ _id: mainAdmin._id }, { $set: { otpCodeHash: null, otpExpiresAt: null } });
+        return res.status(429).json({ error: 'Too many invalid OTP attempts. Request a new code.' });
+      }
+
+      const otpHash = hashOtp(otp);
+      if (!timingSafeEqualStr(otpHash, mainAdmin.otpCodeHash)) {
+        const bumped = await Admin.findByIdAndUpdate(
+          mainAdmin._id,
+          { $inc: { otpAttempts: 1 } },
+          { new: true }
+        );
+        const attempts = bumped ? bumped.otpAttempts || 0 : (mainAdmin.otpAttempts || 0) + 1;
+        if (attempts >= 5) {
+          await Admin.updateOne({ _id: mainAdmin._id }, { $set: { otpCodeHash: null, otpExpiresAt: null } });
+          return res.status(429).json({ error: 'OTP locked after 5 failed attempts. Request a new code.' });
+        }
+        return res.status(400).json({ error: `Invalid OTP code. (${Math.max(0, 5 - attempts)} attempt(s) left)` });
+      }
+
+      const newHash = await bcrypt.hash(newPassword, 12);
+      const updated = await Admin.findOneAndUpdate(
+        {
+          _id: mainAdmin._id,
+          otpCodeHash: otpHash,
+          otpExpiresAt: { $gt: new Date() },
+        },
+        {
+          $set: {
+            passwordHash: newHash,
+            otpCodeHash: null,
+            otpExpiresAt: null,
+            otpAttempts: 0,
+            failedLoginAttempts: 0,
+            lockUntil: null,
+          },
+          $inc: { tokenVersion: 1, coAdminTokenVersion: 1 },
+        },
+        { new: true }
+      );
+
+      if (!updated) {
+        return res.status(400).json({ error: 'OTP has already been used or expired.' });
+      }
+
+      // Keep current Main Admin signed in with the new tokenVersion while revoking all other sessions
+      setAdminCookie(
+        res,
+        updated._id.toString(),
+        updated.tokenVersion || 0,
+        'main',
+        updated.email || ''
+      );
+
+      await logAudit({
+        actorType: 'admin',
+        actorId: req.admin.userId,
+        action: 'ADMIN_PASSWORD_CHANGED',
+        targetType: 'Admin',
+        targetId: updated._id,
+        details: { revokedOtherSessions: true },
+        req,
+      });
+
+      const notifyEmail = String(updated.email || env.adminEmail || '').trim().toLowerCase();
+      if (notifyEmail) {
+        sendEmail({
+          to: notifyEmail,
+          variant: 'admin',
+          subject: 'Security Notice: Qorvexa Admin Password Changed',
+          html: renderEmailTemplate({
+            variant: 'admin',
+            badge: 'Security Notice',
+            title: 'Your admin password was updated',
+            greeting: `Hi ${updated.name || 'Main Admin'},`,
+            intro:
+              'Your Qorvexa Main Admin password was successfully changed and all other active admin & co-admin sessions were signed out.',
+            note: 'If you did not make this change, reset your password via server seed immediately.',
+          }),
+        }).catch(() => {});
+      }
+
+      return res.json({
+        message: 'Admin password updated! All other admin sessions have been signed out.',
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+// --- REAL STUDENT TESTIMONIALS & CASE STUDIES ---
+function isSafeHttpUrl(raw) {
+  if (!raw) return true;
+  try {
+    const parsed = new URL(String(raw).trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+const testimonialSchema = z.object({
+  studentName: z.string().min(2, 'Student name is required').max(80),
+  roleOrCollege: z.string().max(100).optional().default(''),
+  trackTitle: z.string().min(2, 'Internship track is required').max(120),
+  quote: z.string().min(10, 'Quote must be at least 10 characters').max(450),
+  caseStudySummary: z.string().max(360).optional().default(''),
+  projectUrl: z
+    .string()
+    .max(300)
+    .optional()
+    .default('')
+    .refine(isSafeHttpUrl, 'Project URL must start with https:// or http://'),
+  certificateCode: z.string().max(40).optional().default(''),
+  rating: z.coerce.number().int().min(1).max(5).default(5),
+  displayOrder: z.coerce.number().int().min(0).max(999).default(0),
+  isPublished: z.boolean().default(true),
+});
+
+router.get('/testimonials', async (_req, res, next) => {
+  try {
+    const testimonials = await Testimonial.find().sort({ displayOrder: 1, createdAt: -1 }).lean();
+    return res.json({ testimonials });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/testimonials', validateBody(testimonialSchema), async (req, res, next) => {
+  try {
+    const doc = await Testimonial.create(req.validatedBody);
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'CREATE_TESTIMONIAL',
+      targetType: 'Testimonial',
+      targetId: doc._id,
+      details: { studentName: doc.studentName, trackTitle: doc.trackTitle },
+      req,
+    });
+    return res.status(201).json({ message: 'Testimonial saved.', testimonial: doc });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.put('/testimonials/:id', validateBody(testimonialSchema), async (req, res, next) => {
+  try {
+    const doc = await Testimonial.findByIdAndUpdate(req.params.id, req.validatedBody, {
+      new: true,
+      runValidators: true,
+    });
+    if (!doc) return res.status(404).json({ error: 'Testimonial not found.' });
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'UPDATE_TESTIMONIAL',
+      targetType: 'Testimonial',
+      targetId: doc._id,
+      details: { studentName: doc.studentName, isPublished: doc.isPublished },
+      req,
+    });
+    return res.json({ message: 'Testimonial updated.', testimonial: doc });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/testimonials/:id', async (req, res, next) => {
+  try {
+    const doc = await Testimonial.findByIdAndDelete(req.params.id);
+    if (!doc) return res.status(404).json({ error: 'Testimonial not found.' });
+    await logAudit({
+      actorId: req.admin.userId,
+      action: 'DELETE_TESTIMONIAL',
+      targetType: 'Testimonial',
+      targetId: doc._id,
+      details: { studentName: doc.studentName },
+      req,
+    });
+    return res.json({ message: 'Testimonial deleted.' });
   } catch (err) {
     return next(err);
   }

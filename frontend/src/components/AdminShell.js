@@ -30,6 +30,7 @@ const ADMIN_GROUPS = [
       { href: '/admin/internships', label: 'Internships', icon: 'M4 7h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm4-3h8v3H8V4Z' },
       { href: '/admin/discounts', label: 'Festival Discounts', icon: 'M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82ZM7 7h.01' },
       { href: '/admin/blogs', label: 'Blog Posts', icon: 'M4 5h16M4 10h16M4 15h10M4 20h7' },
+      { href: '/admin/testimonials', label: 'Testimonials', icon: 'M7 8h10M7 12h6m-7 8 4-4h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z' },
       { href: '/admin/poster', label: 'QR Poster', icon: 'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 4h2m2-4h2v6h-6v-2' },
     ],
   },

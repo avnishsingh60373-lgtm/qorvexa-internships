@@ -7,6 +7,7 @@ const ContactMessage = require('../models/ContactMessage');
 const User = require('../models/User');
 const Enrollment = require('../models/Enrollment');
 const BlogPost = require('../models/BlogPost');
+const Testimonial = require('../models/Testimonial');
 const { sanitizePublicSettings } = require('../utils/sanitize');
 const { INDIAN_UNIVERSITIES } = require('../data/indianUniversities');
 const {
@@ -103,6 +104,18 @@ router.get('/blogs/:slug', async (req, res, next) => {
       return res.status(404).json({ error: 'Blog post not found.' });
     }
     return res.json({ post });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/testimonials', async (_req, res, next) => {
+  try {
+    const testimonials = await Testimonial.find({ isPublished: true })
+      .sort({ displayOrder: 1, createdAt: -1 })
+      .limit(12)
+      .lean();
+    return res.json({ testimonials });
   } catch (err) {
     return next(err);
   }

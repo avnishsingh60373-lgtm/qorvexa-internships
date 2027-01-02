@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AdminShell from '../../../components/AdminShell';
 import { UploadIndicator } from '../../../components/MotionPrimitives';
 import { apiFetch, API_BASE, UPLOADS_BASE } from '../../../lib/api';
@@ -38,6 +38,74 @@ export default function AdminSettingsPage() {
   const [team, setTeam] = useState(null);
   const [coAdminForm, setCoAdminForm] = useState({ name: '', email: '' });
   const [teamBusy, setTeamBusy] = useState(false);
+  const [pwForm, setPwForm] = useState({
+    currentPassword: '',
+    otp: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [pwOtpSent, setPwOtpSent] = useState(false);
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwMsg, setPwMsg] = useState('');
+  const [pwErr, setPwErr] = useState('');
+  const pwOtpRef = useRef(null);
+
+  useEffect(() => {
+    if (pwOtpSent) {
+      pwOtpRef.current?.focus();
+    }
+  }, [pwOtpSent]);
+
+  async function handleRequestPasswordOtp(e) {
+    e.preventDefault();
+    setPwBusy(true);
+    setPwMsg('');
+    setPwErr('');
+    try {
+      const res = await apiFetch('/admin/password/request-otp', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword: pwForm.currentPassword }),
+      });
+      setPwOtpSent(true);
+      setPwMsg(res.message || 'Verification OTP sent to your Main Admin email.');
+    } catch (error) {
+      setPwErr(error.message);
+    } finally {
+      setPwBusy(false);
+    }
+  }
+
+  async function handleConfirmPasswordChange(e) {
+    e.preventDefault();
+    setPwMsg('');
+    setPwErr('');
+    if (pwForm.newPassword.length < 8) {
+      setPwErr('New password must be at least 8 characters.');
+      return;
+    }
+    if (pwForm.newPassword !== pwForm.confirmPassword) {
+      setPwErr('New password and confirm password do not match.');
+      return;
+    }
+    setPwBusy(true);
+    try {
+      const res = await apiFetch('/admin/password/confirm', {
+        method: 'POST',
+        body: JSON.stringify({
+          currentPassword: pwForm.currentPassword,
+          otp: pwForm.otp.trim(),
+          newPassword: pwForm.newPassword,
+        }),
+      });
+      setPwMsg(res.message || 'Admin password updated successfully.');
+      setPwForm({ currentPassword: '', otp: '', newPassword: '', confirmPassword: '' });
+      setPwOtpSent(false);
+    } catch (error) {
+      setPwErr(error.message);
+    } finally {
+      setPwBusy(false);
+    }
+  }
 
   async function loadTeam() {
     try {
@@ -590,6 +658,133 @@ export default function AdminSettingsPage() {
             {uploadingSig && <UploadIndicator label="Uploading signature..." />}
           </form>
         </div>
+
+        {/* Main Admin Password Change (Current Password + Email OTP) */}
+        {team?.currentRole === 'main' && (
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+            <div>
+              <h2 className="font-bold text-[#0a1526] text-base">
+                Change Main Admin Password (2FA OTP)
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Requires your current password and a 6-digit OTP sent to your Main Admin Gmail.
+                All other active admin &amp; co-admin sessions are automatically signed out.
+              </p>
+            </div>
+
+            {pwMsg && (
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 py-2 text-xs font-semibold">
+                {pwMsg}
+              </div>
+            )}
+            {pwErr && (
+              <div className="rounded-xl bg-red-50 border border-red-200 text-red-800 px-3.5 py-2 text-xs font-semibold">
+                {pwErr}
+              </div>
+            )}
+
+            {!pwOtpSent ? (
+              <form onSubmit={handleRequestPasswordOtp} className="space-y-3 max-w-md text-sm">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Current Admin Password
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={pwForm.currentPassword}
+                    onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                    placeholder="Enter current password"
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={pwBusy || !pwForm.currentPassword}
+                  className="bg-[#0a1526] hover:bg-[#152b47] text-white px-4 py-2 rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer"
+                >
+                  {pwBusy ? 'Sending OTP...' : 'Send 6-Digit OTP to Admin Gmail'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleConfirmPasswordChange} className="space-y-3 max-w-md text-sm">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    6-Digit Email OTP
+                  </label>
+                  <input
+                    ref={pwOtpRef}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    required
+                    maxLength={6}
+                    pattern="\d{6}"
+                    value={pwForm.otp}
+                    onChange={(e) =>
+                      setPwForm({ ...pwForm, otp: e.target.value.replace(/\D/g, '').slice(0, 6) })
+                    }
+                    placeholder="123456"
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2 font-mono tracking-widest text-center text-base font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    New Password (min 8 characters)
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={pwForm.newPassword}
+                    onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                    placeholder="Enter strong new password"
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Confirm New Password
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    value={pwForm.confirmPassword}
+                    onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })}
+                    placeholder="Re-enter new password"
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="submit"
+                    disabled={pwBusy}
+                    className="qrx-btn-coral-luxe px-5 py-2 rounded-xl text-xs font-bold disabled:opacity-50 cursor-pointer"
+                  >
+                    {pwBusy ? 'Updating Password...' : 'Update Admin Password'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pwBusy}
+                    onClick={() => {
+                      setPwOtpSent(false);
+                      setPwForm({ ...pwForm, otp: '', newPassword: '', confirmPassword: '' });
+                      setPwMsg('');
+                      setPwErr('');
+                    }}
+                    className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        )}
       </div>
     </AdminShell>
   );

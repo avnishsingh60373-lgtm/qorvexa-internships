@@ -59,7 +59,7 @@ export default async function OpenGraphImage() {
         />
 
         {/* Brand Row */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <div
               style={{
@@ -103,7 +103,7 @@ export default async function OpenGraphImage() {
         </div>
 
         {/* Hero Headline */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 980, zIndex: 1 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 980 }}>
           <div
             style={{
               fontSize: 64,
@@ -121,7 +121,7 @@ export default async function OpenGraphImage() {
         </div>
 
         {/* Bottom Feature Pills */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', zIndex: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
           {['200+ Tech Tracks', '100% Free Enrollment', 'Hindi & English Guides', 'QR-Verified PDF'].map(
             (label) => (
               <div
