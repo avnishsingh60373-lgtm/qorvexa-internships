@@ -83,27 +83,20 @@ export default function IntroSplash() {
         Skip
       </button>
 
-      {/* Clean Centered Q Logo Loader */}
-      <div className="flex flex-col items-center gap-5 qrx-scale-pop">
-        <div className="relative flex items-center justify-center w-28 h-28">
-          {/* Outer faint track */}
+      {/* Pure Animated Q Logo (No outer ring or spinner) */}
+      <div className="flex flex-col items-center gap-4">
+        <div className="relative overflow-hidden inline-flex items-center justify-center w-20 h-20 rounded-[22px] bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-[44px] font-black shadow-[0_18px_48px_-8px_rgba(240,90,64,0.65)] qrx-logo-pop">
           <span
             aria-hidden="true"
-            className="absolute inset-0 rounded-full border-[3px] border-white/10"
+            className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-transparent via-white/45 to-transparent qrx-logo-sheen"
           />
-          {/* Smooth spinning arc */}
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full border-[3px] border-transparent border-t-[#ff6b4a] border-r-[#e11d48] animate-spin"
-            style={{ animationDuration: '0.95s' }}
-          />
-          {/* Crisp Q logo tile */}
-          <span className="inline-flex items-center justify-center w-[72px] h-[72px] rounded-2xl bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-4xl font-black shadow-[0_12px_36px_-6px_rgba(240,90,64,0.6)]">
-            Q
-          </span>
+          <span className="relative leading-none">Q</span>
         </div>
 
-        <span className="text-lg font-extrabold tracking-[0.18em] uppercase text-white/95">
+        <span
+          className="text-base font-extrabold tracking-[0.22em] uppercase text-white/95 qrx-fade-in"
+          style={{ animationDelay: '0.28s' }}
+        >
           Qorvexa
         </span>
       </div>
