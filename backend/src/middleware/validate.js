@@ -49,7 +49,9 @@ function validateBody(schema) {
 
 function validateGitHubRepoUrl(rawUrl) {
   try {
-    const parsed = new URL(rawUrl.trim());
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed || /[<>"'\s]/.test(trimmed)) return null;
+    const parsed = new URL(trimmed);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
     if (parsed.hostname.toLowerCase() !== 'github.com' && parsed.hostname.toLowerCase() !== 'www.github.com') {
       return null;
