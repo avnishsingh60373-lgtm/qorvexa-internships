@@ -27,6 +27,8 @@ export default function AdminSettingsPage() {
   const [razorpayKeysConfigured, setRazorpayKeysConfigured] = useState(false);
   const [upiQrPath, setUpiQrPath] = useState('');
   const [signaturePath, setSignaturePath] = useState('');
+  const [sigPreviewVersion, setSigPreviewVersion] = useState(0);
+  const [sigPreviewUrl, setSigPreviewUrl] = useState('');
   const [qrFile, setQrFile] = useState(null);
   const [sigFile, setSigFile] = useState(null);
   const [uploadingQr, setUploadingQr] = useState(false);
@@ -82,6 +84,25 @@ export default function AdminSettingsPage() {
     loadSettings();
     loadTeam();
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl = '';
+    fetch(`${API_BASE}/admin/settings/signature-preview?v=${sigPreviewVersion}`, {
+      credentials: 'include',
+    })
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (!active || !blob) return;
+        objectUrl = URL.createObjectURL(blob);
+        setSigPreviewUrl(objectUrl);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [sigPreviewVersion]);
 
   async function handleCreateCoAdmin(e) {
     e.preventDefault();
@@ -165,6 +186,7 @@ export default function AdminSettingsPage() {
       fd.append('signature', sigFile);
       const res = await apiFetch('/admin/settings/upload-signature', { method: 'POST', body: fd });
       setSignaturePath(res.signaturePath);
+      setSigPreviewVersion((v) => v + 1);
       setSigFile(null);
       setMsg(res.message);
     } catch (e2) {
@@ -534,13 +556,14 @@ export default function AdminSettingsPage() {
             <p className="text-xs text-slate-600">
               Your scanned signature is stored permanently and always appears on certificates &amp; offer letters. Upload a new PNG/JPG/WebP anytime to replace it.
             </p>
-            {signaturePath && (
+            {sigPreviewUrl ? (
               <img
-                src={`${UPLOADS_BASE}/uploads/${signaturePath}`}
+                src={sigPreviewUrl}
                 alt="Authorized Admin Signature"
-                loading="lazy"
-                className="w-44 h-20 object-contain border border-slate-200 rounded p-1"
+                className="w-44 h-20 object-contain bg-white border border-slate-200 rounded p-1"
               />
+            ) : (
+              <p className="text-xs text-slate-500">Loading signature preview...</p>
             )}
             <input
               type="file"

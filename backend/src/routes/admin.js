@@ -1,4 +1,6 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -23,7 +25,7 @@ const { verifyAdmin, requireMainAdmin, isAllowedAdminRole, timingSafeEqualStr } 
 const { adminLoginLimiter, otpLimiter } = require('../middleware/rateLimit');
 const { validateBody, extractYouTubeVideoId, githubBreaker } = require('../middleware/validate');
 const { getLatencyMetrics } = require('../middleware/observability');
-const { uploadImage, uploadCsv, verifyImageMagicBytes } = require('../middleware/upload');
+const { uploadImage, uploadCsv, verifyImageMagicBytes, uploadsDir } = require('../middleware/upload');
 const { issueCertificate } = require('../services/certificate');
 const { generateCertificatePdfBuffer } = require('../services/pdf');
 const { sendEmail, escapeHtml, renderEmailTemplate } = require('../services/email');
@@ -2072,6 +2074,25 @@ router.post('/settings/upload-qr', uploadImage.single('qr'), verifyImageMagicByt
       upiQrPath: s.upiQrPath,
       upiQrUrl: `/uploads/${s.upiQrPath}`,
     });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.get('/settings/signature-preview', async (_req, res, next) => {
+  try {
+    const s = await Settings.getGlobal();
+    const candidates = [
+      s?.signaturePath ? path.join(uploadsDir, path.basename(s.signaturePath)) : '',
+      path.join(uploadsDir, 'admin-signature-scanned.png'),
+      path.resolve(__dirname, '../../assets/admin-signature-scanned.png'),
+    ].filter(Boolean);
+    const sigFile = candidates.find((p) => fs.existsSync(p));
+    if (!sigFile) {
+      return res.status(404).json({ error: 'No signature image available.' });
+    }
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.sendFile(sigFile);
   } catch (err) {
     return next(err);
   }
