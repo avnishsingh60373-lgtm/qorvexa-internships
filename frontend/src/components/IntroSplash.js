@@ -83,20 +83,46 @@ export default function IntroSplash() {
         Skip
       </button>
 
-      {/* Pure Animated Q Logo (No outer ring or spinner) */}
+      {/* Pure Self-Drawing Letter Q Animation (No box, no ring, no loader) */}
       <div className="flex flex-col items-center gap-4">
-        <div className="relative overflow-hidden inline-flex items-center justify-center w-20 h-20 rounded-[22px] bg-gradient-to-br from-[#ff6b4a] via-[#f05a40] to-[#e11d48] text-white text-[44px] font-black shadow-[0_18px_48px_-8px_rgba(240,90,64,0.65)] qrx-logo-pop">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-transparent via-white/45 to-transparent qrx-logo-sheen"
-          />
-          <span className="relative leading-none">Q</span>
-        </div>
-
-        <span
-          className="text-base font-extrabold tracking-[0.22em] uppercase text-white/95 qrx-fade-in"
-          style={{ animationDelay: '0.28s' }}
+        <svg
+          width="112"
+          height="112"
+          viewBox="0 0 120 120"
+          fill="none"
+          aria-label="Qorvexa"
+          className="overflow-visible"
         >
+          <defs>
+            <linearGradient id="qrxStrokeGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#ff6b4a" />
+              <stop offset="55%" stopColor="#f05a40" />
+              <stop offset="100%" stopColor="#e11d48" />
+            </linearGradient>
+          </defs>
+          <circle
+            cx="56"
+            cy="56"
+            r="44"
+            stroke="url(#qrxStrokeGrad)"
+            strokeWidth="12"
+            strokeLinecap="round"
+            transform="rotate(-90 56 56)"
+            className="qrx-draw-circle"
+          />
+          <line
+            x1="72"
+            y1="72"
+            x2="106"
+            y2="106"
+            stroke="url(#qrxStrokeGrad)"
+            strokeWidth="12"
+            strokeLinecap="round"
+            className="qrx-draw-tail"
+          />
+        </svg>
+
+        <span className="text-sm sm:text-base font-extrabold uppercase text-white/95 qrx-q-wordmark">
           Qorvexa
         </span>
       </div>
