@@ -330,12 +330,21 @@ export default function Navbar() {
 
       {/* Persistent Left Corner Sidebar */}
       {menuOpen && (
-        <aside
-          ref={sidebarRef}
-          onMouseEnter={handleHoverOpen}
-          onMouseLeave={handleHoverLeave}
-          className="fixed top-16 left-0 bottom-0 w-72 bg-white/70 backdrop-blur-xl border-r border-slate-200/80 text-[#0a1526] shadow-2xl p-4 flex flex-col justify-between z-50 overflow-y-auto overscroll-contain qrx-slide-left"
-        >
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => {
+              pinnedOpenRef.current = false;
+              updateMenuOpen(false);
+            }}
+            className="fixed top-16 left-0 right-0 bottom-0 bg-slate-900/15 backdrop-blur-[2px] z-40"
+          />
+          <aside
+            ref={sidebarRef}
+            onMouseEnter={handleHoverOpen}
+            onMouseLeave={handleHoverLeave}
+            className="fixed top-16 left-0 bottom-0 w-72 bg-white/80 backdrop-blur-xl border-r border-slate-200/80 text-[#0a1526] shadow-2xl p-4 flex flex-col justify-between z-50 overflow-y-auto overscroll-contain qrx-slide-left"
+          >
           <div className="space-y-4">
             {/* Sidebar User Card */}
             <div className="rounded-2xl bg-white/85 backdrop-blur-md p-3.5 flex items-center gap-3 shadow-sm">
@@ -427,7 +436,8 @@ export default function Navbar() {
               </>
             )}
           </div>
-        </aside>
+          </aside>
+        </>
       )}
 
       {/* Floating Luxe Mobile Bottom Dock */}
