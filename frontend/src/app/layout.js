@@ -37,7 +37,10 @@ export async function generateMetadata() {
   let googleVerification = '';
 
   try {
-    const res = await fetch(`${API_BASE}/public/settings`, { next: { revalidate: 30 } });
+    const res = await fetch(`${API_BASE}/public/settings`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(1200),
+    });
     if (res.ok) {
       const s = await res.json();
       if (s.siteTitle) siteTitle = s.siteTitle;

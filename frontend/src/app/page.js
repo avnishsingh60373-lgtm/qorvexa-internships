@@ -11,7 +11,10 @@ export async function generateMetadata() {
   let trackLabel = '200+';
   let domainCount = 12;
   try {
-    const res = await fetch(`${API_BASE}/public/settings`, { next: { revalidate: 30 } });
+    const res = await fetch(`${API_BASE}/public/settings`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(1200),
+    });
     if (res.ok) {
       const data = await res.json();
       if (Number(data.totalInternships) > 0) {
@@ -32,8 +35,14 @@ export async function generateMetadata() {
 async function getInitialData() {
   try {
     const [internshipsRes, settingsRes] = await Promise.all([
-      fetch(`${API_BASE}/public/internships?limit=6`, { next: { revalidate: 30 } }),
-      fetch(`${API_BASE}/public/settings`, { next: { revalidate: 30 } }),
+      fetch(`${API_BASE}/public/internships?limit=6`, {
+        next: { revalidate: 60 },
+        signal: AbortSignal.timeout(3500),
+      }),
+      fetch(`${API_BASE}/public/settings`, {
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(1500),
+      }),
     ]);
     const internshipsData = internshipsRes.ok
       ? await internshipsRes.json()
