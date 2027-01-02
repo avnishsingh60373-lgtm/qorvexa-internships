@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { apiFetch } from '../../lib/api';
 import { showToast } from '../../components/Toast';
 import InternshipCardBanner, { getDomainTagClass } from '../../components/InternshipCardBanner';
-import InternshipCardStack, { InternshipStackCard } from '../../components/InternshipCardStack';
 
 export default function InternshipsClient({ initialInternships, categories }) {
   const router = useRouter();
@@ -170,13 +169,12 @@ export default function InternshipsClient({ initialInternships, categories }) {
         </div>
       ) : (
         <>
-          <InternshipCardStack>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {visibleInternships.map((item, idx) => {
             const isSaved = bookmarkIds.includes(String(item._id));
             return (
-              <InternshipStackCard
+              <div
                 key={item._id}
-                index={idx}
                 className="group bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between qrx-card-interactive"
               >
                 <div>
@@ -227,10 +225,10 @@ export default function InternshipsClient({ initialInternships, categories }) {
                     {isSaved ? '★ Saved' : '☆ Save'}
                   </button>
                 </div>
-              </InternshipStackCard>
+              </div>
             );
           })}
-          </InternshipCardStack>
+          </div>
           {remainingCount > 0 && (
             <div className="flex justify-center pt-2">
               <button

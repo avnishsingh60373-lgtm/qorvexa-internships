@@ -14,7 +14,7 @@
 }
 
 html, body {
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 
 body {
@@ -62,43 +62,6 @@ input::placeholder, textarea::placeholder {
 input:focus, select:focus, textarea:focus {
   border-color: #f05a40;
   box-shadow: 0 0 0 3px rgba(240, 90, 64, 0.16);
-}
-
-/* =========================================================
-   Internship Card Stack Scroll Effect (Home + Catalog)
-   ========================================================= */
-.qrx-stack-card {
-  position: relative;
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
-}
-
-@media (max-width: 767px) {
-  .qrx-stack-card {
-    position: sticky;
-    top: var(--qrx-stack-top, 76px);
-    z-index: var(--qrx-stack-z, 10);
-    box-shadow: 0 -10px 24px -14px rgba(10, 21, 38, 0.25), 0 14px 30px -16px rgba(10, 21, 38, 0.28);
-    border-radius: 1rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .qrx-stack-card {
-    opacity: 0;
-    transform: translateY(28px) scale(0.96);
-  }
-  .qrx-stack-card.qrx-stack-visible {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .qrx-stack-card {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
 }
 
 /* =========================================================
