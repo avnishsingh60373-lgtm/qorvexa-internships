@@ -1,0 +1,29 @@
+# Qorvexa Internships
+
+> Project-based virtual internships across 230+ tech tracks and 12 domains. Students complete 3 sequential GitHub project phases with curated Hindi & English video guides, receive an instant Offer Letter PDF on enrollment, and earn a QR & Code128 barcode-verified completion certificate.
+
+## Key Facts
+- Website: https://qorvexa-internships.vercel.app
+- Enrollment: Free (no hidden fees). Certification fee applies only after passing all 3 phases.
+- Daily Coin Vault: 1 coin per daily login; reaching a 340-day streak unlocks a free certificate.
+- Domains: Web Dev, Python, Java, C/DSA, Data Science, ML, Flutter, Android, AWS/Cloud, Cyber Security, UI/UX, Digital Marketing.
+- Verification: Every issued certificate has a unique serial number (`QRX-YYYY-XXXXXX`), Code128 barcode, and QR code verifiable publicly without login.
+
+## Public Pages
+- [Home](https://qorvexa-internships.vercel.app/): Overview of project-based virtual internships and featured tracks.
+- [Internships Catalog](https://qorvexa-internships.vercel.app/internships): Browse 230+ internship tracks across 12 tech domains.
+- [How It Works](https://qorvexa-internships.vercel.app/how-it-works): 3-phase GitHub workflow, instant Offer Letter PDF, and certificate issuance.
+- [Verify Certificate](https://qorvexa-internships.vercel.app/verify): Public certificate authenticity verification by serial number or QR scan.
+- [Leaderboard](https://qorvexa-internships.vercel.app/leaderboard): Public rankings of verified builders (no private student data shown).
+- [Blog & Guides](https://qorvexa-internships.vercel.app/blog): Tutorials and career guides on building GitHub portfolios and passing project phases.
+- [FAQ](https://qorvexa-internships.vercel.app/faq): Answers about phases, GitHub submissions, payments, and certificates.
+- [About](https://qorvexa-internships.vercel.app/about): Platform mission and learning model.
+- [Contact](https://qorvexa-internships.vercel.app/contact): Student support form.
+
+## Policies
+- [Privacy Policy](https://qorvexa-internships.vercel.app/privacy)
+- [Terms of Service](https://qorvexa-internships.vercel.app/terms)
+- [Refund Policy](https://qorvexa-internships.vercel.app/refund-policy)
+- [Cookies Policy](https://qorvexa-internships.vercel.app/cookies)
+- [Data Deletion & Unsubscribe](https://qorvexa-internships.vercel.app/data-deletion)
+- [Licenses & SDK Audit](https://qorvexa-internships.vercel.app/licenses)

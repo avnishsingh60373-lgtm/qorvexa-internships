@@ -7,6 +7,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "seed": "node src/scripts/seed.js",
+    "seed:blogs": "node src/scripts/seedBlogs.js",
     "test:integration": "node src/scripts/integrationTest.js"
   },
   "dependencies": {
