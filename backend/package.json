@@ -8,7 +8,8 @@
     "start": "node src/server.js",
     "seed": "node src/scripts/seed.js",
     "seed:blogs": "node src/scripts/seedBlogs.js",
-    "test:integration": "node src/scripts/integrationTest.js"
+    "test:integration": "node src/scripts/integrationTest.js",
+    "test:load": "node src/scripts/loadTest.js"
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.9.6",

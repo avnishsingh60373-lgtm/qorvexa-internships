@@ -45,5 +45,7 @@ const enrollmentSchema = new mongoose.Schema(
 );
 
 enrollmentSchema.index({ studentId: 1, internshipId: 1 }, { unique: true });
+enrollmentSchema.index({ studentId: 1, createdAt: -1 });
+enrollmentSchema.index({ status: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Enrollment', enrollmentSchema);

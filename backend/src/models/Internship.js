@@ -51,6 +51,8 @@ const internshipSchema = new mongoose.Schema(
 );
 
 internshipSchema.index({ title: 'text', description: 'text', category: 1 });
+internshipSchema.index({ isActive: 1, category: 1, title: 1 });
+internshipSchema.index({ isActive: 1, level: 1, category: 1 });
 
 const Internship = mongoose.model('Internship', internshipSchema);
 Internship.CATEGORIES = CATEGORIES;

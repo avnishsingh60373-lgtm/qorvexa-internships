@@ -39,5 +39,6 @@ certificateSchema.index(
   { studentEmail: 1, internshipId: 1 },
   { unique: true, partialFilterExpression: { status: 'Valid' } }
 );
+certificateSchema.index({ studentId: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Certificate', certificateSchema);

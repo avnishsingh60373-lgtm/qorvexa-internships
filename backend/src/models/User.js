@@ -50,4 +50,7 @@ const userSchema = new mongoose.Schema(
   { timestamps: true, toJSON: { getters: true }, toObject: { getters: true } }
 );
 
+userSchema.index({ coins: -1, loginStreak: -1 });
+userSchema.index({ createdAt: -1 });
+
 module.exports = mongoose.model('User', userSchema);

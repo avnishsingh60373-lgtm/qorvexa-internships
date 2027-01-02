@@ -32,5 +32,7 @@ const paymentSchema = new mongoose.Schema(
 );
 
 paymentSchema.index({ enrollmentId: 1, status: 1 });
+paymentSchema.index({ status: 1, createdAt: -1 });
+paymentSchema.index({ studentId: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Payment', paymentSchema);

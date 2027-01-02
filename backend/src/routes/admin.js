@@ -35,8 +35,21 @@ const { runPhase1Reminders } = require('../services/reminders');
 const { runDatabaseBackup, listBackups, getBackupFilePath } = require('../utils/backup');
 const { calculateDiscountedFee } = require('../utils/pricing');
 const { decryptField } = require('../utils/crypto');
+const { publicCache } = require('../utils/cache');
 
 const router = express.Router();
+
+// Automatically invalidate public API TTL cache after any successful admin mutation
+router.use((req, res, next) => {
+  if (req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH' || req.method === 'DELETE') {
+    res.on('finish', () => {
+      if (res.statusCode >= 200 && res.statusCode < 400) {
+        publicCache.clear();
+      }
+    });
+  }
+  return next();
+});
 
 function setAdminCookie(res, adminId, tokenVersion = 0, sessionRole = 'main', sessionEmail = '') {
   const token = jwt.sign(

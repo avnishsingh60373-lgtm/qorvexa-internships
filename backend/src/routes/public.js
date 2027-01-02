@@ -17,6 +17,7 @@ const {
 } = require('../middleware/rateLimit');
 const { validateBody } = require('../middleware/validate');
 const { sendEmail, escapeHtml, renderEmailTemplate } = require('../services/email');
+const { publicCache } = require('../utils/cache');
 
 const router = express.Router();
 
@@ -44,6 +45,15 @@ router.get('/internships', async (req, res, next) => {
 
     const pageNum = Math.max(1, Number(page) || 1);
     const limitNum = Math.min(500, Math.max(1, Number(limit) || 250));
+    const trimmedSearch = String(search || '').trim();
+    const canCache = !trimmedSearch;
+    const cacheKey = `internships:${category || 'All'}:${level || 'All'}:${pageNum}:${limitNum}`;
+
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    if (canCache) {
+      const cached = publicCache.get(cacheKey);
+      if (cached) return res.json(cached);
+    }
 
     const [items, total] = await Promise.all([
       Internship.find(filter)
@@ -54,13 +64,15 @@ router.get('/internships', async (req, res, next) => {
       Internship.countDocuments(filter),
     ]);
 
-    return res.json({
+    const payload = {
       internships: items,
       categories: Internship.CATEGORIES,
       total,
       page: pageNum,
       totalPages: Math.ceil(total / limitNum),
-    });
+    };
+    if (canCache) publicCache.set(cacheKey, payload, 60000);
+    return res.json(payload);
   } catch (err) {
     return next(err);
   }
@@ -69,9 +81,16 @@ router.get('/internships', async (req, res, next) => {
 router.get('/internships/:slug', async (req, res, next) => {
   try {
     const slug = String(req.params.slug || '').toLowerCase().trim();
+    const cacheKey = `internship:${slug}`;
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    const cached = publicCache.get(cacheKey);
+    if (cached) return res.json(cached);
+
     const internship = await Internship.findOne({ slug, isActive: true }).lean();
     if (internship) {
-      return res.json({ internship });
+      const payload = { internship };
+      publicCache.set(cacheKey, payload, 60000);
+      return res.json(payload);
     }
     const redirected = await Internship.findOne({ previousSlugs: slug, isActive: true })
       .select('slug')
@@ -87,10 +106,17 @@ router.get('/internships/:slug', async (req, res, next) => {
 
 router.get('/blogs', async (_req, res, next) => {
   try {
+    const cacheKey = 'blogs:list';
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    const cached = publicCache.get(cacheKey);
+    if (cached) return res.json(cached);
+
     const posts = await BlogPost.find({ isPublished: true })
       .sort({ publishedAt: -1 })
       .lean();
-    return res.json({ posts });
+    const payload = { posts };
+    publicCache.set(cacheKey, payload, 60000);
+    return res.json(payload);
   } catch (err) {
     return next(err);
   }
@@ -99,11 +125,18 @@ router.get('/blogs', async (_req, res, next) => {
 router.get('/blogs/:slug', async (req, res, next) => {
   try {
     const slug = String(req.params.slug || '').toLowerCase().trim();
+    const cacheKey = `blog:${slug}`;
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    const cached = publicCache.get(cacheKey);
+    if (cached) return res.json(cached);
+
     const post = await BlogPost.findOne({ slug, isPublished: true }).lean();
     if (!post) {
       return res.status(404).json({ error: 'Blog post not found.' });
     }
-    return res.json({ post });
+    const payload = { post };
+    publicCache.set(cacheKey, payload, 60000);
+    return res.json(payload);
   } catch (err) {
     return next(err);
   }
@@ -111,11 +144,18 @@ router.get('/blogs/:slug', async (req, res, next) => {
 
 router.get('/testimonials', async (_req, res, next) => {
   try {
+    const cacheKey = 'testimonials:list';
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    const cached = publicCache.get(cacheKey);
+    if (cached) return res.json(cached);
+
     const testimonials = await Testimonial.find({ isPublished: true })
       .sort({ displayOrder: 1, createdAt: -1 })
       .limit(12)
       .lean();
-    return res.json({ testimonials });
+    const payload = { testimonials };
+    publicCache.set(cacheKey, payload, 60000);
+    return res.json(payload);
   } catch (err) {
     return next(err);
   }
@@ -123,15 +163,22 @@ router.get('/testimonials', async (_req, res, next) => {
 
 router.get('/settings', async (_req, res, next) => {
   try {
+    const cacheKey = 'settings:public';
+    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+    const cached = publicCache.get(cacheKey);
+    if (cached) return res.json(cached);
+
     const [s, totalInternships] = await Promise.all([
       Settings.getGlobal(),
       Internship.countDocuments({ isActive: true }),
     ]);
-    return res.json({
+    const payload = {
       ...sanitizePublicSettings(s),
       totalInternships,
       totalCategories: Internship.CATEGORIES.length,
-    });
+    };
+    publicCache.set(cacheKey, payload, 30000);
+    return res.json(payload);
   } catch (err) {
     return next(err);
   }

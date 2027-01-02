@@ -13,4 +13,6 @@ const contactMessageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+contactMessageSchema.index({ isResolved: 1, createdAt: -1 });
+
 module.exports = mongoose.model('ContactMessage', contactMessageSchema);
